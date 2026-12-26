@@ -76,7 +76,9 @@
 		"drag": "ドラッグして位置を調整"
 	},
 	"common": {
-		"getHelp": "ヘルプを表示"
+		"getHelp": "ヘルプを表示",
+		"off": "オフ",
+		"enabledFor": "{sites} で有効"
 	},
 	"player": {
 		"playbackOptions": "再生オプション",
@@ -90,12 +92,12 @@
 				"quality": "指定された画質が存在しない場合は、存在する最高画質に自動的に切り替えます。"
 			}
 		},
+		"volume": {
+			"title": "音量"
+		},
 		"music": {
-			"speed": "再生速度を表示",
 			"wheel": "ホイールで音量を調整",
-			"saveVolume": "音量を記憶",
-			"saveGain": "音量の増幅率を記憶",
-			"disableLeavePrompt": "ページを離れるときの確認を無効にする"
+			"saveVolume": "音量を記憶"
 		},
 		"playbackSpeed": {
 			"followPitch": "再生速度に合わせて音程を変える",
@@ -106,7 +108,7 @@
 				"saveByChannel": "チャンネルごとに再生速度を記憶する",
 				"keepMusicVideosAtNormalSpeed": "音楽動画を{speed}で開始",
 				"autoPitchForMusic": "音楽動画でのみ再生速度に合わせて音程を自動調整",
-				"enable": "再生速度ボタン/スライダーを表示する",
+				"enable": "再生速度の操作ボタンを表示",
 				"collapse": "再生速度ボタンを折りたたむ",
 				"showPitchButton": "「再生速度に合わせて音程を変える」ボタンを表示",
 				"enableSlider": "再生速度スライダーを有効にする"
@@ -116,7 +118,8 @@
 				"controls": "速度調整",
 				"enabledButtons": "有効になったボタン",
 				"minimum": "スライダーを使うには速度ボタンを有効にして、速度を 2 つ以上追加してください。",
-				"slider": "有効にすると、左右にドラッグして連続的に速度を調整できます。マウスホイールは選択した刻み幅を使います。"
+				"slider": "有効にすると、左右にドラッグして連続的に速度を調整できます。マウスホイールは選択した刻み幅を使います。",
+				"pitchRequiresSpeed": "先に「{setting}」でサイトを選択してください"
 			},
 			"select": {
 				"sliderWheelStep": "マウスホイールの刻み幅",
@@ -129,14 +132,12 @@
 			"title": "音量ブースター",
 			"checkbox": {
 				"showControl": "音量ブースター",
-				"enableByDefault": "デフォルトでブースターを有効化",
-				"allowReduction": "マウスホイールで音量を0.25倍まで下げられるようにする"
+				"showButton": "音量ブースターボタンを表示",
+				"saveGain": "音量の増幅率を記憶",
+				"allowReduction": "音量を下げられるようにする"
 			},
 			"select": {
-				"multiplier": "ブーストレベル"
-			},
-			"tips": {
-				"control": "YouTube内蔵の100%音量を超える実際のゲイン段を追加します。プレーヤー内のボタンですぐに切り替えられます。"
+				"multiplier": "音量ブーストのプリセット倍率"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "機能ボタンの位置",
 			"extension": "拡張機能",
 			"title": "機能ボタン",
 			"checkbox": {
+				"belowPlayer": "拡張機能のボタンをプレーヤーの下に常に表示",
 				"enableRotateButton": "動画の回転",
 				"enableMirrorButton": "左右反転",
 				"enableScreenshotButton": "スクリーンショット",
 				"collapse": "機能ボタンを折りたたむ",
-				"inPageFullscreen": "ページ内全画面",
-				"belowPlayer": "拡張機能のボタンをプレーヤーの下に常に表示"
-			},
-			"position": "機能ボタンの位置"
+				"inPageFullscreen": "ページ内全画面"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "その他",
 			"checkbox": {
 				"volumeBalance": "音量の均一化",
-				"nonStop": "動画の自動一時停止を無効にする"
+				"nonStop": "動画の自動一時停止を無効にする",
+				"disableLeavePrompt": "YT Music を離れるときの確認を無効にする"
 			},
 			"tips": {
 				"volumeBalance": "YouTube にラウドネス情報がない場合のみ、音声全体を解析するため通信量が増えます。",

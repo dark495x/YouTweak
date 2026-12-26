@@ -76,7 +76,9 @@
 		"drag": "Arraste para reposicionar"
 	},
 	"common": {
-		"getHelp": "Obter ajuda"
+		"getHelp": "Obter ajuda",
+		"off": "Desativado",
+		"enabledFor": "Ativado para {sites}"
 	},
 	"player": {
 		"playbackOptions": "Reprodução",
@@ -90,12 +92,12 @@
 				"quality": "Se a qualidade selecionada não estiver disponível, será usada a melhor qualidade inferior."
 			}
 		},
+		"volume": {
+			"title": "Volume"
+		},
 		"music": {
-			"speed": "Mostrar velocidade de reprodução",
 			"wheel": "Ajustar o volume com a roda do mouse",
-			"saveVolume": "Lembrar o volume",
-			"saveGain": "Lembrar o ganho",
-			"disableLeavePrompt": "Desativar confirmação ao sair da página"
+			"saveVolume": "Lembrar o volume"
 		},
 		"playbackSpeed": {
 			"followPitch": "Tom acompanha a velocidade",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Lembrar velocidade de reprodução por canal",
 				"keepMusicVideosAtNormalSpeed": "Iniciar videoclipes em velocidade {speed}",
 				"autoPitchForMusic": "Ajustar o tom à velocidade automaticamente só em vídeos de música",
-				"enable": "Mostrar botões/controle deslizante de velocidade",
+				"enable": "Mostrar controles de velocidade",
 				"collapse": "Recolher botões de velocidade",
 				"showPitchButton": "Mostrar botão “Tom acompanha a velocidade”",
 				"enableSlider": "Ativar controle deslizante de velocidade"
@@ -116,7 +118,8 @@
 				"controls": "Controles de velocidade",
 				"enabledButtons": "Botões ativados:",
 				"minimum": "Ative os botões de velocidade e adicione pelo menos duas velocidades para usar o controle deslizante.",
-				"slider": "Quando ativado, arraste para a esquerda ou direita para ajustar a velocidade continuamente; a roda do mouse usa o passo selecionado."
+				"slider": "Quando ativado, arraste para a esquerda ou direita para ajustar a velocidade continuamente; a roda do mouse usa o passo selecionado.",
+				"pitchRequiresSpeed": "Primeiro, selecione o site em “{setting}”"
 			},
 			"select": {
 				"sliderWheelStep": "Passo da roda do mouse",
@@ -129,14 +132,12 @@
 			"title": "Amplificador de volume",
 			"checkbox": {
 				"showControl": "Amplificador de volume",
-				"enableByDefault": "Ativar por padrão",
-				"allowReduction": "Permitir reduzir o volume até 0,25× com a roda do mouse"
+				"showButton": "Mostrar botão do amplificador de volume",
+				"saveGain": "Lembrar o ganho",
+				"allowReduction": "Permitir reduzir o volume"
 			},
 			"select": {
-				"multiplier": "Nível de amplificação"
-			},
-			"tips": {
-				"control": "Adiciona um estágio real de ganho acima do volume 100% nativo do YouTube. Use o botão no player para alternar instantaneamente."
+				"multiplier": "Nível de amplificação predefinido"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Posição dos botões de função",
 			"extension": "Recursos da extensão",
 			"title": "Botões",
 			"checkbox": {
+				"belowPlayer": "Sempre mostrar os botões da extensão abaixo do player",
 				"enableRotateButton": "Girar vídeo",
 				"enableMirrorButton": "Espelhar vídeo",
 				"enableScreenshotButton": "Captura de tela",
 				"collapse": "Recolher botões de função",
-				"inPageFullscreen": "Tela cheia na página",
-				"belowPlayer": "Sempre mostrar os botões da extensão abaixo do player"
-			},
-			"position": "Posição dos botões de função"
+				"inPageFullscreen": "Tela cheia na página"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Outros",
 			"checkbox": {
 				"volumeBalance": "Normalizar volume",
-				"nonStop": "Desativar a pausa automática do vídeo"
+				"nonStop": "Desativar a pausa automática do vídeo",
+				"disableLeavePrompt": "Desativar confirmação ao sair do YT Music"
 			},
 			"tips": {
 				"volumeBalance": "Se o YouTube não fornecer dados de volume, a análise da faixa de áudio completa consumirá dados adicionais.",

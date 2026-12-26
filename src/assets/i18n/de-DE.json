@@ -76,7 +76,9 @@
 		"drag": "Zum Verschieben ziehen"
 	},
 	"common": {
-		"getHelp": "Hilfe erhalten"
+		"getHelp": "Hilfe erhalten",
+		"off": "Aus",
+		"enabledFor": "Für {sites} aktiviert"
 	},
 	"player": {
 		"playbackOptions": "Wiedergabe",
@@ -90,12 +92,12 @@
 				"quality": "Falls die gewählte Qualität nicht verfügbar ist, wird die nächst niedrigere höchste Qualität verwendet."
 			}
 		},
+		"volume": {
+			"title": "Lautstärke"
+		},
 		"music": {
-			"speed": "Wiedergabetempo anzeigen",
 			"wheel": "Lautstärke mit dem Mausrad ändern",
-			"saveVolume": "Lautstärke merken",
-			"saveGain": "Verstärkung merken",
-			"disableLeavePrompt": "Bestätigung beim Verlassen der Seite deaktivieren"
+			"saveVolume": "Lautstärke merken"
 		},
 		"playbackSpeed": {
 			"followPitch": "Tonhöhe folgt der Geschwindigkeit",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Wiedergabegeschwindigkeit pro Kanal merken",
 				"keepMusicVideosAtNormalSpeed": "Musikvideos mit {speed}-Geschwindigkeit starten",
 				"autoPitchForMusic": "Tonhöhe nur bei Musikvideos automatisch an die Geschwindigkeit anpassen",
-				"enable": "Geschwindigkeitsschaltflächen/Regler anzeigen",
+				"enable": "Temposteuerung anzeigen",
 				"collapse": "Geschwindigkeits-Schaltflächen einklappen",
 				"showPitchButton": "Taste „Tonhöhe folgt der Geschwindigkeit“ anzeigen",
 				"enableSlider": "Geschwindigkeitsregler aktivieren"
@@ -116,7 +118,8 @@
 				"controls": "Geschwindigkeitsregler",
 				"enabledButtons": "Aktivierte Schaltflächen:",
 				"minimum": "Aktiviere die Tempotasten und füge mindestens zwei Geschwindigkeiten hinzu, um den Regler zu nutzen.",
-				"slider": "Wenn aktiviert, kannst du zum stufenlosen Anpassen nach links oder rechts ziehen; das Mausrad nutzt die gewählte Rad-Schrittweite."
+				"slider": "Wenn aktiviert, kannst du zum stufenlosen Anpassen nach links oder rechts ziehen; das Mausrad nutzt die gewählte Rad-Schrittweite.",
+				"pitchRequiresSpeed": "Zuerst unter „{setting}“ die Website auswählen"
 			},
 			"select": {
 				"sliderWheelStep": "Mausrad-Schrittweite",
@@ -129,14 +132,12 @@
 			"title": "Lautstärkeverstärker",
 			"checkbox": {
 				"showControl": "Lautstärkeverstärker",
-				"enableByDefault": "Booster standardmäßig aktivieren",
-				"allowReduction": "Lautstärke per Mausrad bis auf 0,25× senken"
+				"showButton": "Schaltfläche für den Lautstärkeverstärker anzeigen",
+				"saveGain": "Verstärkung merken",
+				"allowReduction": "Lautstärkereduzierung zulassen"
 			},
 			"select": {
-				"multiplier": "Verstärkungsstufe"
-			},
-			"tips": {
-				"control": "Fügt eine echte Verstärkungsstufe oberhalb der integrierten 100-%-Lautstärke von YouTube hinzu. Mit der Schaltfläche im Player kannst du sie sofort umschalten."
+				"multiplier": "Voreingestellte Verstärkung"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Position der Funktionstasten",
 			"extension": "Erweiterungsfunktionen",
 			"title": "Tasten",
 			"checkbox": {
+				"belowPlayer": "Erweiterungsschaltflächen immer unter dem Player anzeigen",
 				"enableRotateButton": "Video drehen",
 				"enableMirrorButton": "Video spiegeln",
 				"enableScreenshotButton": "Screenshot",
 				"collapse": "Funktionsschaltflächen einklappen",
-				"inPageFullscreen": "Vollbild im Tab",
-				"belowPlayer": "Erweiterungsschaltflächen immer unter dem Player anzeigen"
-			},
-			"position": "Position der Funktionstasten"
+				"inPageFullscreen": "Vollbild im Tab"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Sonstiges",
 			"checkbox": {
 				"volumeBalance": "Lautstärke angleichen",
-				"nonStop": "Automatisches Pausieren des Videos deaktivieren"
+				"nonStop": "Automatisches Pausieren des Videos deaktivieren",
+				"disableLeavePrompt": "Bestätigung beim Verlassen von YT Music deaktivieren"
 			},
 			"tips": {
 				"volumeBalance": "Nur wenn YouTube keine Lautheitsdaten liefert, wird die gesamte Tonspur analysiert. Das verbraucht zusätzliches Datenvolumen.",

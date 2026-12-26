@@ -33,9 +33,24 @@
 		<section>
 			<h2>{{ $t("player.playbackSpeed.tips.controls") }}</h2>
 			<div id="player-speed-controls" class="card">
-				<SettingSwitch v-model="config['player.ui.enableSpeedButtons']" label-key="player.playbackSpeed.checkbox.enable" />
-				<fieldset :disabled="!config['player.ui.enableSpeedButtons']" :aria-label="$t('player.playbackSpeed.tips.controls')">
-					<div class="form-item speed-options" role="group" :aria-label="$t('player.playbackSpeed.tips.enabledButtons')">
+				<PlatformPicker
+					v-model:youtube="config['player.ui.enableSpeedButtons']"
+					v-model:music="config['music.speed']"
+					:label="$t('player.playbackSpeed.checkbox.enable')"
+				/>
+				<PlatformPicker
+					v-model:youtube="config['player.ui.showPitchButton']"
+					v-model:music="config['music.showPitchButton']"
+					:youtube-disabled="!config['player.ui.enableSpeedButtons']"
+					:music-disabled="!config['music.speed']"
+					:disabled-hint="
+						$t('player.playbackSpeed.tips.pitchRequiresSpeed', { setting: $t('player.playbackSpeed.checkbox.enable') })
+					"
+					:label="$t('player.playbackSpeed.checkbox.showPitchButton')"
+					help="player-speed-pitch"
+				/>
+				<fieldset :disabled="!speedEnabled" :aria-label="$t('player.playbackSpeed.tips.enabledButtons')">
+					<div class="form-item speed-options">
 						<div
 							v-for="speed in selectedSpeeds"
 							:key="speed"
@@ -56,17 +71,12 @@
 							<option v-for="speed in availableSpeeds" :key="speed" :value="speed" dir="ltr">{{ speed }}×</option>
 						</select>
 					</div>
-					<ButtonCollapseSelect
-						v-if="!config['player.ui.buttonsBelowPlayer']"
-						v-model="config['player.ui.collapseSpeedButtons']"
-						:label="$t('player.playbackSpeed.checkbox.collapse')"
-					/>
-					<SettingSwitch
-						v-model="config['player.ui.showPitchButton']"
-						label-key="player.playbackSpeed.checkbox.showPitchButton"
-						help="player-speed-pitch"
-					/>
 				</fieldset>
+				<ButtonCollapseSelect
+					v-if="config['player.ui.enableSpeedButtons'] && !config['player.ui.buttonsBelowPlayer']"
+					v-model="config['player.ui.collapseSpeedButtons']"
+					:label="$t('player.playbackSpeed.checkbox.collapse')"
+				/>
 			</div>
 		</section>
 		<section>
@@ -131,6 +141,7 @@ import SettingSwitch from "../../components/SettingSwitch.vue";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import { computed, ref } from "vue";
 import { speedOptions as speeds } from "@/defaultConfig";
+import PlatformPicker from "../../components/player/PlatformPicker.vue";
 import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
 import RemoveItem from "../../components/RemoveItem.vue";
 import { useButtonHighlight } from "../../util/useButtonHighlight";
@@ -140,7 +151,8 @@ import useConfigStore from "../../util/config";
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
-const sliderAvailable = computed(() => config["player.ui.enableSpeedButtons"] && selectedSpeeds.value.length > 1);
+const speedEnabled = computed(() => config["player.ui.enableSpeedButtons"] || config["music.speed"]);
+const sliderAvailable = computed(() => speedEnabled.value && selectedSpeeds.value.length > 1);
 const availableSpeeds = computed(() => speeds.filter((speed) => !selectedSpeeds.value.includes(speed)));
 const previewAnchor = computed(() => (selectedSpeeds.value.includes(1) ? 1 : selectedSpeeds.value[0]));
 

@@ -76,7 +76,9 @@
 		"drag": "드래그하여 위치 조정"
 	},
 	"common": {
-		"getHelp": "도움말 보기"
+		"getHelp": "도움말 보기",
+		"off": "끄기",
+		"enabledFor": "{sites}에서 사용"
 	},
 	"player": {
 		"playbackOptions": "재생 옵션",
@@ -90,12 +92,12 @@
 				"quality": "선택한 화질이 없으면 가장 가까운 낮은 화질로 적용됩니다."
 			}
 		},
+		"volume": {
+			"title": "볼륨"
+		},
 		"music": {
-			"speed": "재생 속도 표시",
 			"wheel": "마우스 휠로 볼륨 조절",
-			"saveVolume": "볼륨 기억",
-			"saveGain": "증폭 배율 기억",
-			"disableLeavePrompt": "페이지를 떠날 때 확인 메시지 끄기"
+			"saveVolume": "볼륨 기억"
 		},
 		"playbackSpeed": {
 			"followPitch": "재생 속도에 따라 음높이 변경",
@@ -106,7 +108,7 @@
 				"saveByChannel": "채널별 재생 속도 기억",
 				"keepMusicVideosAtNormalSpeed": "뮤직비디오 시작 속도 {speed}",
 				"autoPitchForMusic": "음악 동영상에서만 재생 속도에 따라 음높이 자동 조절",
-				"enable": "속도 버튼/속도 슬라이더 표시",
+				"enable": "재생 속도 컨트롤 표시",
 				"collapse": "재생 속도 버튼 접기",
 				"showPitchButton": "‘재생 속도에 따라 음높이 변경’ 버튼 표시",
 				"enableSlider": "속도 슬라이더 사용"
@@ -116,7 +118,8 @@
 				"controls": "속도 조절",
 				"enabledButtons": "사용 중인 버튼:",
 				"minimum": "슬라이더를 사용하려면 배속 버튼을 켜고 속도를 두 개 이상 추가하세요.",
-				"slider": "활성화하면 좌우로 드래그해 속도를 연속으로 조절할 수 있으며, 마우스 휠은 선택한 휠 단계를 사용합니다."
+				"slider": "활성화하면 좌우로 드래그해 속도를 연속으로 조절할 수 있으며, 마우스 휠은 선택한 휠 단계를 사용합니다.",
+				"pitchRequiresSpeed": "먼저 ‘{setting}’에서 사이트를 선택하세요"
 			},
 			"select": {
 				"sliderWheelStep": "마우스 휠 단계",
@@ -129,14 +132,12 @@
 			"title": "볼륨 부스터",
 			"checkbox": {
 				"showControl": "볼륨 부스터",
-				"enableByDefault": "기본적으로 부스터 활성화",
-				"allowReduction": "마우스 휠로 음량을 0.25배까지 낮추기"
+				"showButton": "볼륨 부스터 버튼 표시",
+				"saveGain": "증폭 배율 기억",
+				"allowReduction": "음량 낮추기 허용"
 			},
 			"select": {
-				"multiplier": "증폭 수준"
-			},
-			"tips": {
-				"control": "YouTube 내장 100% 볼륨보다 높은 실제 게인 단계를 추가합니다. 플레이어 안의 버튼으로 즉시 켜거나 끌 수 있습니다."
+				"multiplier": "기본 증폭 배율"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "기능 버튼 위치",
 			"extension": "확장 기능",
 			"title": "기능 버튼",
 			"checkbox": {
+				"belowPlayer": "플레이어 아래에 확장 프로그램 버튼 항상 표시",
 				"enableRotateButton": "동영상 회전",
 				"enableMirrorButton": "좌우 반전",
 				"enableScreenshotButton": "스크린샷",
 				"collapse": "기능 버튼 접기",
-				"inPageFullscreen": "페이지 내 전체 화면",
-				"belowPlayer": "플레이어 아래에 확장 프로그램 버튼 항상 표시"
-			},
-			"position": "기능 버튼 위치"
+				"inPageFullscreen": "페이지 내 전체 화면"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "기타",
 			"checkbox": {
 				"volumeBalance": "음량 균일화",
-				"nonStop": "동영상 자동 일시중지를 비활성화합니다"
+				"nonStop": "동영상 자동 일시중지를 비활성화합니다",
+				"disableLeavePrompt": "YT Music을 떠날 때 확인 메시지 끄기"
 			},
 			"tips": {
 				"volumeBalance": "YouTube에 음량 정보가 없을 때만 전체 오디오를 분석하며 추가 데이터가 사용됩니다.",

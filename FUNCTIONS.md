@@ -79,7 +79,7 @@ Notes:
 
 ### Remember Playback Speed
 
-Default: `On; remember by channel on` | Version: `v1.0.1 (2025-06-09)`
+Default: `YouTube on, YT Music off, per-channel memory on` | Version: `v1.0.1 (2025-06-09)`
 
 The extension remembers speeds set with YouTube’s playback menu or keyboard shortcuts, as well as its own buttons, slider, and mouse wheel controls. It restores the saved speed on later videos.
 
@@ -91,8 +91,8 @@ Suitable use cases:
 
 Configurable options:
 
-- Remember player speed: saves one global playback speed.
-- Remember playback speed separately for each channel: saves playback speed by channel.
+- Under “Remember playback speed”, choose YouTube, YT Music, or both. Each site remembers its own speed. YT Music applies the saved speed when its speed controls are enabled.
+- “Remember playback speed per channel” is an independent setting for YouTube only.
 
 Notes:
 
@@ -153,7 +153,15 @@ Reduce volume differences between videos. The extension uses the video’s loudn
 
 Default: `All YouTube Music controls and memory options off` | Version: `v3.2.0 (2026-12-21)`
 
-In Player → Playback, scroll to YouTube Music. Enable the speed control before showing the pitch button. You can enable wheel volume control and the volume booster separately, remember speed, volume and gain independently, or disable the prompt when leaving or reloading the page. For translated lyrics, turn on Translate → Watch page → Translate lyrics. Open Insights to view track details or export lyrics.
+Select YT Music under Player → Speed controls → Show speed controls, then enable the pitch button if desired. Both sites share the speed list, slider and wheel step. To show the booster button, select YT Music under Player → Extension features → Show volume booster button. Right-click an extension button in the Music player bar to open its settings.
+
+To remember playback speed, select YT Music under Player → Playback → Remember playback speed.
+
+Under Player → Playback → YT Music, you can enable wheel adjustment and volume memory. Scrolling over the volume control changes the volume by five percentage points per step. YouTube uses its own volume controls and memory.
+
+Under Player → Playback → Other, you can disable confirmation when closing YT Music. Configure gain memory under Player → Extension features → Volume booster.
+
+For translated lyrics, turn on Translate → Watch page → Translate lyrics. Open Insights to view track details or export lyrics.
 
 <a name="player-subtitle"></a>
 
@@ -429,7 +437,7 @@ Under “Function Buttons”, click an icon to add or remove that button. The pr
 
 Turn on “Always show extension buttons below the player” to keep the function, speed, pitch and in-page fullscreen controls above the video title. They stay expanded when the player controls disappear. In fullscreen or in-page fullscreen, the buttons return to the player until you exit.
 
-Volume booster settings appear only when its button is enabled.
+Show the booster button independently on YouTube and YouTube Music. Enabling either button reveals the shared preset and minimum volume settings.
 
 <a name="player-function-buttons-rotate"></a>
 
@@ -531,9 +539,9 @@ Suitable use cases:
 
 Configurable options:
 
-- Show boost control beside the speed bar: controls whether the volume booster button is shown in the player.
-- Enable volume boost by default: enables boosting by default when entering a video.
-- Boost level: you can select gain levels from 1.25x to 5x, with 0.25x between each level.
+- Open “Show volume booster button” and select YouTube, YT Music, or both. Clear both selections to hide the button. The volume booster tile in the button grid controls YouTube only.
+- “Remember gain” defaults to off. Each selected site stores its last gain locally. Adjustments leave the preset unchanged.
+- Choose a preset boost level from 1.25× to 5×. Allow volume reduction to also choose 0.25×, 0.5× or 0.75×.
 
 Usage:
 
@@ -616,7 +624,7 @@ Suitable use cases:
 
 Configurable options:
 
-- Show speed buttons/speed slider: controls whether the extension's speed entry is shown in the player.
+- Open “Show speed controls” and select YouTube, YT Music, or both. Enable either site to edit the shared speed list. You can select the pitch button only for sites with speed controls enabled.
 - Choose a speed from the “＋ Add” menu to add its button. The menu lists only speeds you haven’t added yet. To remove a speed, hover over it in the settings list and click the remove button in the upper right. The preview is read-only.
 - Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically. On a touchscreen, tap once to expand, then tap a speed to select it and collapse the group. Tap elsewhere to dismiss it.
 - Enable speed slider: after enabling this, you can hold and drag left or right on the speed area to adjust speed continuously.
@@ -624,7 +632,7 @@ Configurable options:
 
 Notes:
 
-- Both dragging and mouse wheel adjustment require "Show speed buttons/speed slider" and "Enable speed slider" to be enabled, with at least two speed buttons enabled.
+- Dragging and wheel adjustment require “Show speed controls” for the site, “Enable speed slider” and at least two speeds.
 - Once these conditions are met, place the mouse over the speed area and scroll the wheel to adjust playback speed.
 - Dragging and mouse wheel adjustment are limited to the lowest and highest enabled button speeds. Custom mouse wheel steps cannot exceed this range either. For example, with only 1x, 1.5x, and 2x enabled, adjustment is limited to 1x through 2x.
 - Set the custom wheel step from 0.0001 to 10. Smaller steps slow down adjustments, while larger steps cause bigger jumps in speed.

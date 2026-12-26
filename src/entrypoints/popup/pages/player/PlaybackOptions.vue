@@ -2,24 +2,26 @@
 	<div class="grouped-settings">
 		<QualityCard />
 		<PlaybackSpeedCard />
-		<PlayerOtherCard />
-		<section id="music-playback">
-			<h2>YouTube Music</h2>
+		<section id="player-volume">
+			<h2>{{ $t("player.volume.title") }}</h2>
 			<div class="card">
-				<SettingSwitch v-model="config['music.speed']" label-key="player.music.speed" help="player-music-controls" />
 				<SettingSwitch
-					v-model="config['music.showPitchButton']"
-					label-key="player.playbackSpeed.checkbox.showPitchButton"
-					:disabled="!config['music.speed']"
+					v-model="config['player.settings.volumeBalance']"
+					label-key="player.other.checkbox.volumeBalance"
+					help="player-volume-balance"
+					described-by="balance-note"
 				/>
-				<SettingSwitch v-model="config['music.saveSpeed']" label-key="player.playbackSpeed.checkbox.save" />
-				<SettingSwitch v-model="config['music.wheel']" label-key="player.music.wheel" />
+			</div>
+			<p id="balance-note">{{ $t("player.other.tips.volumeBalance") }}</p>
+		</section>
+		<section id="music-playback">
+			<h2>YT Music</h2>
+			<div class="card">
+				<SettingSwitch v-model="config['music.wheel']" label-key="player.music.wheel" help="player-music-controls" />
 				<SettingSwitch v-model="config['music.saveVolume']" label-key="player.music.saveVolume" />
-				<SettingSwitch v-model="config['music.gain']" label-key="player.volumeBooster.checkbox.showControl" />
-				<SettingSwitch v-model="config['music.saveGain']" label-key="player.music.saveGain" />
-				<SettingSwitch v-model="config['music.disableLeavePrompt']" label-key="player.music.disableLeavePrompt" />
 			</div>
 		</section>
+		<PlayerOtherCard />
 	</div>
 </template>
 

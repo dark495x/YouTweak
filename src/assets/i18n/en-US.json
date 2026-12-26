@@ -76,7 +76,9 @@
 		"drag": "Drag to reposition"
 	},
 	"common": {
-		"getHelp": "Get help"
+		"getHelp": "Get help",
+		"off": "Off",
+		"enabledFor": "Enabled for {sites}"
 	},
 	"player": {
 		"playbackOptions": "Playback",
@@ -90,12 +92,12 @@
 				"quality": "If the selected quality is not available, the highest lower quality will be used."
 			}
 		},
+		"volume": {
+			"title": "Volume"
+		},
 		"music": {
-			"speed": "Show playback speed",
 			"wheel": "Adjust volume with the mouse wheel",
-			"saveVolume": "Remember volume",
-			"saveGain": "Remember gain",
-			"disableLeavePrompt": "Disable confirmation when leaving the page"
+			"saveVolume": "Remember volume"
 		},
 		"playbackSpeed": {
 			"followPitch": "Pitch follows playback speed",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Remember playback speed per channel",
 				"keepMusicVideosAtNormalSpeed": "Start music videos at {speed} speed",
 				"autoPitchForMusic": "Automatically match pitch to playback speed for music videos only",
-				"enable": "Show speed buttons/speed slider",
+				"enable": "Show speed controls",
 				"collapse": "Collapse speed buttons",
 				"showPitchButton": "Show “Pitch follows playback speed” button",
 				"enableSlider": "Enable speed slider"
@@ -116,7 +118,8 @@
 				"controls": "Speed controls",
 				"enabledButtons": "Enabled buttons:",
 				"minimum": "Enable speed buttons and add at least two speeds to use the slider.",
-				"slider": "When enabled, drag left or right for continuous speed; the mouse wheel uses the selected wheel step."
+				"slider": "When enabled, drag left or right for continuous speed; the mouse wheel uses the selected wheel step.",
+				"pitchRequiresSpeed": "Select the site under “{setting}” first"
 			},
 			"select": {
 				"sliderWheelStep": "Mouse wheel step",
@@ -129,14 +132,12 @@
 			"title": "Volume booster",
 			"checkbox": {
 				"showControl": "Volume booster",
-				"enableByDefault": "Enable by default",
-				"allowReduction": "Allow the mouse wheel to lower volume to 0.25×"
+				"showButton": "Show volume booster button",
+				"saveGain": "Remember gain",
+				"allowReduction": "Allow volume reduction"
 			},
 			"select": {
-				"multiplier": "Boost level"
-			},
-			"tips": {
-				"control": "Adds a real gain stage above YouTube's built-in 100% volume. Use the in-player button to toggle it instantly."
+				"multiplier": "Preset boost level"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Function button position",
 			"extension": "Extension features",
 			"title": "Function Buttons",
 			"checkbox": {
+				"belowPlayer": "Always show extension buttons below the player",
 				"enableRotateButton": "Rotate video",
 				"enableMirrorButton": "Mirror video",
 				"enableScreenshotButton": "Screenshot",
 				"collapse": "Collapse function buttons",
-				"inPageFullscreen": "In-page fullscreen",
-				"belowPlayer": "Always show extension buttons below the player"
-			},
-			"position": "Function button position"
+				"inPageFullscreen": "In-page fullscreen"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Other",
 			"checkbox": {
 				"volumeBalance": "Normalize volume",
-				"nonStop": "Disable automatic video pausing"
+				"nonStop": "Disable automatic video pausing",
+				"disableLeavePrompt": "Disable confirmation when closing YT Music"
 			},
 			"tips": {
 				"volumeBalance": "If YouTube provides no loudness data, analyzing the full audio track uses extra data.",

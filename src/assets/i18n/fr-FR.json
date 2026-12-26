@@ -76,7 +76,9 @@
 		"drag": "Faites glisser pour déplacer"
 	},
 	"common": {
-		"getHelp": "Obtenir de l’aide"
+		"getHelp": "Obtenir de l’aide",
+		"off": "Désactivé",
+		"enabledFor": "Activé pour {sites}"
 	},
 	"player": {
 		"playbackOptions": "Lecture",
@@ -90,12 +92,12 @@
 				"quality": "En cas d'absence de la qualité spécifiée, la meilleure qualité en dessous de ce niveau sera appliquée"
 			}
 		},
+		"volume": {
+			"title": "Volume"
+		},
 		"music": {
-			"speed": "Afficher la vitesse de lecture",
 			"wheel": "Régler le volume avec la molette",
-			"saveVolume": "Mémoriser le volume",
-			"saveGain": "Mémoriser le gain",
-			"disableLeavePrompt": "Désactiver la confirmation avant de quitter la page"
+			"saveVolume": "Mémoriser le volume"
 		},
 		"playbackSpeed": {
 			"followPitch": "La hauteur suit la vitesse",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Sauvegarder les vitesses pour chaque chaîne",
 				"keepMusicVideosAtNormalSpeed": "Démarrer les clips musicaux à la vitesse {speed}",
 				"autoPitchForMusic": "Adapter automatiquement la hauteur à la vitesse uniquement pour les vidéos musicales",
-				"enable": "Afficher les boutons/le curseur de vitesse",
+				"enable": "Afficher les commandes de vitesse",
 				"collapse": "Replier les boutons de vitesse",
 				"showPitchButton": "Afficher le bouton « La hauteur suit la vitesse »",
 				"enableSlider": "Activer le curseur de vitesse"
@@ -116,7 +118,8 @@
 				"controls": "Commandes de vitesse",
 				"enabledButtons": "Boutons activés :",
 				"minimum": "Activez les boutons de vitesse et ajoutez au moins deux vitesses pour utiliser le curseur.",
-				"slider": "Une fois activé, faites glisser vers la gauche ou la droite pour régler la vitesse en continu ; la molette utilise le pas sélectionné."
+				"slider": "Une fois activé, faites glisser vers la gauche ou la droite pour régler la vitesse en continu ; la molette utilise le pas sélectionné.",
+				"pitchRequiresSpeed": "Sélectionnez d’abord le site dans « {setting} »"
 			},
 			"select": {
 				"sliderWheelStep": "Pas de la molette",
@@ -129,14 +132,12 @@
 			"title": "Amplificateur de volume",
 			"checkbox": {
 				"showControl": "Amplificateur de volume",
-				"enableByDefault": "Activer l’amplificateur par défaut",
-				"allowReduction": "Autoriser la réduction du volume jusqu’à 0,25× avec la molette"
+				"showButton": "Afficher le bouton de l’amplificateur de volume",
+				"saveGain": "Mémoriser le gain",
+				"allowReduction": "Autoriser la réduction du volume"
 			},
 			"select": {
-				"multiplier": "Niveau d’amplification"
-			},
-			"tips": {
-				"control": "Ajoute un véritable étage de gain au-delà du volume 100 % intégré de YouTube. Utilisez le bouton du lecteur pour l’activer ou le désactiver instantanément."
+				"multiplier": "Niveau d’amplification prédéfini"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Position des boutons de fonction",
 			"extension": "Fonctions de l’extension",
 			"title": "Boutons",
 			"checkbox": {
+				"belowPlayer": "Toujours afficher les boutons de l’extension sous le lecteur",
 				"enableRotateButton": "Rotation vidéo",
 				"enableMirrorButton": "Effet miroir",
 				"enableScreenshotButton": "Capture d’écran",
 				"collapse": "Replier les boutons de fonction",
-				"inPageFullscreen": "Plein écran dans la page",
-				"belowPlayer": "Toujours afficher les boutons de l’extension sous le lecteur"
-			},
-			"position": "Position des boutons de fonction"
+				"inPageFullscreen": "Plein écran dans la page"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Autre",
 			"checkbox": {
 				"volumeBalance": "Normaliser le volume",
-				"nonStop": "Désactiver la mise en pause automatique de la vidéo"
+				"nonStop": "Désactiver la mise en pause automatique de la vidéo",
+				"disableLeavePrompt": "Désactiver la confirmation avant de quitter YT Music"
 			},
 			"tips": {
 				"volumeBalance": "Si YouTube ne fournit pas de mesure du volume sonore, l’analyse de la piste audio complète consomme des données supplémentaires.",

@@ -76,7 +76,9 @@
 		"drag": "Kéo để thay đổi vị trí"
 	},
 	"common": {
-		"getHelp": "Nhận trợ giúp"
+		"getHelp": "Nhận trợ giúp",
+		"off": "Tắt",
+		"enabledFor": "Bật cho {sites}"
 	},
 	"player": {
 		"playbackOptions": "Tùy chọn phát",
@@ -90,12 +92,12 @@
 				"quality": "Nếu chất lượng đã chọn không có, sẽ dùng chất lượng cao nhất thấp hơn."
 			}
 		},
+		"volume": {
+			"title": "Âm lượng"
+		},
 		"music": {
-			"speed": "Hiển thị tốc độ phát",
 			"wheel": "Chỉnh âm lượng bằng con lăn chuột",
-			"saveVolume": "Ghi nhớ âm lượng",
-			"saveGain": "Ghi nhớ mức khuếch đại",
-			"disableLeavePrompt": "Tắt xác nhận khi rời trang"
+			"saveVolume": "Ghi nhớ âm lượng"
 		},
 		"playbackSpeed": {
 			"followPitch": "Cao độ thay đổi theo tốc độ",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Ghi nhớ tốc độ phát theo kênh",
 				"keepMusicVideosAtNormalSpeed": "Bắt đầu phát video âm nhạc ở tốc độ {speed}",
 				"autoPitchForMusic": "Chỉ tự động điều chỉnh cao độ theo tốc độ cho video nhạc",
-				"enable": "Hiển thị nút/thanh trượt tốc độ",
+				"enable": "Hiện nút điều khiển tốc độ",
 				"collapse": "Thu gọn các nút tốc độ",
 				"showPitchButton": "Hiện nút “Cao độ thay đổi theo tốc độ”",
 				"enableSlider": "Bật thanh trượt tốc độ"
@@ -116,7 +118,8 @@
 				"controls": "Điều khiển tốc độ",
 				"enabledButtons": "Các nút đang bật:",
 				"minimum": "Bật nút tốc độ và thêm ít nhất hai tốc độ để dùng thanh trượt.",
-				"slider": "Khi bật, kéo sang trái hoặc phải để chỉnh tốc độ liên tục; con lăn chuột dùng bước đã chọn."
+				"slider": "Khi bật, kéo sang trái hoặc phải để chỉnh tốc độ liên tục; con lăn chuột dùng bước đã chọn.",
+				"pitchRequiresSpeed": "Trước tiên, chọn trang web trong mục “{setting}”"
 			},
 			"select": {
 				"sliderWheelStep": "Bước con lăn chuột",
@@ -129,14 +132,12 @@
 			"title": "Bộ tăng âm lượng",
 			"checkbox": {
 				"showControl": "Bộ tăng âm lượng",
-				"enableByDefault": "Bật bộ tăng âm theo mặc định",
-				"allowReduction": "Cho phép giảm âm lượng xuống 0,25× bằng con lăn chuột"
+				"showButton": "Hiện nút tăng âm lượng",
+				"saveGain": "Ghi nhớ mức khuếch đại",
+				"allowReduction": "Cho phép giảm âm lượng"
 			},
 			"select": {
-				"multiplier": "Mức tăng âm"
-			},
-			"tips": {
-				"control": "Thêm một tầng khuếch đại thật vượt trên mức âm lượng 100% tích hợp của YouTube. Dùng nút trong trình phát để bật/tắt ngay lập tức."
+				"multiplier": "Mức tăng âm đặt trước"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Vị trí nút chức năng",
 			"extension": "Tính năng tiện ích",
 			"title": "Các nút",
 			"checkbox": {
+				"belowPlayer": "Luôn hiển thị các nút tiện ích bên dưới trình phát",
 				"enableRotateButton": "Xoay video",
 				"enableMirrorButton": "Lật video",
 				"enableScreenshotButton": "Chụp khung hình",
 				"collapse": "Thu gọn các nút chức năng",
-				"inPageFullscreen": "Toàn màn hình trong trang",
-				"belowPlayer": "Luôn hiển thị các nút tiện ích bên dưới trình phát"
-			},
-			"position": "Vị trí nút chức năng"
+				"inPageFullscreen": "Toàn màn hình trong trang"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Khác",
 			"checkbox": {
 				"volumeBalance": "Cân bằng âm lượng",
-				"nonStop": "Tắt tự động tạm dừng video"
+				"nonStop": "Tắt tự động tạm dừng video",
+				"disableLeavePrompt": "Tắt xác nhận khi rời YT Music"
 			},
 			"tips": {
 				"volumeBalance": "Nếu YouTube không cung cấp thông tin độ lớn âm thanh, việc phân tích toàn bộ bản âm thanh sẽ tốn thêm dữ liệu.",

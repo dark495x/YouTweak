@@ -37,9 +37,9 @@ export const functionButtons = [
 export type ButtonId = (typeof functionButtons)[number]["icon"];
 
 export function buttonSettings(target: Element) {
-	if (target.closest(".yttweak-music-controls button"))
-		return { tab: "player", panel: "player.playbackOptions", target: "music-playback" };
-	if (target.closest(".yttweak-speed-buttons, .yttweak-shorts .speeds, .yttweak-pitch-toggle"))
+	if (target.closest(".yttweak-music-controls .gain"))
+		return { tab: "player", panel: "player.functionButtons.extension", target: "player-volume-booster" };
+	if (target.closest(".yttweak-speed-buttons, .yttweak-shorts .speeds, .yttweak-music-controls .speed, .yttweak-pitch-toggle"))
 		return { tab: "player", panel: "player.playbackSpeed.tips.controls" };
 	const button = target.closest(
 		".yttweak-player-function-buttons > span, .yttweak-shorts .actions button, .yttweak-in-page-fullscreen-button",

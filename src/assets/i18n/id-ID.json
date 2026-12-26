@@ -76,7 +76,9 @@
 		"drag": "Seret untuk memindahkan"
 	},
 	"common": {
-		"getHelp": "Dapatkan bantuan"
+		"getHelp": "Dapatkan bantuan",
+		"off": "Nonaktif",
+		"enabledFor": "Aktif untuk {sites}"
 	},
 	"player": {
 		"playbackOptions": "Opsi pemutaran",
@@ -90,12 +92,12 @@
 				"quality": "Jika kualitas yang dipilih tidak tersedia, kualitas tertinggi di bawahnya akan digunakan."
 			}
 		},
+		"volume": {
+			"title": "Volume"
+		},
 		"music": {
-			"speed": "Tampilkan kecepatan pemutaran",
 			"wheel": "Atur volume dengan roda mouse",
-			"saveVolume": "Ingat volume",
-			"saveGain": "Ingat penguatan suara",
-			"disableLeavePrompt": "Nonaktifkan konfirmasi saat meninggalkan halaman"
+			"saveVolume": "Ingat volume"
 		},
 		"playbackSpeed": {
 			"followPitch": "Nada mengikuti kecepatan",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Ingat kecepatan pemutaran per kanal",
 				"keepMusicVideosAtNormalSpeed": "Mulai video musik pada kecepatan {speed}",
 				"autoPitchForMusic": "Otomatis sesuaikan nada dengan kecepatan hanya untuk video musik",
-				"enable": "Tampilkan tombol/slider kecepatan",
+				"enable": "Tampilkan kontrol kecepatan",
 				"collapse": "Ciutkan tombol kecepatan",
 				"showPitchButton": "Tampilkan tombol “Nada mengikuti kecepatan”",
 				"enableSlider": "Aktifkan slider kecepatan"
@@ -116,7 +118,8 @@
 				"controls": "Kontrol kecepatan",
 				"enabledButtons": "Tombol yang diaktifkan:",
 				"minimum": "Aktifkan tombol kecepatan dan tambahkan minimal dua kecepatan untuk menggunakan penggeser.",
-				"slider": "Saat diaktifkan, seret ke kiri atau kanan untuk mengatur kecepatan secara kontinu; roda mouse memakai langkah yang dipilih."
+				"slider": "Saat diaktifkan, seret ke kiri atau kanan untuk mengatur kecepatan secara kontinu; roda mouse memakai langkah yang dipilih.",
+				"pitchRequiresSpeed": "Pilih situs di “{setting}” terlebih dahulu"
 			},
 			"select": {
 				"sliderWheelStep": "Langkah roda mouse",
@@ -129,14 +132,12 @@
 			"title": "Penguat volume",
 			"checkbox": {
 				"showControl": "Penguat volume",
-				"enableByDefault": "Aktifkan penguat secara default",
-				"allowReduction": "Izinkan roda mouse menurunkan volume hingga 0,25×"
+				"showButton": "Tampilkan tombol penguat volume",
+				"saveGain": "Ingat penguatan suara",
+				"allowReduction": "Izinkan volume diturunkan"
 			},
 			"select": {
-				"multiplier": "Tingkat penguatan"
-			},
-			"tips": {
-				"control": "Menambahkan tahap gain nyata di atas volume bawaan 100% YouTube. Gunakan tombol di pemutar untuk mengaktifkan/menonaktifkannya seketika."
+				"multiplier": "Tingkat penguatan prasetel"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Posisi tombol fungsi",
 			"extension": "Fitur ekstensi",
 			"title": "Tombol Fungsi",
 			"checkbox": {
+				"belowPlayer": "Selalu tampilkan tombol ekstensi di bawah pemutar",
 				"enableRotateButton": "Putar orientasi video",
 				"enableMirrorButton": "Cerminkan video",
 				"enableScreenshotButton": "Tangkapan layar",
 				"collapse": "Ciutkan tombol fungsi",
-				"inPageFullscreen": "Layar penuh dalam halaman",
-				"belowPlayer": "Selalu tampilkan tombol ekstensi di bawah pemutar"
-			},
-			"position": "Posisi tombol fungsi"
+				"inPageFullscreen": "Layar penuh dalam halaman"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Lainnya",
 			"checkbox": {
 				"volumeBalance": "Samakan volume",
-				"nonStop": "Nonaktifkan jeda video otomatis"
+				"nonStop": "Nonaktifkan jeda video otomatis",
+				"disableLeavePrompt": "Nonaktifkan konfirmasi saat meninggalkan YT Music"
 			},
 			"tips": {
 				"volumeBalance": "Jika YouTube tidak menyediakan data kenyaringan, analisis seluruh trek audio menggunakan data tambahan.",

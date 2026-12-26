@@ -76,26 +76,35 @@
 				/>
 			</div>
 		</section>
-		<section v-if="config['player.ui.enableVolumeBooster']">
+		<section>
 			<h2>{{ $t("player.volumeBooster.title") }}</h2>
 			<div id="player-volume-booster" class="card">
-				<SettingSwitch
-					v-model="config['player.settings.volumeBooster']"
-					label-key="player.volumeBooster.checkbox.enableByDefault"
+				<PlatformPicker
+					v-model:youtube="config['player.ui.enableVolumeBooster']"
+					v-model:music="config['music.gain']"
+					:label="$t('player.volumeBooster.checkbox.showButton')"
+					help="player-volume-booster-gain"
 				/>
-				<SettingSwitch
-					:model-value="config['player.settings.allowVolumeReduction']"
-					label-key="player.volumeBooster.checkbox.allowReduction"
-					@update:model-value="setVolumeReduction"
+				<PlatformPicker
+					v-model:youtube="config['player.settings.saveGain']"
+					v-model:music="config['music.saveGain']"
+					:label="$t('player.volumeBooster.checkbox.saveGain')"
+					help="player-volume-booster-gain"
 				/>
-				<label class="form-item value-select">
-					<span>{{ $t("player.volumeBooster.select.multiplier") }}</span>
-					<select v-model.number="config['player.settings.volumeBoosterMultiplier']">
-						<option v-for="option in multiplierOptions" :key="option" :value="option">{{ option }}x</option>
-					</select>
-				</label>
+				<template v-if="config['player.ui.enableVolumeBooster'] || config['music.gain']">
+					<SettingSwitch
+						:model-value="config['player.settings.allowVolumeReduction']"
+						label-key="player.volumeBooster.checkbox.allowReduction"
+						@update:model-value="setVolumeReduction"
+					/>
+					<label class="form-item value-select">
+						<span>{{ $t("player.volumeBooster.select.multiplier") }}</span>
+						<select v-model.number="config['player.settings.volumeBoosterMultiplier']">
+							<option v-for="option in multiplierOptions" :key="option" :value="option">{{ option }}×</option>
+						</select>
+					</label>
+				</template>
 			</div>
-			<p>{{ $t("player.volumeBooster.tips.control") }}</p>
 		</section>
 	</div>
 </template>
@@ -106,6 +115,7 @@ import { buttonOrder, functionButtons, type ButtonId } from "@/util/functionButt
 import { volumeMultipliers } from "@/util/volumeBooster";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
+import PlatformPicker from "../../components/player/PlatformPicker.vue";
 import PlayerButtonGrid from "../../components/PlayerButtonGrid.vue";
 import { useButtonHighlight } from "../../util/useButtonHighlight";
 import SettingSwitch from "../../components/SettingSwitch.vue";

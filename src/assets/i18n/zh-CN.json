@@ -76,7 +76,9 @@
 		"drag": "拖动可调整位置"
 	},
 	"common": {
-		"getHelp": "获取帮助"
+		"getHelp": "获取帮助",
+		"off": "关闭",
+		"enabledFor": "为 {sites} 启用"
 	},
 	"player": {
 		"playbackOptions": "播放选项",
@@ -90,12 +92,12 @@
 				"quality": "如果没有首选画质，将自动选择低于它的最高可用画质。"
 			}
 		},
+		"volume": {
+			"title": "音量"
+		},
 		"music": {
-			"speed": "显示倍速控件",
 			"wheel": "在音量控件上滚动调节音量",
-			"saveVolume": "记住音量",
-			"saveGain": "记住音量增强倍率",
-			"disableLeavePrompt": "禁用离开或刷新页面时的确认提示"
+			"saveVolume": "记住音量"
 		},
 		"playbackSpeed": {
 			"followPitch": "音调跟随倍速",
@@ -106,7 +108,7 @@
 				"saveByChannel": "为每个频道分别记住播放速度",
 				"keepMusicVideosAtNormalSpeed": "音乐视频加载时使用 {speed}",
 				"autoPitchForMusic": "仅音乐视频自动启用音调跟随倍速",
-				"enable": "显示倍速按钮/倍速滑块",
+				"enable": "显示倍速控件",
 				"collapse": "折叠倍速按钮",
 				"showPitchButton": "显示「音调跟随倍速」按钮",
 				"enableSlider": "启用倍速滑块"
@@ -116,7 +118,8 @@
 				"controls": "调速控件",
 				"enabledButtons": "启用的按钮：",
 				"minimum": "启用倍速按钮并至少添加两个倍速后，才能使用滑块。",
-				"slider": "左右拖动滑块可连续调速，滚动鼠标滚轮则按所选步长调整。"
+				"slider": "左右拖动滑块可连续调速，滚动鼠标滚轮则按所选步长调整。",
+				"pitchRequiresSpeed": "先在「{setting}」中勾选站点"
 			},
 			"select": {
 				"sliderWheelStep": "鼠标滚轮步长",
@@ -129,14 +132,12 @@
 			"title": "音量增强",
 			"checkbox": {
 				"showControl": "音量增强",
-				"enableByDefault": "默认开启",
-				"allowReduction": "允许滚轮将音量降低至 0.25×"
+				"showButton": "显示音量增强按钮",
+				"saveGain": "记住音量增强倍率",
+				"allowReduction": "允许降低音量"
 			},
 			"select": {
-				"multiplier": "增强级别"
-			},
-			"tips": {
-				"control": "在 YouTube 内置 100% 音量之上增加真实增益级。可用播放器内按钮即时开关。"
+				"multiplier": "预设增强倍率"
 			}
 		},
 		"subtitles": {
@@ -312,7 +313,8 @@
 			"title": "其他",
 			"checkbox": {
 				"volumeBalance": "音量均衡",
-				"nonStop": "禁用自动暂停视频"
+				"nonStop": "禁用自动暂停视频",
+				"disableLeavePrompt": "禁用YT Music页面关闭确认"
 			},
 			"tips": {
 				"volumeBalance": "自动平衡不同视频的音量。仅在 YouTube 未提供响度且没有缓存时加载完整音轨，会额外消耗流量。",

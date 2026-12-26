@@ -76,7 +76,9 @@
 		"drag": "Seret untuk mengubah kedudukan"
 	},
 	"common": {
-		"getHelp": "Dapatkan bantuan"
+		"getHelp": "Dapatkan bantuan",
+		"off": "Mati",
+		"enabledFor": "Diaktifkan untuk {sites}"
 	},
 	"player": {
 		"playbackOptions": "Pilihan main balik",
@@ -90,12 +92,12 @@
 				"quality": "Jika kualiti dipilih tidak tersedia, kualiti tertinggi di bawahnya akan digunakan."
 			}
 		},
+		"volume": {
+			"title": "Kelantangan"
+		},
 		"music": {
-			"speed": "Papar kelajuan main balik",
 			"wheel": "Laras kelantangan dengan roda tetikus",
-			"saveVolume": "Ingat kelantangan",
-			"saveGain": "Ingat penguatan",
-			"disableLeavePrompt": "Matikan pengesahan apabila meninggalkan halaman"
+			"saveVolume": "Ingat kelantangan"
 		},
 		"playbackSpeed": {
 			"followPitch": "Pic mengikut kelajuan",
@@ -106,7 +108,7 @@
 				"saveByChannel": "Ingat kelajuan main balik mengikut saluran",
 				"keepMusicVideosAtNormalSpeed": "Mulakan video muzik pada kelajuan {speed}",
 				"autoPitchForMusic": "Laraskan pic secara automatik mengikut kelajuan untuk video muzik sahaja",
-				"enable": "Tunjukkan butang/peluncur kelajuan",
+				"enable": "Papar kawalan kelajuan",
 				"collapse": "Lipat butang kelajuan",
 				"showPitchButton": "Tunjukkan butang “Pic mengikut kelajuan”",
 				"enableSlider": "Dayakan peluncur kelajuan"
@@ -116,7 +118,8 @@
 				"controls": "Kawalan kelajuan",
 				"enabledButtons": "Butang diaktifkan:",
 				"minimum": "Aktifkan butang kelajuan dan tambah sekurang-kurangnya dua kelajuan untuk menggunakan peluncur.",
-				"slider": "Apabila diaktifkan, seret ke kiri atau kanan untuk melaras kelajuan secara berterusan; roda tetikus menggunakan langkah yang dipilih."
+				"slider": "Apabila diaktifkan, seret ke kiri atau kanan untuk melaras kelajuan secara berterusan; roda tetikus menggunakan langkah yang dipilih.",
+				"pitchRequiresSpeed": "Pilih laman di bawah “{setting}” dahulu"
 			},
 			"select": {
 				"sliderWheelStep": "Langkah roda tetikus",
@@ -129,14 +132,12 @@
 			"title": "Penguat volum",
 			"checkbox": {
 				"showControl": "Penguat volum",
-				"enableByDefault": "Dayakan penguat secara lalai",
-				"allowReduction": "Benarkan roda tetikus mengurangkan kelantangan hingga 0.25×"
+				"showButton": "Papar butang penguat volum",
+				"saveGain": "Ingat penguatan",
+				"allowReduction": "Benarkan kelantangan dikurangkan"
 			},
 			"select": {
-				"multiplier": "Tahap penguatan"
-			},
-			"tips": {
-				"control": "Menambah peringkat gain sebenar melebihi volum terbina dalam YouTube 100%. Gunakan butang dalam pemain untuk menogolnya serta-merta."
+				"multiplier": "Tahap penguatan pratetap"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "Kedudukan butang fungsi",
 			"extension": "Ciri sambungan",
 			"title": "Butang Fungsi",
 			"checkbox": {
+				"belowPlayer": "Sentiasa tunjukkan butang sambungan di bawah pemain",
 				"enableRotateButton": "Putar video",
 				"enableMirrorButton": "Cerminkan video",
 				"enableScreenshotButton": "Tangkapan skrin",
 				"collapse": "Lipat butang fungsi",
-				"inPageFullscreen": "Skrin penuh dalam halaman",
-				"belowPlayer": "Sentiasa tunjukkan butang sambungan di bawah pemain"
-			},
-			"position": "Kedudukan butang fungsi"
+				"inPageFullscreen": "Skrin penuh dalam halaman"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "Lain-lain",
 			"checkbox": {
 				"volumeBalance": "Seimbangkan kelantangan",
-				"nonStop": "Lumpuhkan jeda video automatik"
+				"nonStop": "Lumpuhkan jeda video automatik",
+				"disableLeavePrompt": "Matikan pengesahan apabila meninggalkan YT Music"
 			},
 			"tips": {
 				"volumeBalance": "Jika YouTube tidak memberikan maklumat kelantangan, analisis keseluruhan trek audio menggunakan data tambahan.",

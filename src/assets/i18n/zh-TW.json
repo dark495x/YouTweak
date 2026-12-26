@@ -76,7 +76,9 @@
 		"drag": "拖曳可調整位置"
 	},
 	"common": {
-		"getHelp": "取得說明"
+		"getHelp": "取得說明",
+		"off": "關閉",
+		"enabledFor": "為 {sites} 啟用"
 	},
 	"player": {
 		"playbackOptions": "播放選項",
@@ -90,12 +92,12 @@
 				"quality": "如果沒有偏好畫質，將自動選擇低於它的最高可用畫質。"
 			}
 		},
+		"volume": {
+			"title": "音量"
+		},
 		"music": {
-			"speed": "顯示倍速控制項",
-			"wheel": "在音量控制項上滾動調整音量",
-			"saveVolume": "記住音量",
-			"saveGain": "記住音量增強倍率",
-			"disableLeavePrompt": "停用離開或重新整理頁面時的確認提示"
+			"wheel": "在音量控制項上捲動調整音量",
+			"saveVolume": "記住音量"
 		},
 		"playbackSpeed": {
 			"followPitch": "音調跟隨倍速",
@@ -106,7 +108,7 @@
 				"saveByChannel": "為每個頻道分別記住播放速度",
 				"keepMusicVideosAtNormalSpeed": "音樂影片載入時使用 {speed}",
 				"autoPitchForMusic": "僅音樂影片自動啟用音調跟隨倍速",
-				"enable": "顯示倍速按鈕/倍速滑桿",
+				"enable": "顯示倍速控制項",
 				"collapse": "摺疊倍速按鈕",
 				"showPitchButton": "顯示「音調跟隨倍速」按鈕",
 				"enableSlider": "啟用倍速滑桿"
@@ -116,7 +118,8 @@
 				"controls": "調速控制項",
 				"enabledButtons": "啟用的按鈕：",
 				"minimum": "啟用倍速按鈕並加入至少兩個倍速後，才能使用滑桿。",
-				"slider": "左右拖曳滑桿可連續調速，滾動滑鼠滾輪則依所選步長調整。"
+				"slider": "左右拖曳滑桿可連續調速，滾動滑鼠滾輪則依所選步長調整。",
+				"pitchRequiresSpeed": "先在「{setting}」中勾選網站"
 			},
 			"select": {
 				"sliderWheelStep": "滑鼠滾輪步長",
@@ -129,14 +132,12 @@
 			"title": "音量增強器",
 			"checkbox": {
 				"showControl": "音量增強器",
-				"enableByDefault": "預設啟用音量增強",
-				"allowReduction": "允許使用滾輪將音量降低至 0.25×"
+				"showButton": "顯示音量增強按鈕",
+				"saveGain": "記住音量增強倍率",
+				"allowReduction": "允許降低音量"
 			},
 			"select": {
-				"multiplier": "增強級別"
-			},
-			"tips": {
-				"control": "在 YouTube 內建 100% 音量之上加入真正的增益級。可用播放器內按鈕立即切換。"
+				"multiplier": "預設增強倍率"
 			}
 		},
 		"subtitles": {
@@ -196,17 +197,17 @@
 			}
 		},
 		"functionButtons": {
+			"position": "功能按鈕位置",
 			"extension": "擴充功能",
 			"title": "功能按鈕",
 			"checkbox": {
+				"belowPlayer": "在播放器下方獨立顯示",
 				"enableRotateButton": "旋轉影片",
 				"enableMirrorButton": "鏡像影片",
 				"enableScreenshotButton": "影片截圖",
 				"collapse": "摺疊功能按鈕",
-				"inPageFullscreen": "頁內全螢幕",
-				"belowPlayer": "在播放器下方獨立顯示"
-			},
-			"position": "功能按鈕位置"
+				"inPageFullscreen": "頁內全螢幕"
+			}
 		},
 		"buttonCollapse": {
 			"option": {
@@ -312,7 +313,8 @@
 			"title": "其他",
 			"checkbox": {
 				"volumeBalance": "音量平衡",
-				"nonStop": "停用影片自動暫停"
+				"nonStop": "停用影片自動暫停",
+				"disableLeavePrompt": "停用 YT Music 頁面關閉確認"
 			},
 			"tips": {
 				"volumeBalance": "自動平衡不同影片的音量。僅在 YouTube 未提供響度且沒有快取時載入完整音軌，會額外消耗流量。",
