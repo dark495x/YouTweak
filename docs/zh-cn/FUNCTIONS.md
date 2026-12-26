@@ -1213,6 +1213,10 @@ YouTube 和 YouTube Music 可以分别显示音量增强按钮。任一站点启
 - 这个选项可以单独使用，不依赖“伪装 Premium Logo”；两者同时开启时也可以共同生效。
 - YouTube 调整页面布局后，这段标识可能暂时无法显示。
 
+<a name="other-enhancements"></a>
+
+## 增强功能
+
 <a name="other-multi-save"></a>
 
 ### 连续保存到多个播放列表
@@ -1220,6 +1224,16 @@ YouTube 和 YouTube Music 可以分别显示音量增强按钮。任一站点启
 默认: `开启` | 版本：`v3.2.0 (2026-12-21)`
 
 点击保存后可在同一个窗口中依次勾选多个播放列表，完成后再关闭窗口。
+
+<a name="other-force-desktop"></a>
+
+### 强制使用桌面版 YouTube
+
+默认关闭。可在「其他 → 增强功能 → 移动端设备」开启此实验功能。
+
+打开手机版或被 YouTube 自动转到 `m.youtube.com` 时，扩展会在手机版页面开始加载后切换至 `www.youtube.com`，设置 `app=desktop` 并移除 `persist_app`。这会多一次页面跳转，不改变浏览器 UA，也不影响 YT Music 和内嵌播放器。
+
+关闭后请重新打开不带 `app=desktop` 的链接。已经打开的标签页会保留原来的地址。
 
 <a name="other-shortcuts"></a>
 

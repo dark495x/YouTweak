@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "एक साथ कई प्लेलिस्ट में सेव करें",
 			"title": "दिखावट",
 			"checkbox": {
 				"premiumLogo": "Premium लोगो के रूप में दिखाएँ"
 			},
 			"hint": "सिर्फ़ लोगो बदलता है। आपकी सदस्यता और क्षेत्र पहले जैसे रहेंगे। YouTube का डिफ़ॉल्ट मान इस्तेमाल करने के लिए देश का कोड खाली छोड़ें।",
 			"logoCountryCode": "लोगो का देश कोड बदलें"
+		},
+		"enhancements": {
+			"title": "अतिरिक्त सुविधाएँ",
+			"watchPage": "वीडियो पेज",
+			"multiSave": "एक साथ कई प्लेलिस्ट में सेव करें",
+			"mobileDevices": "मोबाइल डिवाइस",
+			"forceDesktop": "YouTube का डेस्कटॉप वर्शन हमेशा इस्तेमाल करें",
+			"forceDesktopHint": "[WIP] m.youtube.com को www.youtube.com पर रीडायरेक्ट करें"
 		},
 		"customCss": {
 			"conflict": "सेव किया गया CSS बदल गया है। उसकी जगह अपना ड्राफ़्ट सेव करें या ड्राफ़्ट हटाएँ।",

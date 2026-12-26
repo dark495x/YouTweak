@@ -118,6 +118,11 @@ export const panels = {
 			component: defineAsyncComponent(() => import("./other/AppearanceCard.vue")),
 		},
 		{
+			title: "other.enhancements.title",
+			icon: "M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM18 2v6m-3-3h6m-1 11v4m-2-2h4",
+			component: defineAsyncComponent(() => import("./other/EnhancementsCard.vue")),
+		},
+		{
 			title: "other.shortcuts.title",
 			icon: "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8",
 			component: defineAsyncComponent(() => import("./other/KeyboardShortcutsCard.vue")),

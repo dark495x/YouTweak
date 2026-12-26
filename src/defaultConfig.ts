@@ -125,6 +125,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"other.playerNetworkSpeed.unit": PlayerNetworkSpeedUnit;
 	"other.playerNetworkSpeed.trackPageTraffic": boolean;
 	"other.premiumLogo.enable": boolean;
+	"other.forceDesktop": boolean;
 	"other.logoCountryCode": string;
 	"other.antiAD.enable": boolean;
 	"other.antiAD.enableMerch": boolean;
@@ -263,6 +264,7 @@ const config: Config = {
 	"other.playerNetworkSpeed.unit": "mb",
 	"other.playerNetworkSpeed.trackPageTraffic": false,
 	"other.premiumLogo.enable": false,
+	"other.forceDesktop": false,
 	"other.logoCountryCode": "",
 	"other.antiAD.enable": false,
 	"other.antiAD.enableMerch": false,

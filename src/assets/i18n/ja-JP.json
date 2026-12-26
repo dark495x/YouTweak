@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "複数の再生リストにまとめて保存",
 			"title": "外観",
 			"checkbox": {
 				"premiumLogo": "Premium ロゴを表示"
 			},
 			"hint": "変更されるのはロゴの表示のみです。メンバーシップや地域設定には影響しません。空欄にすると YouTube 標準の地域表示に戻ります。",
 			"logoCountryCode": "ロゴの地域表示"
+		},
+		"enhancements": {
+			"title": "機能拡張",
+			"watchPage": "再生ページ",
+			"multiSave": "複数の再生リストにまとめて保存",
+			"mobileDevices": "モバイル端末",
+			"forceDesktop": "PC 版 YouTube を強制的に使用する",
+			"forceDesktopHint": "[WIP] m.youtube.com を www.youtube.com にリダイレクトします"
 		},
 		"customCss": {
 			"conflict": "保存済みの CSS が変更されました。保存して上書きするか、下書きを破棄してください。",

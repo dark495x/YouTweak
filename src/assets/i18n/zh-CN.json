@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "允许同时收藏到多个播放列表",
 			"title": "外观",
 			"checkbox": {
 				"premiumLogo": "显示 Premium Logo"
 			},
 			"hint": "仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "Logo 地区标识"
+		},
+		"enhancements": {
+			"title": "增强功能",
+			"watchPage": "观看页面",
+			"multiSave": "允许同时收藏到多个播放列表",
+			"mobileDevices": "移动端设备",
+			"forceDesktop": "强制使用桌面版 YouTube",
+			"forceDesktopHint": "[WIP] 将 m.youtube.com 重定向到 www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",

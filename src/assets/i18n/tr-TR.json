@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "Aynı anda birden fazla oynatma listesine kaydet",
 			"title": "Görünüm",
 			"checkbox": {
 				"premiumLogo": "Premium logosunu taklit et"
 			},
 			"hint": "Yalnızca logo değişir. Üyeliğiniz ve konumunuz aynı kalır. YouTube’un varsayılanını kullanmak için ülke kodunu boş bırakın.",
 			"logoCountryCode": "Logo ülke kodunu değiştir"
+		},
+		"enhancements": {
+			"title": "İyileştirmeler",
+			"watchPage": "İzleme sayfası",
+			"multiSave": "Aynı anda birden fazla oynatma listesine kaydet",
+			"mobileDevices": "Mobil cihazlar",
+			"forceDesktop": "YouTube’un masaüstü sürümünü zorla",
+			"forceDesktopHint": "[WIP] m.youtube.com adresini www.youtube.com adresine yönlendir"
 		},
 		"customCss": {
 			"conflict": "Kayıtlı CSS değişti. Üzerine yazmak için kaydedin veya taslağı silin.",

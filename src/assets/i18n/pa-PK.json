@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "اکو واری کئی پلے لسٹاں وچ محفوظ کرو",
 			"title": "دِکھ",
 			"checkbox": {
 				"premiumLogo": "Premium لوگو دے روپ وچ دکھاؤ"
 			},
 			"hint": "صرف لوگو بدلے گا۔ تہاڈی ممبرشپ تے علاقہ اوہی رہن گے۔ YouTube دا ڈیفالٹ ورتن لئی ملک دا کوڈ خالی چھڈو۔",
 			"logoCountryCode": "لوگو دا ملک کوڈ بدلو"
+		},
+		"enhancements": {
+			"title": "وادھو سہولتاں",
+			"watchPage": "ویڈیو دا صفحہ",
+			"multiSave": "اکو واری کئی پلے لسٹاں وچ محفوظ کرو",
+			"mobileDevices": "موبائل ڈیوائسز",
+			"forceDesktop": "ہمیشہ YouTube دا ڈیسک ٹاپ ورژن ورتو",
+			"forceDesktopHint": "[WIP] m.youtube.com توں www.youtube.com ول بھیجو"
 		},
 		"customCss": {
 			"conflict": "محفوظ CSS بدل گئی اے۔ اوہدے اُتے لکھن لئی سیو کرو یا ڈرافٹ مٹا دیو۔",

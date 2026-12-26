@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "Lưu vào nhiều danh sách phát cùng lúc",
 			"title": "Giao diện",
 			"checkbox": {
 				"premiumLogo": "Ngụy trang thành logo Premium"
 			},
 			"hint": "Chỉ logo thay đổi. Gói thành viên và vị trí vẫn giữ nguyên. Để trống mã quốc gia để dùng mặc định của YouTube.",
 			"logoCountryCode": "Thay đổi mã quốc gia của logo"
+		},
+		"enhancements": {
+			"title": "Tính năng nâng cao",
+			"watchPage": "Trang xem",
+			"multiSave": "Lưu vào nhiều danh sách phát cùng lúc",
+			"mobileDevices": "Thiết bị di động",
+			"forceDesktop": "Luôn dùng YouTube phiên bản máy tính",
+			"forceDesktopHint": "[WIP] Chuyển hướng m.youtube.com đến www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "CSS đã lưu đã thay đổi. Hãy lưu để ghi đè hoặc bỏ bản nháp.",

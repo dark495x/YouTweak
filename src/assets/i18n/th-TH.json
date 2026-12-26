@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "บันทึกลงในหลายเพลย์ลิสต์พร้อมกัน",
 			"title": "รูปลักษณ์",
 			"checkbox": {
 				"premiumLogo": "ปลอมเป็นโลโก้ Premium"
 			},
 			"hint": "เปลี่ยนเฉพาะโลโก้ สถานะสมาชิกและภูมิภาคยังคงเดิม เว้นรหัสประเทศว่างไว้เพื่อใช้ค่าเริ่มต้นของ YouTube",
 			"logoCountryCode": "เปลี่ยนรหัสประเทศของโลโก้"
+		},
+		"enhancements": {
+			"title": "ฟีเจอร์เสริม",
+			"watchPage": "หน้าดูวิดีโอ",
+			"multiSave": "บันทึกลงในหลายเพลย์ลิสต์พร้อมกัน",
+			"mobileDevices": "อุปกรณ์เคลื่อนที่",
+			"forceDesktop": "บังคับใช้ YouTube เวอร์ชันเดสก์ท็อป",
+			"forceDesktopHint": "[WIP] เปลี่ยนเส้นทางจาก m.youtube.com ไปยัง www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "CSS ที่บันทึกไว้เปลี่ยนไป บันทึกเพื่อเขียนทับหรือทิ้งฉบับร่าง",

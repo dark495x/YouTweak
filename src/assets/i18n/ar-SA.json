@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "الحفظ في عدة قوائم تشغيل دفعة واحدة",
 			"title": "المظهر",
 			"checkbox": {
 				"premiumLogo": "محاكاة شعار Premium"
 			},
 			"hint": "يتغيّر الشعار فقط، وتبقى عضويتك ومنطقتك كما هما. اترك رمز البلد فارغًا لاستخدام القيمة التلقائية في YouTube.",
 			"logoCountryCode": "تعديل رمز بلد الشعار"
+		},
+		"enhancements": {
+			"title": "تحسينات",
+			"watchPage": "صفحة المشاهدة",
+			"multiSave": "الحفظ في عدة قوائم تشغيل دفعة واحدة",
+			"mobileDevices": "الأجهزة المحمولة",
+			"forceDesktop": "فرض استخدام إصدار سطح المكتب من YouTube",
+			"forceDesktopHint": "[WIP] إعادة توجيه m.youtube.com إلى www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "تغيّر نص CSS المحفوظ. احفظ المسودة لتحلّ محلّه أو تجاهلها.",

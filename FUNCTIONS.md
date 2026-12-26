@@ -1213,6 +1213,10 @@ Notes:
 - This option can be used independently and does not depend on "Disguise Premium Logo"; both can also take effect at the same time.
 - If YouTube changes its page layout, this label may temporarily be unavailable.
 
+<a name="other-enhancements"></a>
+
+## Enhancements
+
 <a name="other-multi-save"></a>
 
 ### Save to multiple playlists
@@ -1220,6 +1224,16 @@ Notes:
 Default: `On` | Version: `v3.2.0 (2026-12-21)`
 
 Click Save and select several playlists in the same dialog. Close the dialog when you are done.
+
+<a name="other-force-desktop"></a>
+
+### Force desktop YouTube
+
+This experimental setting is off by default. Turn it on under Other → Enhancements → Mobile devices.
+
+When you open `m.youtube.com` directly or YouTube redirects you there, the extension switches to `www.youtube.com` as the mobile page starts loading. This adds one navigation and sets `app=desktop` while removing `persist_app`. Your browser’s user agent, YT Music, and embedded players are unaffected.
+
+Turning this off leaves existing tabs unchanged. Open a link without `app=desktop` to return to YouTube’s usual behavior.
 
 <a name="other-shortcuts"></a>
 

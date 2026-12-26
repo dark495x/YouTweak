@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "In mehreren Playlists gleichzeitig speichern",
 			"title": "Erscheinungsbild",
 			"checkbox": {
 				"premiumLogo": "Premium-Logo vortäuschen"
 			},
 			"hint": "Nur das Logo ändert sich. Mitgliedschaft und Standort bleiben gleich. Lass den Ländercode für die YouTube-Vorgabe leer.",
 			"logoCountryCode": "Ländercode des Logos ändern"
+		},
+		"enhancements": {
+			"title": "Erweiterungen",
+			"watchPage": "Videoseite",
+			"multiSave": "In mehreren Playlists gleichzeitig speichern",
+			"mobileDevices": "Mobilgeräte",
+			"forceDesktop": "Desktopversion von YouTube erzwingen",
+			"forceDesktopHint": "[WIP] m.youtube.com auf www.youtube.com umleiten"
 		},
 		"customCss": {
 			"conflict": "Das gespeicherte CSS hat sich geändert. Speichere, um es zu überschreiben, oder verwirf deinen Entwurf.",

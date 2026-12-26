@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "Salvar em várias playlists de uma vez",
 			"title": "Aparência",
 			"checkbox": {
 				"premiumLogo": "Simular o logo Premium"
 			},
 			"hint": "Só o logotipo muda. Sua assinatura e localização continuam iguais. Deixe o código do país em branco para usar o padrão do YouTube.",
 			"logoCountryCode": "Alterar o código do país do logo"
+		},
+		"enhancements": {
+			"title": "Melhorias",
+			"watchPage": "Página do vídeo",
+			"multiSave": "Salvar em várias playlists de uma vez",
+			"mobileDevices": "Dispositivos móveis",
+			"forceDesktop": "Forçar a versão para computador do YouTube",
+			"forceDesktopHint": "[WIP] Redirecionar m.youtube.com para www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "O CSS salvo mudou. Salve para substituí-lo ou descarte o rascunho.",

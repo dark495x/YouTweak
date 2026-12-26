@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "Simpan ke beberapa senarai main serentak",
 			"title": "Penampilan",
 			"checkbox": {
 				"premiumLogo": "Samarkan sebagai logo Premium"
 			},
 			"hint": "Hanya logo berubah. Keahlian dan lokasi anda kekal sama. Biarkan kod negara kosong untuk menggunakan tetapan lalai YouTube.",
 			"logoCountryCode": "Ubah kod negara logo"
+		},
+		"enhancements": {
+			"title": "Penambahbaikan",
+			"watchPage": "Halaman video",
+			"multiSave": "Simpan ke beberapa senarai main serentak",
+			"mobileDevices": "Peranti mudah alih",
+			"forceDesktop": "Paksa versi desktop YouTube",
+			"forceDesktopHint": "[WIP] Ubah hala m.youtube.com ke www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "CSS yang disimpan telah berubah. Simpan untuk menimpanya atau buang draf.",

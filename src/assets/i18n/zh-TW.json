@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "允許同時儲存至多個播放清單",
 			"title": "外觀",
 			"checkbox": {
 				"premiumLogo": "顯示 Premium Logo"
 			},
 			"hint": "僅變更 Logo 外觀，不會開通會員或變更所在地區。地區標示留空時使用 YouTube 預設值。",
 			"logoCountryCode": "Logo 地區標示"
+		},
+		"enhancements": {
+			"title": "增強功能",
+			"watchPage": "觀看頁面",
+			"multiSave": "允許同時儲存至多個播放清單",
+			"mobileDevices": "行動裝置",
+			"forceDesktop": "強制使用電腦版 YouTube",
+			"forceDesktopHint": "[WIP] 將 m.youtube.com 重新導向至 www.youtube.com"
 		},
 		"customCss": {
 			"conflict": "已儲存的 CSS 有變更，已暫停自動儲存。手動儲存會覆蓋新內容。",

@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "একসঙ্গে একাধিক প্লেলিস্টে সেভ করুন",
 			"title": "চেহারা",
 			"checkbox": {
 				"premiumLogo": "Premium লোগো হিসেবে দেখান"
 			},
 			"hint": "শুধু লোগো বদলাবে। সদস্যতা ও অঞ্চল একই থাকবে। YouTube-এর ডিফল্ট মান পেতে দেশের কোড ফাঁকা রাখুন।",
 			"logoCountryCode": "লোগোর দেশের কোড পরিবর্তন করুন"
+		},
+		"enhancements": {
+			"title": "বাড়তি সুবিধা",
+			"watchPage": "ভিডিও পৃষ্ঠা",
+			"multiSave": "একসঙ্গে একাধিক প্লেলিস্টে সেভ করুন",
+			"mobileDevices": "মোবাইল ডিভাইস",
+			"forceDesktop": "সব সময় YouTube-এর ডেস্কটপ সংস্করণ ব্যবহার করুন",
+			"forceDesktopHint": "[WIP] m.youtube.com থেকে www.youtube.com-এ রিডাইরেক্ট করুন"
 		},
 		"customCss": {
 			"conflict": "সংরক্ষিত CSS বদলেছে। এটি প্রতিস্থাপন করতে সেভ করুন অথবা খসড়া বাতিল করুন।",

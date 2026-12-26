@@ -465,13 +465,20 @@
 			}
 		},
 		"appearance": {
-			"multiSave": "एकाच वेळी अनेक प्लेलिस्टमध्ये सेव्ह करा",
 			"title": "स्वरूप",
 			"checkbox": {
 				"premiumLogo": "Premium लोगो म्हणून दाखवा"
 			},
 			"hint": "फक्त लोगो बदलतो. सदस्यत्व आणि प्रदेश तसेच राहतात. YouTube चे डीफॉल्ट मूल्य वापरण्यासाठी देशाचा कोड रिकामा ठेवा.",
 			"logoCountryCode": "लोगोचा देश कोड बदला"
+		},
+		"enhancements": {
+			"title": "अतिरिक्त सुविधा",
+			"watchPage": "व्हिडिओ पृष्ठ",
+			"multiSave": "एकाच वेळी अनेक प्लेलिस्टमध्ये सेव्ह करा",
+			"mobileDevices": "मोबाइल डिव्हाइस",
+			"forceDesktop": "YouTube ची डेस्कटॉप आवृत्ती नेहमी वापरा",
+			"forceDesktopHint": "[WIP] m.youtube.com वरून www.youtube.com वर पुनर्निर्देशित करा"
 		},
 		"customCss": {
 			"conflict": "सेव्ह केलेले CSS बदलले आहे. त्याऐवजी तुमचा मसुदा सेव्ह करा किंवा मसुदा टाकून द्या.",
