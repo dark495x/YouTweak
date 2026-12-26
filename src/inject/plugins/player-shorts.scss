@@ -7,6 +7,17 @@
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+	--shorts-ink: #0f0f0f;
+	--shorts-base: #fff;
+	--shorts-button: #f2f2f2;
+	--shorts-hover: #e5e5e5;
+
+	html[dark] & {
+		--shorts-ink: #f1f1f1;
+		--shorts-base: #0f0f0f;
+		--shorts-button: #272727;
+		--shorts-hover: #3f3f3f;
+	}
 
 	.actions {
 		display: grid;
@@ -35,8 +46,8 @@
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
-		background: var(--yt-spec-badge-chip-background, #eee);
-		color: var(--yt-spec-text-primary, #111);
+		background: var(--shorts-button);
+		color: var(--shorts-ink);
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
@@ -45,7 +56,7 @@
 		&:hover,
 		&:focus-visible,
 		&[aria-pressed="true"] {
-			background: var(--yt-spec-button-chip-background-hover, #ddd);
+			background: var(--shorts-hover);
 		}
 
 		&:focus-visible {
@@ -70,8 +81,8 @@
 			text-align: center;
 			line-height: 40px;
 			border-radius: 50%;
-			background: var(--yt-spec-badge-chip-background, #eee);
-			color: var(--yt-spec-text-primary, #111);
+			background: var(--shorts-button);
+			color: var(--shorts-ink);
 		}
 
 		.rates {
@@ -82,7 +93,7 @@
 			width: max-content;
 			max-width: calc(100vw - 8px);
 			border-radius: 20px;
-			background: var(--yt-spec-base-background, white);
+			background: var(--shorts-base);
 			overflow-x: auto;
 			overscroll-behavior: contain;
 			scrollbar-width: none;
