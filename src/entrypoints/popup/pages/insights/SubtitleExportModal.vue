@@ -15,14 +15,14 @@
 			</label>
 			<div v-if="mode !== 'original'" class="form-item" :inert="busy">
 				<span>{{ $t("comment.context.select.targetLanguage") }}</span>
-				<LanguagePicker
+				<OptionPicker
 					:label="$t('comment.context.select.targetLanguage')"
 					:items="targets"
 					:selected="target"
 					@select="target = $event"
 				>
 					{{ targets.find((l) => l.code === target)?.name }}
-				</LanguagePicker>
+				</OptionPicker>
 			</div>
 			<SettingsTabs
 				v-model="format"
@@ -47,7 +47,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Modal from "../../components/Modal.vue";
-import LanguagePicker from "../../components/LanguagePicker.vue";
+import OptionPicker from "../../components/OptionPicker.vue";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import { copyText, downloadText } from "../../util/feedback";
 import useConfigStore from "../../util/config";

@@ -32,7 +32,7 @@
 			</li>
 		</ol>
 		<div class="form-item add-language">
-			<LanguagePicker :label="$t('player.subtitles.priority.add')" :items="availableLanguages" @select="order = [...order, $event]">
+			<OptionPicker :label="$t('player.subtitles.priority.add')" :items="availableLanguages" @select="order = [...order, $event]">
 				<AddIcon />
 				<span>{{ $t("player.subtitles.priority.add") }}</span>
 				<template #option="{ item }">
@@ -43,7 +43,7 @@
 					</span>
 					<small dir="ltr">{{ item.code.split(":")[0] }}</small>
 				</template>
-			</LanguagePicker>
+			</OptionPicker>
 			<DocsHelpLink v-if="setting !== 'player.settings.secondaryLanguages'" anchor="player-subtitle-priority" />
 		</div>
 	</div>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { computed, onDeactivated, onBeforeUnmount } from "vue";
 import AddIcon from "../AddIcon.vue";
-import LanguagePicker from "../LanguagePicker.vue";
+import OptionPicker from "../OptionPicker.vue";
 import RemoveItem from "../RemoveItem.vue";
 import { useI18n } from "vue-i18n";
 import useConfigStore from "../../util/config";
@@ -200,7 +200,7 @@ function moveLanguage(index: number, target: number) {
 .subtitle-languages {
 	container-type: inline-size;
 
-	.add-language :deep(.language-picker) {
+	.add-language :deep(.option-picker) {
 		flex: 1;
 		color: var(--settings-accent-ink);
 		span {

@@ -22,14 +22,14 @@
 					<RemoveItem :name="name" @click="remove(base)" />
 				</div>
 				<div class="form-item add">
-					<LanguagePicker
+					<OptionPicker
 						:label="$t('player.subtitles.priority.add')"
 						:items="available"
 						@select="config['comment.neverTranslateLanguages'] = [...config['comment.neverTranslateLanguages'], $event]"
 					>
 						<AddIcon />
 						<span>{{ $t("player.subtitles.priority.add") }}</span>
-					</LanguagePicker>
+					</OptionPicker>
 					<DocsHelpLink anchor="translate-settings-never-translate" />
 				</div>
 			</div>
@@ -42,7 +42,7 @@ import AddIcon from "../../components/AddIcon.vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import RemoveItem from "../../components/RemoveItem.vue";
-import LanguagePicker from "../../components/LanguagePicker.vue";
+import OptionPicker from "../../components/OptionPicker.vue";
 import TranslationTarget from "../../components/TranslationTarget.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import { languages } from "../../util/languages";
@@ -91,7 +91,7 @@ function remove(base: string) {
 	.form-item {
 		cursor: default;
 	}
-	.add :deep(.language-picker) {
+	.add :deep(.option-picker) {
 		flex: 1;
 		color: var(--settings-accent-ink);
 		span {

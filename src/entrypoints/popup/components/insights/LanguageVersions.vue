@@ -1,7 +1,7 @@
 <template>
 	<div class="language-versions">
 		<div class="tools">
-			<LanguagePicker
+			<OptionPicker
 				:key="videoId"
 				v-model:checked="selectedLanguages"
 				:label="$t('insights.label.languageVersions.selectLanguages')"
@@ -26,7 +26,7 @@
 						{{ $t("insights.label.languageVersions.selectAll") }}
 					</button>
 				</template>
-			</LanguagePicker>
+			</OptionPicker>
 			<div class="language-controls">
 				<button
 					class="btn"
@@ -160,7 +160,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import LanguagePicker from "../LanguagePicker.vue";
+import OptionPicker from "../OptionPicker.vue";
 import { languages } from "../../util/languages";
 import { INSIGHTS_LANGUAGES } from "../../util/insightsLanguages";
 import { cacheLanguageVersion, readLanguageVersionsCache, type LanguageVersion } from "../../util/insightsLanguageCache";
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
 		justify-content: space-between;
 	}
 	.btn,
-	.tools > :deep(.language-picker) {
+	.tools > :deep(.option-picker) {
 		padding: 6px 10px;
 		min-height: 30px;
 		border: none;

@@ -57,7 +57,7 @@
 							<template v-if="index === 0">
 								<div class="form-item">
 									<span>{{ $t("player.subtitles.style.font") }}</span>
-									<LanguagePicker
+									<OptionPicker
 										:label="t('player.subtitles.style.font')"
 										:items="fonts"
 										:selected="appearance.font || ''"
@@ -76,7 +76,7 @@
 										<template v-if="fontError" #footer>
 											<small role="alert">{{ t("player.subtitles.style.fontError") }}</small>
 										</template>
-									</LanguagePicker>
+									</OptionPicker>
 								</div>
 								<SettingSwitch v-model="bold" label-key="player.subtitles.style.bold" />
 							</template>
@@ -185,7 +185,7 @@ import { useI18n } from "vue-i18n";
 import defaults from "@/defaultConfig";
 import { bilingualCaptions } from "@/util/subtitleTracks";
 import { captionFont, shadowDefaults, subtitleStyle, type SubtitleAppearance } from "@/util/subtitleStyle";
-import LanguagePicker from "../../components/LanguagePicker.vue";
+import OptionPicker from "../../components/OptionPicker.vue";
 import RangeInput from "../../components/RangeInput.vue";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import SettingsPanels from "../../components/SettingsPanels.vue";
