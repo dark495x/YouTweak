@@ -476,6 +476,7 @@
 			"title": "Améliorations",
 			"watchPage": "Page de lecture",
 			"multiSave": "Enregistrer dans plusieurs playlists à la fois",
+			"autoSkipWarning": "Ignorer automatiquement les avertissements vidéo",
 			"mobileDevices": "Appareils mobiles",
 			"forceDesktop": "Forcer la version pour ordinateur de YouTube",
 			"forceDesktopHint": "[WIP] Rediriger m.youtube.com vers www.youtube.com"

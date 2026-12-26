@@ -144,6 +144,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"other.customCss.music": boolean;
 	"other.customCss.value": string;
 	"other.multiSave": boolean;
+	"other.autoSkipWarning": boolean;
 	"other.filters.enable": boolean;
 	"other.filters.items": FilterRule[];
 	"other.shortcuts.enable": boolean;
@@ -283,6 +284,7 @@ const config: Config = {
 	"other.customCss.music": false,
 	"other.customCss.value": "",
 	"other.multiSave": true,
+	"other.autoSkipWarning": false,
 	"other.filters.enable": true,
 	"other.filters.items": [],
 	"other.shortcuts.enable": true,

@@ -476,6 +476,7 @@
 			"title": "Erweiterungen",
 			"watchPage": "Videoseite",
 			"multiSave": "In mehreren Playlists gleichzeitig speichern",
+			"autoSkipWarning": "Videowarnungen automatisch überspringen",
 			"mobileDevices": "Mobilgeräte",
 			"forceDesktop": "Desktopversion von YouTube erzwingen",
 			"forceDesktopHint": "[WIP] m.youtube.com auf www.youtube.com umleiten"

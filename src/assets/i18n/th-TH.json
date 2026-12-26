@@ -476,6 +476,7 @@
 			"title": "ฟีเจอร์เสริม",
 			"watchPage": "หน้าดูวิดีโอ",
 			"multiSave": "บันทึกลงในหลายเพลย์ลิสต์พร้อมกัน",
+			"autoSkipWarning": "ข้ามคำเตือนวิดีโอโดยอัตโนมัติ",
 			"mobileDevices": "อุปกรณ์เคลื่อนที่",
 			"forceDesktop": "บังคับใช้ YouTube เวอร์ชันเดสก์ท็อป",
 			"forceDesktopHint": "[WIP] เปลี่ยนเส้นทางจาก m.youtube.com ไปยัง www.youtube.com"

@@ -476,6 +476,7 @@
 			"title": "تحسينات",
 			"watchPage": "صفحة المشاهدة",
 			"multiSave": "الحفظ في عدة قوائم تشغيل دفعة واحدة",
+			"autoSkipWarning": "تخطي تحذيرات الفيديو تلقائيًا",
 			"mobileDevices": "الأجهزة المحمولة",
 			"forceDesktop": "فرض استخدام إصدار سطح المكتب من YouTube",
 			"forceDesktopHint": "[WIP] إعادة توجيه m.youtube.com إلى www.youtube.com"

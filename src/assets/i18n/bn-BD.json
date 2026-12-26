@@ -476,6 +476,7 @@
 			"title": "বাড়তি সুবিধা",
 			"watchPage": "ভিডিও পৃষ্ঠা",
 			"multiSave": "একসঙ্গে একাধিক প্লেলিস্টে সেভ করুন",
+			"autoSkipWarning": "ভিডিও সতর্কতা স্বয়ংক্রিয়ভাবে এড়িয়ে যান",
 			"mobileDevices": "মোবাইল ডিভাইস",
 			"forceDesktop": "সব সময় YouTube-এর ডেস্কটপ সংস্করণ ব্যবহার করুন",
 			"forceDesktopHint": "[WIP] m.youtube.com থেকে www.youtube.com-এ রিডাইরেক্ট করুন"

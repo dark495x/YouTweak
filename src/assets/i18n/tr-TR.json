@@ -476,6 +476,7 @@
 			"title": "İyileştirmeler",
 			"watchPage": "İzleme sayfası",
 			"multiSave": "Aynı anda birden fazla oynatma listesine kaydet",
+			"autoSkipWarning": "Video uyarılarını otomatik olarak atla",
 			"mobileDevices": "Mobil cihazlar",
 			"forceDesktop": "YouTube’un masaüstü sürümünü zorla",
 			"forceDesktopHint": "[WIP] m.youtube.com adresini www.youtube.com adresine yönlendir"

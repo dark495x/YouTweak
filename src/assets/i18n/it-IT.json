@@ -476,6 +476,7 @@
 			"title": "Miglioramenti",
 			"watchPage": "Pagina del video",
 			"multiSave": "Salva in più playlist insieme",
+			"autoSkipWarning": "Salta automaticamente gli avvisi dei video",
 			"mobileDevices": "Dispositivi mobili",
 			"forceDesktop": "Forza la versione desktop di YouTube",
 			"forceDesktopHint": "[WIP] Reindirizza m.youtube.com a www.youtube.com"

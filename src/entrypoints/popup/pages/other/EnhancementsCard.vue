@@ -4,6 +4,11 @@
 			<h2>{{ $t("other.enhancements.watchPage") }}</h2>
 			<div class="card">
 				<SettingSwitch v-model="config['other.multiSave']" label-key="other.enhancements.multiSave" help="other-multi-save" />
+				<SettingSwitch
+					v-model="config['other.autoSkipWarning']"
+					label-key="other.enhancements.autoSkipWarning"
+					help="other-auto-skip-warning"
+				/>
 			</div>
 		</section>
 		<section id="other-force-desktop">

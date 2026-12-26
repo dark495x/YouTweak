@@ -476,6 +476,7 @@
 			"title": "Покращення",
 			"watchPage": "Сторінка відео",
 			"multiSave": "Зберігати в кілька списків відтворення одночасно",
+			"autoSkipWarning": "Автоматично пропускати попередження про відео",
 			"mobileDevices": "Мобільні пристрої",
 			"forceDesktop": "Завжди відкривати комп’ютерну версію YouTube",
 			"forceDesktopHint": "[WIP] Переспрямовувати з m.youtube.com на www.youtube.com"

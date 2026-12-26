@@ -476,6 +476,7 @@
 			"title": "Улучшения",
 			"watchPage": "Страница видео",
 			"multiSave": "Сохранять сразу в несколько плейлистов",
+			"autoSkipWarning": "Автоматически пропускать предупреждения о видео",
 			"mobileDevices": "Мобильные устройства",
 			"forceDesktop": "Всегда открывать версию YouTube для компьютера",
 			"forceDesktopHint": "[WIP] Перенаправлять с m.youtube.com на www.youtube.com"

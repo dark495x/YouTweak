@@ -476,6 +476,7 @@
 			"title": "Enhancements",
 			"watchPage": "Watch page",
 			"multiSave": "Save to multiple playlists at once",
+			"autoSkipWarning": "Automatically skip video warnings",
 			"mobileDevices": "Mobile devices",
 			"forceDesktop": "Force desktop YouTube",
 			"forceDesktopHint": "[WIP] Redirect m.youtube.com to www.youtube.com"

@@ -1225,6 +1225,14 @@ Default: `On` | Version: `v3.2.0 (2026-12-21)`
 
 Click Save and select several playlists in the same dialog. Close the dialog when you are done.
 
+<a name="other-auto-skip-warning"></a>
+
+### Automatically skip video warnings
+
+Default: `Off` | Version: _`Unreleased`_
+
+When enabled, YouTweak automatically clicks YouTube’s continue button on sensitive-content or viewer-discretion warning screens so playback starts without manual confirmation or a full page reload. Prompts that require signing in or cannot be dismissed directly are left untouched.
+
 <a name="other-force-desktop"></a>
 
 ### Force desktop YouTube

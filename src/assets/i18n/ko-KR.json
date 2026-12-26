@@ -476,6 +476,7 @@
 			"title": "기능 개선",
 			"watchPage": "재생 페이지",
 			"multiSave": "여러 재생목록에 한 번에 저장",
+			"autoSkipWarning": "동영상 경고 자동 건너뛰기",
 			"mobileDevices": "모바일 기기",
 			"forceDesktop": "YouTube 데스크톱 버전 강제 사용",
 			"forceDesktopHint": "[WIP] m.youtube.com에서 www.youtube.com으로 리디렉션합니다"

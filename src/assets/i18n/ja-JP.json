@@ -476,6 +476,7 @@
 			"title": "機能拡張",
 			"watchPage": "再生ページ",
 			"multiSave": "複数の再生リストにまとめて保存",
+			"autoSkipWarning": "動画の警告を自動でスキップ",
 			"mobileDevices": "モバイル端末",
 			"forceDesktop": "PC 版 YouTube を強制的に使用する",
 			"forceDesktopHint": "[WIP] m.youtube.com を www.youtube.com にリダイレクトします"

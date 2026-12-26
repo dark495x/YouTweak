@@ -476,6 +476,7 @@
 			"title": "增强功能",
 			"watchPage": "观看页面",
 			"multiSave": "允许同时收藏到多个播放列表",
+			"autoSkipWarning": "自动跳过视频警告",
 			"mobileDevices": "移动端设备",
 			"forceDesktop": "强制使用桌面版 YouTube",
 			"forceDesktopHint": "[WIP] 将 m.youtube.com 重定向到 www.youtube.com"
