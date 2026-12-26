@@ -537,16 +537,16 @@ Configurable options:
 
 Usage:
 
-- Click the volume booster button inside the player to toggle boosting immediately.
-- Place the mouse over the button and scroll the wheel to increase or decrease the boost level.
-- When boosting is off, scrolling up enables it at 1.25x; scrolling down again at 1.25x turns boosting off.
-- The enabled state and boost level adjusted in the player are saved automatically and used for later videos. If you only want to boost the current video, turn it off manually afterward.
+- Click the player’s booster button to turn boosting on or off. YouTube remembers the on/off state. Turning boosting back on applies the remembered gain if available, or the preset otherwise.
+- Scroll over the button or use the increase and decrease shortcuts to adjust the volume by 0.25× per step. Reaching 1× turns boosting off.
+- With gain memory off, YouTube keeps adjustments between videos in the same tab and restores the saved on/off state and preset on reload. YT Music turns boosting off when the track changes.
+- Assign a shortcut to “Restore preset volume boost” to apply the preset even when boosting is off.
 
 Notes:
 
 - Excessive sound boost may cause clipping, noise, or worse audio quality.
 - Some browsers may require the user to interact with the page before volume boosting can actually start working.
-- If the in-player button is hidden, the default enabled state can still take effect, but you need to return to the extension settings to adjust the switch and boost level.
+- YouTube supports all four booster shortcuts even with its button hidden. YouTube Music requires its booster button to be enabled. Restoring the preset also updates the current site’s remembered level when gain memory is on.
 
 <a name="player-volume-reduction"></a>
 
@@ -1250,7 +1250,7 @@ Supported action categories:
 
 - Playback speed: speed up, slow down, toggle target speed (press again to return to the previous speed), set fixed playback speed, and hold for temporary speed (automatically restores the original speed when you release the key, switch tabs, or leave the window).
 - Playback controls: play / pause, seek forward, seek backward, next frame, previous frame (automatically pauses when stepping frames), restart video, toggle video loop, jump to live edge, previous video, and next video.
-- Volume & booster: mute / unmute, volume up, volume down, set volume, toggle volume booster, increase volume boost, and decrease volume boost.
+- Volume & booster: mute / unmute, volume up, volume down, set volume, toggle volume booster, increase or decrease volume boost, and restore preset volume boost.
 - View & tools: toggle in-page fullscreen, toggle fullscreen, toggle theater mode, toggle picture-in-picture, toggle mini player (exits the extension's scrolling mini player first if active), rotate 90° clockwise, rotate 90° counterclockwise, toggle horizontal mirror, zoom in, zoom out, reset video zoom, reset all video transforms, take video screenshot, and hide / show player controls.
 - Subtitles & quality: toggle subtitles, cycle subtitle language, set video quality, increase video quality, and decrease video quality.
 - Page & tools: copy video URL at current time, copy video URL, scroll to comments / back to top, and open full-resolution thumbnail in a new tab.

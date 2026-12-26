@@ -4,6 +4,7 @@ import config from "../config";
 import { metadata, shortsPlayer, activePlayer as videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { secToMMDD, touchPlayer } from "../util/helper";
+import { getMusicBooster } from "../util/musicPlayer";
 import {
 	SHORTCUT_QUALITY_OPTIONS,
 	captureShortcutFromEvent,
@@ -12,7 +13,7 @@ import {
 	type ShortcutAction,
 } from "@/util/shortcuts";
 import { applyPlaybackSpeed, getCurrentPlaybackSpeed, stepPlaybackSpeed } from "./player-speedButton";
-import { adjustVolumeBooster, toggleVolumeBooster } from "./player-volumeBooster";
+import { adjustVolumeBooster } from "./player-volumeBooster";
 import { captureVideoScreenshot, resetVideoRotationAndMirror, rotateVideo, toggleMirrorVideo } from "./player-function-buttons";
 import { toggleInPageFullscreen } from "./player-inPageFullscreen";
 import { adjustVideoZoom, resetVideoZoom } from "./player-videoZoom";
@@ -27,6 +28,12 @@ const logger = createLogger("other-shortcuts");
 const HIDE_CONTROLS_CLASS = "yttweak-shortcuts-hide-controls";
 const OSD_HIDE_DELAY_MS = 900;
 const QUALITY_ORDER = ["highres", "hd2160", "hd1440", "hd1080", "hd720", "large", "medium", "small", "tiny"] as const;
+const BOOSTER_ACTIONS = {
+	"audio.boosterToggle": "toggle",
+	"audio.boosterUp": 1,
+	"audio.boosterDown": -1,
+	"audio.boosterReset": "reset",
+} as const;
 
 const REPEATABLE_ACTIONS = new Set<ShortcutAction>([
 	"speed.up",
@@ -401,7 +408,7 @@ function releaseActiveHold(silent = false) {
 	}
 }
 
-async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent) {
+async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent, adjustBooster: typeof adjustVolumeBooster) {
 	const player = videoPlayer.player;
 	const video = videoPlayer.videoStream;
 	const value = normalizeShortcutValue(item.action, item.value);
@@ -559,19 +566,12 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		case "audio.setVolume":
 			setPlayerVolume(Number(value ?? 100));
 			return;
-		case "audio.boosterToggle": {
-			const result = await toggleVolumeBooster();
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
-			return;
-		}
-		case "audio.boosterUp": {
-			const result = adjustVolumeBooster(1);
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
-			return;
-		}
-		case "audio.boosterDown": {
-			const result = adjustVolumeBooster(-1);
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
+		case "audio.boosterToggle":
+		case "audio.boosterUp":
+		case "audio.boosterDown":
+		case "audio.boosterReset": {
+			const multiplier = adjustBooster(BOOSTER_ACTIONS[item.action]);
+			showOsd(multiplier === 1 ? i18n.off : `${formatNumber(multiplier)}×`, { tag: i18n.music_gain });
 			return;
 		}
 
@@ -718,7 +718,13 @@ function handleKeyDown(event: KeyboardEvent) {
 	const matched = shortcutMap.get(shortcutKey);
 	if (!matched) return;
 
-	if (!PAGE_ACTIONS.has(matched.action) && !hasActivePlayer()) return;
+	let adjustBooster = adjustVolumeBooster;
+	if (location.hostname === "music.youtube.com") {
+		if (!Object.hasOwn(BOOSTER_ACTIONS, matched.action)) return;
+		const musicBooster = getMusicBooster();
+		if (!musicBooster) return;
+		adjustBooster = musicBooster;
+	} else if (!PAGE_ACTIONS.has(matched.action) && !hasActivePlayer()) return;
 
 	event.preventDefault();
 	event.stopPropagation();
@@ -726,7 +732,7 @@ function handleKeyDown(event: KeyboardEvent) {
 
 	if (event.repeat && !REPEATABLE_ACTIONS.has(matched.action)) return;
 
-	void executeShortcut(matched, event).catch((error) => {
+	void executeShortcut(matched, event, adjustBooster).catch((error) => {
 		logger.error("Failed to execute shortcut:", matched.action, error);
 	});
 }

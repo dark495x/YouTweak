@@ -619,7 +619,8 @@
 					"setVolume": "Đặt mức âm lượng",
 					"boosterToggle": "Bật / tắt bộ tăng âm lượng",
 					"boosterUp": "Tăng mức khuếch đại âm lượng",
-					"boosterDown": "Giảm mức khuếch đại âm lượng"
+					"boosterDown": "Giảm mức khuếch đại âm lượng",
+					"boosterReset": "Khôi phục mức tăng âm đặt trước"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Bật / tắt toàn màn hình trong trang",

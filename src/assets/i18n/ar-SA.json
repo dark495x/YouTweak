@@ -619,7 +619,8 @@
 					"setVolume": "تعيين مستوى الصوت",
 					"boosterToggle": "تبديل معزز الصوت",
 					"boosterUp": "زيادة تعزيز الصوت",
-					"boosterDown": "تقليل تعزيز الصوت"
+					"boosterDown": "تقليل تعزيز الصوت",
+					"boosterReset": "استعادة مستوى تعزيز الصوت المحدد مسبقًا"
 				},
 				"view": {
 					"toggleInPageFullscreen": "تبديل ملء الشاشة داخل الصفحة",

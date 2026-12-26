@@ -619,7 +619,8 @@
 					"setVolume": "Atur volume",
 					"boosterToggle": "Alihkan penguat volume",
 					"boosterUp": "Naikkan penguatan volume",
-					"boosterDown": "Turunkan penguatan volume"
+					"boosterDown": "Turunkan penguatan volume",
+					"boosterReset": "Pulihkan penguatan volume prasetel"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Alihkan layar penuh dalam halaman",

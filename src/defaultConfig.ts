@@ -91,6 +91,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"player.settings.secondaryLanguages": string[];
 	"player.settings.nonStop": boolean;
 	"player.settings.volumeBalance": boolean;
+	"player.settings.saveGain": boolean;
 	"player.settings.volumeBooster": boolean;
 	"player.settings.allowVolumeReduction": boolean;
 	"player.settings.volumeBoosterMultiplier": number;
@@ -228,6 +229,7 @@ const config: Config = {
 	"player.settings.secondaryLanguages": [],
 	"player.settings.nonStop": false,
 	"player.settings.volumeBalance": false,
+	"player.settings.saveGain": false,
 	"player.settings.volumeBooster": false,
 	"player.settings.allowVolumeReduction": false,
 	"player.settings.volumeBoosterMultiplier": 2,

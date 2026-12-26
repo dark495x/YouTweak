@@ -619,7 +619,8 @@
 					"setVolume": "Set volume",
 					"boosterToggle": "Toggle volume booster",
 					"boosterUp": "Increase volume boost",
-					"boosterDown": "Decrease volume boost"
+					"boosterDown": "Decrease volume boost",
+					"boosterReset": "Restore preset volume boost"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Toggle in-page fullscreen",

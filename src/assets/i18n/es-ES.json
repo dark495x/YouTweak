@@ -619,7 +619,8 @@
 					"setVolume": "Establecer volumen",
 					"boosterToggle": "Alternar potenciador de volumen",
 					"boosterUp": "Aumentar refuerzo de volumen",
-					"boosterDown": "Reducir refuerzo de volumen"
+					"boosterDown": "Reducir refuerzo de volumen",
+					"boosterReset": "Restaurar el refuerzo de volumen predefinido"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Alternar pantalla completa en la página",

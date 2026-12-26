@@ -47,6 +47,7 @@ if (music) {
 		"comment.blockedUsers",
 		"other.filters.enable",
 		"other.filters.items",
+		"other.shortcuts.enable",
 		"other.customCss.music",
 		"translate.enable.videoTitle",
 		"translate.enable.videoListTitle",

@@ -619,7 +619,8 @@
 					"setVolume": "볼륨 지정",
 					"boosterToggle": "볼륨 부스터 전환",
 					"boosterUp": "볼륨 부스터 배율 높이기",
-					"boosterDown": "볼륨 부스터 배율 낮추기"
+					"boosterDown": "볼륨 부스터 배율 낮추기",
+					"boosterReset": "설정한 음량 증폭 배율로 복원"
 				},
 				"view": {
 					"toggleInPageFullscreen": "페이지 내 전체 화면 전환",

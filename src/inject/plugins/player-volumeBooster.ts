@@ -1,31 +1,39 @@
 import { i18n } from "../i18n";
-import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
+import { volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
 import { activePlayer, videoPlayer } from "../shared/player";
-import { ensureAudioChain, releaseAudioChain } from "../shared/audio";
+import { readPlaybackValue, savePlaybackValue } from "../shared/playbackMemory";
+import { ensureAudioChain, getConfiguredMultiplier, nextVolumeMultiplier, releaseAudioChain, type BoosterAction } from "../shared/audio";
 import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";
 
 import type { Plugin } from "../types";
 
-const DEFAULT_MULTIPLIER = 2;
 const BODY_CONTROL_CLASS = "yttweak-player-enable-volume-booster";
+const GAIN_KEY = "YTTweak-YouTube-gain";
 
 let boosterButton: HTMLSpanElement | null = null;
 let boosterControlVisible = false;
+// This tab's live gain. Unity is off, even if the saved preset is below 1×.
+let currentMultiplier = 1;
+let rememberedMultiplier: number | undefined;
 
-function getConfiguredMultiplier() {
-	const value = config.get("player.settings.volumeBoosterMultiplier");
-	if (!volumeMultipliers.includes(value)) return DEFAULT_MULTIPLIER;
-	return value < 1 && !config.get("player.settings.allowVolumeReduction") ? 1.25 : value;
+function rememberGain() {
+	if (!config.get("player.settings.saveGain") || currentMultiplier === 1) return;
+	rememberedMultiplier = currentMultiplier;
+	savePlaybackValue(GAIN_KEY, currentMultiplier);
 }
 
-export function getBoosterLabel() {
-	return volumeMultiplierLabel(
-		config.get("player.settings.volumeBooster"),
-		getConfiguredMultiplier(),
-		config.get("player.settings.allowVolumeReduction"),
-	);
+export function getBoosterState() {
+	const enabled = currentMultiplier !== 1;
+	return {
+		enabled,
+		label: volumeMultiplierLabel(
+			enabled,
+			enabled ? currentMultiplier : (rememberedMultiplier ?? getConfiguredMultiplier()),
+			config.get("player.settings.allowVolumeReduction"),
+		),
+	};
 }
 
 function setBoosterControlVisible(visible: boolean) {
@@ -44,8 +52,7 @@ function updateButtonState() {
 		return;
 	}
 
-	const isEnabled = config.get("player.settings.volumeBooster");
-	const multiplier = getBoosterLabel();
+	const { enabled: isEnabled, label: multiplier } = getBoosterState();
 
 	boosterButton.classList.toggle("yttweak-volume-booster-active", isEnabled);
 	boosterButton.setAttribute("text", `${multiplier}x`);
@@ -59,49 +66,31 @@ function updateButtonState() {
 export async function syncBoosterState() {
 	updateButtonState();
 
-	if (!config.get("player.settings.volumeBooster")) {
+	if (currentMultiplier === 1) {
 		releaseAudioChain();
 		return;
 	}
 
 	const chain = await ensureAudioChain(activePlayer.videoStream);
-	if (!chain || chain.video !== activePlayer.videoStream || !config.get("player.settings.volumeBooster")) {
+	if (!chain || chain.video !== activePlayer.videoStream || currentMultiplier === 1) {
 		return;
 	}
 
-	const multiplier = getConfiguredMultiplier();
-	chain.gain.gain.setValueAtTime(multiplier, chain.context.currentTime);
+	chain.gain.gain.setValueAtTime(currentMultiplier, chain.context.currentTime);
 }
 
-function stepBoosterMultiplier(direction: 1 | -1) {
-	const current = config.get("player.settings.volumeBooster") ? getConfiguredMultiplier() : 1;
-	const next = stepVolumeMultiplier(current, direction, config.get("player.settings.allowVolumeReduction"));
-	if (next === current) return;
-	// Keep the last preset for clicking the button back on.
-	config.setMany(
-		next === 1
-			? { "player.settings.volumeBooster": false }
-			: {
-					"player.settings.volumeBooster": true,
-					"player.settings.volumeBoosterMultiplier": next,
-				},
-	);
-	void syncBoosterState();
-}
-
-export async function toggleVolumeBooster() {
-	const nextState = !config.get("player.settings.volumeBooster");
-	config.set("player.settings.volumeBooster", nextState);
-	await syncBoosterState();
-	return { enabled: nextState, multiplier: getConfiguredMultiplier() };
-}
-
-export function adjustVolumeBooster(direction: 1 | -1) {
-	stepBoosterMultiplier(direction);
-	return {
-		enabled: Boolean(config.get("player.settings.volumeBooster")),
-		multiplier: getConfiguredMultiplier(),
-	};
+export function adjustVolumeBooster(action: BoosterAction) {
+	const next = nextVolumeMultiplier(currentMultiplier, action, rememberedMultiplier);
+	if (action === "toggle") {
+		const enabled = next !== 1;
+		if (config.get("player.settings.volumeBooster") !== enabled) config.set("player.settings.volumeBooster", enabled);
+	}
+	if (next !== currentMultiplier) {
+		currentMultiplier = next;
+		rememberGain();
+		void syncBoosterState();
+	}
+	return currentMultiplier;
 }
 
 function mountBoosterButton() {
@@ -121,7 +110,7 @@ function mountBoosterButton() {
 			event.stopPropagation();
 			touchPlayer();
 
-			void toggleVolumeBooster();
+			adjustVolumeBooster("toggle");
 		};
 		boosterButton.onwheel = (event) => {
 			event.preventDefault();
@@ -130,7 +119,7 @@ function mountBoosterButton() {
 			if (!event.deltaY) {
 				return;
 			}
-			stepBoosterMultiplier(event.deltaY < 0 ? 1 : -1);
+			adjustVolumeBooster(event.deltaY < 0 ? 1 : -1);
 		};
 	}
 
@@ -150,60 +139,57 @@ function initPlayer(signal: AbortSignal) {
 	void syncBoosterState();
 }
 
-function refreshVolumeBoosterUi() {
-	setBoosterControlVisible(config.get("player.ui.enableVolumeBooster"));
-	mountBoosterButton();
-	void syncBoosterState();
-}
-
 export default {
 	"player.ui.enableVolumeBooster": {
 		initPlayer,
 		enable() {
 			setBoosterControlVisible(true);
 			mountBoosterButton();
-			updateButtonState();
 		},
 		disable() {
 			setBoosterControlVisible(false);
-			updateButtonState();
-		},
-		configUpdate(oldConfig, newConfig) {
-			const uiChanged = oldConfig["player.ui.enableVolumeBooster"] !== newConfig["player.ui.enableVolumeBooster"];
-			const enabledChanged = oldConfig["player.settings.volumeBooster"] !== newConfig["player.settings.volumeBooster"];
-			const multiplierChanged =
-				oldConfig["player.settings.volumeBoosterMultiplier"] !== newConfig["player.settings.volumeBoosterMultiplier"];
-
-			if (
-				uiChanged ||
-				enabledChanged ||
-				multiplierChanged ||
-				oldConfig["player.settings.allowVolumeReduction"] !== newConfig["player.settings.allowVolumeReduction"]
-			) {
-				refreshVolumeBoosterUi();
-			}
-
-			return false;
 		},
 		videoSrcChange() {
-			refreshVolumeBoosterUi();
+			setBoosterControlVisible(config.get("player.ui.enableVolumeBooster"));
+			mountBoosterButton();
+			void syncBoosterState();
 		},
 	},
 	"player.settings.volumeBooster": {
+		setup() {
+			const saved = readPlaybackValue(GAIN_KEY, config.get("player.settings.saveGain"));
+			rememberedMultiplier =
+				volumeMultipliers.includes(saved) && (saved > 1 || config.get("player.settings.allowVolumeReduction")) ? saved : undefined;
+			if (Number.isFinite(saved) && !rememberedMultiplier) savePlaybackValue(GAIN_KEY);
+		},
 		enable() {
+			currentMultiplier = rememberedMultiplier ?? getConfiguredMultiplier();
+			rememberGain();
 			void syncBoosterState();
 		},
 		disable() {
+			currentMultiplier = 1;
 			void syncBoosterState();
 		},
 		configUpdate(oldConfig, newConfig) {
-			const multiplierChanged =
+			const memoryChanged = oldConfig["player.settings.saveGain"] !== newConfig["player.settings.saveGain"];
+			const allowReduction = newConfig["player.settings.allowVolumeReduction"];
+			const presetChanged =
 				oldConfig["player.settings.volumeBoosterMultiplier"] !== newConfig["player.settings.volumeBoosterMultiplier"];
-
-			if (multiplierChanged) {
-				void syncBoosterState();
+			if (!memoryChanged && !presetChanged && oldConfig["player.settings.allowVolumeReduction"] === allowReduction) return false;
+			if (
+				(memoryChanged && !newConfig["player.settings.saveGain"]) ||
+				(!allowReduction && rememberedMultiplier !== undefined && rememberedMultiplier < 1)
+			) {
+				rememberedMultiplier = undefined;
+				savePlaybackValue(GAIN_KEY);
 			}
-
+			if (oldConfig["player.settings.volumeBooster"] !== newConfig["player.settings.volumeBooster"]) return false;
+			if (currentMultiplier < 1 && !allowReduction) currentMultiplier = 1;
+			else if (presetChanged && currentMultiplier !== 1 && !newConfig["player.settings.saveGain"])
+				currentMultiplier = getConfiguredMultiplier();
+			if (memoryChanged) rememberGain();
+			void syncBoosterState();
 			return false;
 		},
 	},

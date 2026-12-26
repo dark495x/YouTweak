@@ -619,7 +619,8 @@
 					"setVolume": "ভলিউম নির্ধারণ করুন",
 					"boosterToggle": "ভলিউম বুস্টার টগল করুন",
 					"boosterUp": "ভলিউম বুস্ট বাড়ান",
-					"boosterDown": "ভলিউম বুস্ট কমান"
+					"boosterDown": "ভলিউম বুস্ট কমান",
+					"boosterReset": "ভলিউম বুস্টের প্রিসেট লেভেলে ফিরুন"
 				},
 				"view": {
 					"toggleInPageFullscreen": "পৃষ্ঠার মধ্যে পূর্ণস্ক্রিন টগল করুন",

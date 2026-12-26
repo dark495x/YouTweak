@@ -29,6 +29,7 @@ export const SHORTCUT_ACTION_ICONS: Record<ShortcutAction, string> = {
 	"audio.boosterToggle": "M3 9.5v2.5M6.3 6.5v5.5M9.6 4v8M13 7.2v4.8",
 	"audio.boosterUp": "M3 9.5v2.5M6 7v5M9 5v7M12.5 11.5V4.5M10.8 6.2 12.5 4.5l1.7 1.7",
 	"audio.boosterDown": "M3 9.5v2.5M6 7v5M9 5v7M12.5 4.5v7M10.8 9.8 12.5 11.5l1.7-1.7",
+	"audio.boosterReset": "M2.5 6V2.8M2.5 6h3.2M2.5 6a5.6 5.6 0 1 1 .4 5M6 9v1M8.3 7.5V10M10.6 6v4",
 
 	"view.toggleInPageFullscreen": screenFrame + "M2.5 6h11",
 	"view.toggleFullscreen": "M2.5 6V3.5H5M11 3.5h2.5V6M13.5 10v2.5H11M5 12.5H2.5V10",

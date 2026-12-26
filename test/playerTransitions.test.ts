@@ -894,34 +894,39 @@ test("metronome retries once per video, ignores stale responses and cancels back
 	assert.equal(timers.size, 0);
 });
 
+class TestAudioContext {
+	static created = 0;
+	currentTime = 0;
+	sources = new WeakSet();
+	createMediaElementSource(video: object) {
+		if (this.sources.has(video)) throw new Error("source already bound");
+		this.sources.add(video);
+		TestAudioContext.created++;
+		return { connect() {}, disconnect() {} };
+	}
+	createGain() {
+		return {
+			context: this,
+			connect() {},
+			disconnect() {},
+			gain: {
+				value: 1,
+				setValueAtTime(value: number) {
+					this.value = value;
+				},
+				setTargetAtTime(value: number) {
+					this.value = value;
+				},
+			},
+		};
+	}
+}
+
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
 	const a = installPage(t, "https://www.youtube.com/", () => null);
 	const b = new Control();
-	let created = 0;
-	const sources = new WeakSet();
-	class Context {
-		currentTime = 0;
-		async close() {}
-		createMediaElementSource(video: object) {
-			if (sources.has(video)) throw new Error("source already bound");
-			sources.add(video);
-			created++;
-			return { connect() {}, disconnect() {} };
-		}
-		createGain() {
-			return {
-				connect() {},
-				disconnect() {},
-				gain: {
-					value: 1,
-					setValueAtTime(value: number) {
-						this.value = value;
-					},
-				},
-			};
-		}
-	}
-	Object.assign(window, { AudioContext: Context });
+	const before = TestAudioContext.created;
+	Object.assign(window, { AudioContext: TestAudioContext });
 	const { ensureAudioChain, releaseAudioChain, getAudioChain } = await import("../src/inject/shared/audio");
 	const first = await ensureAudioChain(Object.assign(a, { isConnected: true }) as unknown as HTMLVideoElement);
 	assert.ok(first);
@@ -936,8 +941,79 @@ test("audio gain resets when switching elements, cached players reuse their sour
 	await ensureAudioChain(b as unknown as HTMLVideoElement);
 	Object.assign(first.video, { isConnected: true });
 	assert.equal(await ensureAudioChain(first.video), first);
-	assert.equal(created, 2);
+	assert.equal(TestAudioContext.created - before, 2);
 	releaseAudioChain();
+});
+
+test("Music uses the shared preset, keeps live changes local and remembers gain only when requested", async (t) => {
+	const host = Object.assign(new Control(), { display: "flex" });
+	const bar = Object.assign(new Control(), { querySelector: () => host, visibility: "visible" });
+	const video = installPage(t, "https://music.youtube.com/", (selector) => (selector === "#movie_player" ? player : bar));
+	const player = Object.assign(new Control(), { querySelector: () => video, getVolume: () => 50 });
+	Object.assign(window, { AudioContext: TestAudioContext });
+	Object.assign(video, { isConnected: true });
+	const stored = new Map<string, string>();
+	Object.assign(localStorage, {
+		getItem: (key: string) => stored.get(key) ?? null,
+		setItem: (key: string, value: string) => stored.set(key, value),
+		removeItem: (key: string) => stored.delete(key),
+	});
+	const { default: config } = await import("../src/inject/config");
+	const { syncMusicPlayer, getMusicBooster } = await import("../src/inject/util/musicPlayer");
+	const { getAudioChain, releaseAudioChain } = await import("../src/inject/shared/audio");
+	const original = config.config;
+	t.after(() => {
+		config.config = original;
+		releaseAudioChain();
+	});
+	config.config = {
+		...original,
+		"music.gain": true,
+		"player.settings.allowVolumeReduction": true,
+		"player.settings.volumeBoosterMultiplier": 0.5,
+	};
+	function sync() {
+		syncMusicPlayer();
+		Object.assign(host.firstChild, { isConnected: true });
+		return getMusicBooster();
+	}
+	const adjust = sync()!;
+	assert.equal(adjust("toggle"), 0.5);
+	await setImmediate();
+	const gain = getAudioChain(video as unknown as HTMLVideoElement)!.gain.gain;
+	assert.equal(gain.value, 0.5);
+	assert.equal(adjust(1), 0.75);
+	assert.equal(adjust("toggle"), 1);
+	assert.equal(adjust("toggle"), 0.5);
+	assert.equal(adjust(-1), 0.25);
+	assert.equal(stored.has("YTTweak-Music-gain"), false);
+	assert.equal(config.get("player.settings.volumeBoosterMultiplier"), 0.5);
+	video.dispatchEvent(new Event("loadedmetadata"));
+	assert.equal(gain.value, 1);
+
+	config.config["music.saveGain"] = true;
+	stored.set("YTTweak-Music-gain", "1.75");
+	config.config["music.gain"] = false;
+	assert.equal(sync(), undefined);
+	config.config["music.gain"] = true;
+	const remembered = sync()!;
+	assert.equal(host.querySelector(".gain")?.dataset.value, "1.75×");
+	await setImmediate();
+	assert.equal(gain.value, 1.75);
+	assert.equal(remembered(1), 2);
+	video.dispatchEvent(new Event("loadedmetadata"));
+	assert.equal(gain.value, 2);
+	assert.equal(remembered("toggle"), 1);
+	assert.equal(remembered("toggle"), 2);
+	assert.equal(remembered("reset"), 0.5);
+	assert.equal(stored.get("YTTweak-Music-gain"), "0.5");
+	config.config["player.settings.allowVolumeReduction"] = false;
+	config.config["player.settings.volumeBoosterMultiplier"] = 1.25;
+	const limited = sync()!;
+	assert.equal(gain.value, 1);
+	assert.equal(limited("toggle"), 1.25);
+	await setImmediate();
+	assert.equal(gain.value, 1.25);
 });
 
 test("watch Insights ignores stale player and caption data across a route change", async (t) => {

@@ -16,7 +16,7 @@ import {
 } from "../plugins/player-function-buttons";
 import { getEnabledSpeeds } from "../shared/speed";
 import { applyPlaybackSpeed, handleSpeedWheel, setMemorySpeed, watchPlaybackSpeed } from "../plugins/player-speedButton";
-import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBooster } from "../plugins/player-volumeBooster";
+import { adjustVolumeBooster, getBoosterState, syncBoosterState } from "../plugins/player-volumeBooster";
 import { setQuality } from "../plugins/player-lockQuality";
 
 let toolbar: HTMLDivElement | undefined;
@@ -38,11 +38,11 @@ function syncActionButtons(bar: HTMLElement) {
 	const mirror = bar.querySelector<HTMLButtonElement>(".mirror")!;
 	if (mirror.getAttribute("aria-pressed") !== String(isMirror)) mirror.setAttribute("aria-pressed", String(isMirror));
 	const boost = bar.querySelector<HTMLButtonElement>(".volume-booster")!;
-	const enabled = String(config.get("player.settings.volumeBooster"));
-	const value = getBoosterLabel() + "×";
-	if (boost.getAttribute("aria-pressed") !== enabled || boost.dataset.value !== value) {
+	const { enabled, label } = getBoosterState();
+	const value = label + "×";
+	if (boost.getAttribute("aria-pressed") !== String(enabled) || boost.dataset.value !== value) {
 		if (boost.dataset.value) animateIcon(boost, { transform: ["scale(1)", "scale(1.22)", "scale(1)"] });
-		boost.setAttribute("aria-pressed", enabled);
+		boost.setAttribute("aria-pressed", String(enabled));
 		boost.dataset.value = value;
 		boost.title = i18n.music_gain + " · " + value;
 		boost.setAttribute("aria-label", boost.title);
@@ -76,7 +76,7 @@ function createToolbar() {
 		["rotate", i18n.rotate, () => rotateVideo()],
 		["mirror", i18n.mirror, toggleMirrorVideo],
 		["screenshot", i18n.capture_frame, captureVideoScreenshot],
-		["volume-booster", i18n.toggle_booster, toggleVolumeBooster],
+		["volume-booster", i18n.toggle_booster, () => adjustVolumeBooster("toggle")],
 	] as const) {
 		const button = document.createElement("button");
 		button.type = "button";

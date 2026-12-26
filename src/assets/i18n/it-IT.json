@@ -619,7 +619,8 @@
 					"setVolume": "Imposta volume",
 					"boosterToggle": "Attiva/disattiva amplificatore volume",
 					"boosterUp": "Aumenta amplificazione volume",
-					"boosterDown": "Riduci amplificazione volume"
+					"boosterDown": "Riduci amplificazione volume",
+					"boosterReset": "Ripristina l’amplificazione preimpostata"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Attiva/disattiva schermo intero nella pagina",

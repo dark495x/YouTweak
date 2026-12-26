@@ -619,7 +619,8 @@
 					"setVolume": "Lautstärke festlegen",
 					"boosterToggle": "Lautstärkeverstärker umschalten",
 					"boosterUp": "Lautstärkeverstärkung erhöhen",
-					"boosterDown": "Lautstärkeverstärkung verringern"
+					"boosterDown": "Lautstärkeverstärkung verringern",
+					"boosterReset": "Voreingestellte Lautstärkeverstärkung wiederherstellen"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Vollbild innerhalb der Seite umschalten",

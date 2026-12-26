@@ -619,7 +619,8 @@
 					"setVolume": "Tetapkan volum",
 					"boosterToggle": "Togol penguat volum",
 					"boosterUp": "Tingkatkan penguatan volum",
-					"boosterDown": "Kurangkan penguatan volum"
+					"boosterDown": "Kurangkan penguatan volum",
+					"boosterReset": "Pulihkan tahap penguatan volum pratetap"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Togol skrin penuh dalam halaman",

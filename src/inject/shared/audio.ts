@@ -1,4 +1,20 @@
 import { createLogger } from "../../logger";
+import { stepVolumeMultiplier, volumeMultipliers } from "../../util/volumeBooster";
+import config from "../config";
+
+export type BoosterAction = 1 | -1 | "toggle" | "reset";
+
+export function getConfiguredMultiplier() {
+	const value = config.get("player.settings.volumeBoosterMultiplier");
+	if (!volumeMultipliers.includes(value)) return 2;
+	return value < 1 && !config.get("player.settings.allowVolumeReduction") ? 1.25 : value;
+}
+
+export function nextVolumeMultiplier(current: number, action: BoosterAction, remembered?: number) {
+	if (action === "reset") return getConfiguredMultiplier();
+	if (action === "toggle") return current === 1 ? (remembered ?? getConfiguredMultiplier()) : 1;
+	return stepVolumeMultiplier(current, action, config.get("player.settings.allowVolumeReduction"));
+}
 
 const logger = createLogger("player-audio");
 export type AudioChain = {

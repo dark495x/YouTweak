@@ -619,7 +619,8 @@
 					"setVolume": "Définir le volume",
 					"boosterToggle": "Basculer l'amplificateur de volume",
 					"boosterUp": "Augmenter l'amplification",
-					"boosterDown": "Réduire l'amplification"
+					"boosterDown": "Réduire l'amplification",
+					"boosterReset": "Rétablir l’amplification prédéfinie"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Basculer le plein écran dans la page",

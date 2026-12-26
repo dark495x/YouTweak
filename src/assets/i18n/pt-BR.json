@@ -619,7 +619,8 @@
 					"setVolume": "Definir volume",
 					"boosterToggle": "Alternar amplificador de volume",
 					"boosterUp": "Aumentar amplificação",
-					"boosterDown": "Diminuir amplificação"
+					"boosterDown": "Diminuir amplificação",
+					"boosterReset": "Restaurar a amplificação de volume predefinida"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Alternar tela cheia na página",

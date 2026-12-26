@@ -619,7 +619,8 @@
 					"setVolume": "指定音量に設定",
 					"boosterToggle": "音量ブースターを切り替え",
 					"boosterUp": "音量ブースター倍率を上げる",
-					"boosterDown": "音量ブースター倍率を下げる"
+					"boosterDown": "音量ブースター倍率を下げる",
+					"boosterReset": "音量ブーストをプリセット倍率に戻す"
 				},
 				"view": {
 					"toggleInPageFullscreen": "ページ内全画面を切り替え",

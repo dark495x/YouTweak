@@ -2,12 +2,26 @@ import { i18n } from "../i18n";
 import config from "../config";
 import { createPitchButton, syncPitch } from "./pitch";
 import type { videoPlayer } from "../shared/player";
-import { ensureAudioChain } from "../shared/audio";
+import { ensureAudioChain, getConfiguredMultiplier, nextVolumeMultiplier, type BoosterAction } from "../shared/audio";
+import { readPlaybackValue, savePlaybackValue } from "../shared/playbackMemory";
 import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
-import { stepVolumeMultiplier, volumeMultipliers } from "../../util/volumeBooster";
+import { volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 
 let binding:
-	{ bar: Element; player: Element; video: HTMLVideoElement; controls: HTMLElement; settings: string; dispose: () => void } | undefined;
+	| {
+			bar: Element;
+			player: Element;
+			video: HTMLVideoElement;
+			controls: HTMLElement;
+			settings: string;
+			booster?: { current: number; remembered?: number; preset: number; adjust: (action: BoosterAction) => number };
+			dispose: () => void;
+	  }
+	| undefined;
+
+export function getMusicBooster() {
+	if (binding?.video.isConnected && binding.controls.isConnected && config.get("music.gain")) return binding.booster?.adjust;
+}
 
 export function syncMusicPlayer() {
 	const player = document.querySelector<NonNullable<typeof videoPlayer.player>>("#movie_player");
@@ -33,6 +47,7 @@ export function syncMusicPlayer() {
 		saveVolume = config.get("music.saveVolume");
 	const wheel = config.get("music.wheel");
 	const allowReduction = config.get("player.settings.allowVolumeReduction");
+	const preset = getConfiguredMultiplier();
 	const settings = [
 		speed,
 		gain,
@@ -43,6 +58,7 @@ export function syncMusicPlayer() {
 		wheel,
 		config.get("player.ui.speedButtons"),
 		allowReduction,
+		preset,
 	].join(":");
 	if (binding?.video === video && binding.player === player && binding.bar === bar && binding.settings === settings) {
 		if (binding.controls.parentElement !== host) {
@@ -59,34 +75,22 @@ export function syncMusicPlayer() {
 	controls.dir = "ltr";
 	host.insertBefore(controls, host === right ? host.firstChild : host.querySelector(".middle-controls-buttons"));
 
-	// Keep preferences on the Music origin, independent of watch-page speed and gain.
-	function remember(key: string, value: number, enabled: boolean) {
-		try {
-			if (enabled) localStorage.setItem("YTTweak-Music-" + key, String(value));
-			else localStorage.removeItem("YTTweak-Music-" + key);
-		} catch {
-			/* Storage can be disabled. Playback controls still work. */
-		}
-	}
-	function restore(key: string, enabled: boolean) {
-		if (!enabled) {
-			remember(key, 1, false);
-			return NaN;
-		}
-		try {
-			return Number(localStorage.getItem("YTTweak-Music-" + key) ?? NaN);
-		} catch {
-			return NaN;
-		}
-	}
-
-	const savedSpeed = restore("speed", saveSpeed);
-	const savedGain = restore("gain", saveGain);
-	const savedVolume = restore("volume", saveVolume);
+	const savedSpeed = readPlaybackValue("YTTweak-Music-speed", saveSpeed);
+	// Rebuilding the bar for an unrelated setting must not discard a live adjustment.
+	const previous = binding?.video === video ? binding.booster : undefined;
+	const savedGain = readPlaybackValue("YTTweak-Music-gain", saveGain);
+	const boost = {
+		preset,
+		current: previous?.current ?? (volumeMultipliers.includes(savedGain) ? savedGain : 1),
+		remembered: saveGain ? previous?.remembered : undefined,
+		adjust: adjustGain,
+	};
+	if (!allowReduction && boost.current < 1) boost.current = 1;
+	if (!allowReduction && boost.remembered !== undefined && boost.remembered < 1) boost.remembered = undefined;
+	if (!saveGain && previous?.preset !== preset && boost.current !== 1) boost.current = preset;
+	const savedVolume = readPlaybackValue("YTTweak-Music-volume", saveVolume);
 	const rates = getEnabledSpeeds();
 	let rate = savedSpeed >= 0.25 && savedSpeed <= 10 ? savedSpeed : video.playbackRate;
-	let multiplier = volumeMultipliers.includes(savedGain) && (savedGain > 1 || allowReduction) ? savedGain : 1;
-	let preset = multiplier === 1 ? 2 : multiplier;
 	let node: GainNode | undefined;
 	const current = document.createElement("button");
 	const track = document.createElement("div");
@@ -162,11 +166,7 @@ export function syncMusicPlayer() {
 	if (speed && config.get("music.showPitchButton")) controls.append(createPitchButton());
 	if (gain) {
 		booster.className = "gain";
-		booster.title = i18n.music_gain;
-		booster.onclick = () => {
-			multiplier = multiplier === 1 ? preset : 1;
-			void applyGain();
-		};
+		booster.onclick = () => adjustGain("toggle");
 		controls.append(booster);
 	}
 
@@ -181,7 +181,7 @@ export function syncMusicPlayer() {
 		if (!speed) return;
 		if (value !== undefined) {
 			rate = value;
-			remember("speed", rate, saveSpeed);
+			if (saveSpeed) savePlaybackValue("YTTweak-Music-speed", rate);
 		}
 		if (video.playbackRate !== rate) {
 			if (player.getAvailablePlaybackRates?.()?.includes(rate)) player.setPlaybackRate(rate);
@@ -189,28 +189,43 @@ export function syncMusicPlayer() {
 		}
 		updateSpeed(rate);
 	};
+	function adjustGain(action: BoosterAction): number {
+		boost.current = nextVolumeMultiplier(boost.current, action, boost.remembered);
+		void applyGain();
+		return boost.current;
+	}
+	function updateGainButton() {
+		const enabled = boost.current !== 1;
+		if (saveGain && enabled) boost.remembered = boost.current;
+		booster.dataset.value =
+			volumeMultiplierLabel(enabled, enabled ? boost.current : (boost.remembered ?? preset), allowReduction) + "×";
+		booster.title = i18n.music_gain + " · " + booster.dataset.value;
+		booster.setAttribute("aria-label", booster.title);
+		booster.setAttribute("aria-pressed", String(enabled));
+		if (saveGain) savePlaybackValue("YTTweak-Music-gain", boost.current);
+	}
 	const applyGain = async () => {
 		if (!gain) return;
-		if (multiplier !== 1 && !node) {
+		// A restored AudioContext can wait for the first user gesture after reload.
+		updateGainButton();
+		if (boost.current !== 1 && !node) {
 			const chain = await ensureAudioChain(video);
 			if (signal.aborted) return;
-			if (!chain) multiplier = 1;
-			node = chain?.gain;
+			if (!chain) {
+				boost.current = 1;
+				updateGainButton();
+				return;
+			}
+			node = chain.gain;
 		}
-		node?.gain.setTargetAtTime(multiplier, node.context.currentTime, 0.015);
-		if (multiplier !== 1) preset = multiplier;
-		booster.dataset.value = preset + "×";
-		booster.setAttribute("aria-label", booster.title + " " + booster.dataset.value);
-		booster.setAttribute("aria-pressed", String(multiplier !== 1));
-		remember("gain", multiplier, saveGain);
+		node?.gain.setTargetAtTime(boost.current, node.context.currentTime, 0.015);
 	};
 
 	const onWheel = (event: WheelEvent) => {
 		if (event.ctrlKey || event.metaKey || !event.deltaY || !(event.target instanceof Element)) return;
 		const direction = event.deltaY < 0 ? 1 : -1;
 		if (booster.contains(event.target)) {
-			multiplier = stepVolumeMultiplier(multiplier, direction, allowReduction);
-			void applyGain();
+			adjustGain(direction);
 		} else if (
 			event.target.closest(".yttweak-music-controls .speed") &&
 			rates.length > 1 &&
@@ -248,7 +263,7 @@ export function syncMusicPlayer() {
 	const onTrack = () => {
 		if (!saveSpeed) rate = 1;
 		video.addEventListener("canplay", () => applyRate(), { once: true, signal });
-		if (!saveGain) multiplier = 1;
+		if (!saveGain) boost.current = 1;
 		void applyGain();
 	};
 	video.addEventListener("loadedmetadata", onTrack, { signal });
@@ -269,7 +284,7 @@ export function syncMusicPlayer() {
 			"volumechange",
 			() => {
 				const volume = player.getVolume();
-				if (Number.isFinite(volume) && !video.muted) remember("volume", volume, true);
+				if (Number.isFinite(volume) && !video.muted) savePlaybackValue("YTTweak-Music-volume", volume);
 			},
 			{ signal },
 		);
@@ -282,6 +297,7 @@ export function syncMusicPlayer() {
 		video,
 		controls,
 		settings,
+		booster: gain ? boost : undefined,
 		dispose() {
 			listeners.abort();
 			controls.remove();

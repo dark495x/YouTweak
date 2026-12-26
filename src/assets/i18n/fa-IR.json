@@ -619,7 +619,8 @@
 					"setVolume": "تنظیم بلندی صدا",
 					"boosterToggle": "تغییر وضعیت تقویت‌کننده صدا",
 					"boosterUp": "افزایش تقویت صدا",
-					"boosterDown": "کاهش تقویت صدا"
+					"boosterDown": "کاهش تقویت صدا",
+					"boosterReset": "بازگرداندن تقویت صدا به سطح از پیش تعیین‌شده"
 				},
 				"view": {
 					"toggleInPageFullscreen": "تمام‌صفحه درون صفحه",

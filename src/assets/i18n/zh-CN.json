@@ -619,7 +619,8 @@
 					"setVolume": "设为指定音量",
 					"boosterToggle": "开关音量增强",
 					"boosterUp": "提高音量增强倍率",
-					"boosterDown": "降低音量增强倍率"
+					"boosterDown": "降低音量增强倍率",
+					"boosterReset": "恢复预设音量增强倍率"
 				},
 				"view": {
 					"toggleInPageFullscreen": "开关网页全屏",

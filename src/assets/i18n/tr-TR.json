@@ -619,7 +619,8 @@
 					"setVolume": "Ses seviyesini ayarla",
 					"boosterToggle": "Ses yükselticiyi aç/kapat",
 					"boosterUp": "Ses yükseltmeyi artır",
-					"boosterDown": "Ses yükseltmeyi azalt"
+					"boosterDown": "Ses yükseltmeyi azalt",
+					"boosterReset": "Ses yükseltmeyi önceden ayarlanan düzeye getir"
 				},
 				"view": {
 					"toggleInPageFullscreen": "Sayfa içi tam ekranı aç/kapat",

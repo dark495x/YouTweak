@@ -619,7 +619,8 @@
 					"setVolume": "والیوم مقرر کرو",
 					"boosterToggle": "والیوم بوسٹر چالو / بند کرو",
 					"boosterUp": "والیوم بوسٹ ودھاؤ",
-					"boosterDown": "والیوم بوسٹ گھٹاؤ"
+					"boosterDown": "والیوم بوسٹ گھٹاؤ",
+					"boosterReset": "والیوم بوسٹ دی پہلاں توں مقرر سطح بحال کرو"
 				},
 				"view": {
 					"toggleInPageFullscreen": "صفحے وچ پوری سکرین چالو / بند کرو",

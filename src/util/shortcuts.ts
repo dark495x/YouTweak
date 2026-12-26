@@ -21,6 +21,7 @@ export type ShortcutAction =
 	| "audio.boosterToggle"
 	| "audio.boosterUp"
 	| "audio.boosterDown"
+	| "audio.boosterReset"
 	| "view.toggleInPageFullscreen"
 	| "view.toggleFullscreen"
 	| "view.toggleTheater"
@@ -152,6 +153,7 @@ export const SHORTCUT_ACTION_DEFINITIONS: ShortcutActionDefinition[] = [
 	{ id: "audio.boosterToggle", group: "audio" },
 	{ id: "audio.boosterUp", group: "audio" },
 	{ id: "audio.boosterDown", group: "audio" },
+	{ id: "audio.boosterReset", group: "audio" },
 
 	{ id: "view.toggleInPageFullscreen", group: "view" },
 	{ id: "view.toggleFullscreen", group: "view" },
