@@ -92,7 +92,6 @@ function getDeepParentType(obj: LangContent, pathStr: string) {
 }
 
 const baseLang = "zh-CN.json";
-const baseContent = JSON.parse(fs.readFileSync(path.join(i18nDir, baseLang), "utf8"));
 function reorderByBase(target: LangContent, base: LangContent) {
 	// 数组直接返回，不改顺序
 	if (Array.isArray(base)) return target;
@@ -131,6 +130,7 @@ export function fillMissingTranslations(dir = i18nDir) {
 		}
 	}
 
+	const baseContent = fileData[baseLang] ?? JSON.parse(fs.readFileSync(path.join(i18nDir, baseLang), "utf8"));
 	let result: Record<string, string[]> = {};
 	for (const filename of filenames) {
 		const content = fileData[filename];
