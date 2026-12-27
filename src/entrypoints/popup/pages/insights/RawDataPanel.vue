@@ -48,7 +48,7 @@
 			:aria-label="kind"
 			readonly
 			spellcheck="false"
-			wrap="off"
+			:wrap="phone ? 'soft' : 'off'"
 			@keydown.esc="closeFind"
 			@keydown.enter="finding && moveMatch($event.shiftKey ? -1 : 1)"
 		></textarea>
@@ -70,6 +70,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+const phone = document.body.classList.contains("iphone-popup");
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue";
 import { previewJson, RAW_PREVIEW_LIMIT } from "./rawJson";
 import { copyText, downloadText, useFeedback } from "../../util/feedback";
@@ -124,6 +125,17 @@ function moveMatch(step: number) {
 	el.setSelectionRange(offset, offset + query.value.length);
 	// A programmatic textarea selection doesn't always scroll into view.
 	const before = preview.value.slice(0, offset);
+	if (phone) {
+		// Measure wrapped visual lines without changing the viewer selection.
+		const mirror = el.cloneNode(false) as HTMLTextAreaElement;
+		mirror.removeAttribute("id");
+		mirror.style.cssText = "position:absolute;visibility:hidden;height:0;width:" + el.offsetWidth + "px";
+		mirror.value = before + query.value;
+		el.after(mirror);
+		el.scrollTop = mirror.scrollHeight - el.clientHeight / 2;
+		mirror.remove();
+		return;
+	}
 	const line = before.split("\n").length - 1;
 	const style = getComputedStyle(el);
 	el.scrollTop = line * parseFloat(style.lineHeight) - el.clientHeight / 2;

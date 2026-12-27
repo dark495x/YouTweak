@@ -4,6 +4,7 @@ import { createPinia } from "pinia";
 import App from "./App.vue";
 import "./style/global.scss";
 import "./style/elements.scss";
+import "./style/phone.scss";
 import { params } from "./util/popup";
 import { initI18n } from "./util/i18n";
 

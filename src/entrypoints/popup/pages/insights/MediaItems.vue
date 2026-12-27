@@ -1,4 +1,19 @@
 <template>
+	<div v-if="phone && section.items.length" class="phone-sort">
+		<select v-model="sortBy" :aria-label="$t('insights.label.lists.' + section.key)" @change="ascending = true">
+			<option :value="-1">{{ $t("insights.label.lists." + section.key) }}</option>
+			<option v-for="(label, i) in columns" :key="i" :value="i">{{ label }}</option>
+		</select>
+		<button
+			type="button"
+			:disabled="sortBy < 0"
+			:aria-label="columns[sortBy] || $t('insights.label.lists.' + section.key)"
+			:aria-pressed="!ascending"
+			@click="ascending = !ascending"
+		>
+			{{ ascending ? "↑" : "↓" }}
+		</button>
+	</div>
 	<table class="data-table" v-if="section.items.length" :class="{ grouped }" :aria-label="$t('insights.label.lists.' + section.key)">
 		<thead>
 			<tr>
@@ -38,7 +53,7 @@
 			<template v-if="!grouped || expanded.has(group.name)">
 				<template v-for="item in group.items" :key="item.key">
 					<tr :class="{ format: item.details }" @click="item.details && toggle(opened, item.key)">
-						<td v-for="(value, i) in [item.title, ...item.meta]" :key="i">
+						<td v-for="(value, i) in [item.title, ...item.meta]" :key="i" :data-field="phone && i ? columns[i] : undefined">
 							<button
 								v-if="item.details && i === 0"
 								type="button"
@@ -48,7 +63,9 @@
 							>
 								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>{{ value }}
 							</button>
-							<span v-else-if="section.key === 'subtitles' && i === 5" class="audio-links" :title="value" dir="auto">{{ value || "—" }}</span>
+							<span v-else-if="section.key === 'subtitles' && i === 5" class="audio-links" :title="value" dir="auto">{{
+								value || "—"
+							}}</span>
 							<span
 								v-else
 								:class="{
@@ -61,7 +78,7 @@
 								>{{ value || "—" }}</span
 							>
 						</td>
-						<td v-if="$slots.action" @click.stop><slot name="action" :item="item" /></td>
+						<td v-if="$slots.action" class="media-action" @click.stop><slot name="action" :item="item" /></td>
 					</tr>
 					<tr v-if="opened.has(item.key)" class="technical">
 						<td :colspan="columns.length + ($slots.action ? 1 : 0)">
@@ -98,6 +115,7 @@ import { useI18n } from "vue-i18n";
 import type { MediaSection, MediaListItem } from "./types";
 const props = defineProps<{ section: MediaSection }>();
 const { t } = useI18n();
+const phone = document.body.classList.contains("iphone-popup");
 const sortBy = ref(-1);
 const ascending = ref(true);
 const grouped = computed(() => !!props.section.items[0]?.group);
