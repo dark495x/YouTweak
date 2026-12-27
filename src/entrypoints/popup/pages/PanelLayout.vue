@@ -1,14 +1,24 @@
 <template>
 	<div class="popup-content">
-		<nav v-if="panels.length" ref="sidebar" class="panel-sidebar" :aria-label="$t('tabs.' + tab + '.title')">
-			<template v-for="panel in panels" :key="panel.title">
-				<h2 v-if="panel.groupTitle">{{ $t(panel.groupTitle) }}</h2>
+		<nav v-if="panels.length" v-show="!narrow || menu" ref="sidebar" class="panel-sidebar" :aria-label="$t('tabs.' + tab + '.title')">
+			<template v-for="(panel, index) in panels" :key="panel.title">
+				<h2 v-if="panel.groupTitle || (narrow && !index && mobileSite)">
+					{{ $t(panel.groupTitle || "tabs." + tab + ".title") }}
+					<button
+						v-if="narrow && !index && mobileSite"
+						class="settings-scope"
+						type="button"
+						@click="showAllSettings = !showAllSettings"
+					>
+						{{ $t(showAllSettings ? "compactSettings" : "showAllSettings") }}
+					</button>
+				</h2>
 				<button
 					:data-panel="panel.title"
 					:title="$t(panel.title)"
 					:aria-label="$t(panel.title)"
 					type="button"
-					:aria-current="panel.title === current?.title ? 'page' : undefined"
+					:aria-current="!menu && panel.title === current?.title ? 'page' : undefined"
 					@click="selectPanel(panel.title)"
 				>
 					<svg
@@ -27,7 +37,7 @@
 				</button>
 			</template>
 		</nav>
-		<main ref="main" @scroll.passive="onScroll">
+		<main v-if="!menu" ref="main" @scroll.passive="onScroll" :aria-label="$t(current.title)">
 			<slot v-if="$slots.default" :panel="current" />
 			<Transition v-else name="panel-slide" mode="out-in" @enter="restoreScroll">
 				<KeepAlive>
@@ -39,8 +49,8 @@
 </template>
 
 <script setup lang="ts" generic="T extends { title: string; icon: string; groupTitle?: string; count?: number; component?: Component }">
-import { usePanel, useScrollPosition } from "../util/navigation";
-import { params } from "../util/popup";
+import { narrow, usePanel, useScrollPosition } from "../util/navigation";
+import { mobileSite, params, showAllSettings } from "../util/popup";
 import { computed, ref, type Component } from "vue";
 
 const props = defineProps<{
@@ -49,13 +59,17 @@ const props = defineProps<{
 }>();
 const main = ref<HTMLElement>();
 const sidebar = ref<HTMLElement>();
-const selected = usePanel(
-	props.tab,
-	props.panels.map((panel) => panel.title),
-);
+const selected = usePanel(props.tab, ["", ...props.panels.map((panel) => panel.title)], !narrow.value);
 const current = computed(() => props.panels.find((panel) => panel.title === selected.value) ?? props.panels[0]);
+const menu = computed(() => narrow.value && !selected.value);
+defineExpose({
+	detailTitle: computed(() => selected.value && current.value.title),
+	back() {
+		selected.value = "";
+	},
+});
 useScrollPosition(sidebar, () => "sidebar." + props.tab);
-const restorePosition = useScrollPosition(main, () => current.value.title);
+const restorePosition = useScrollPosition(main, () => (menu.value ? "" : current.value.title));
 function restoreScroll() {
 	restorePosition();
 	const target = params.get("target");
@@ -71,7 +85,7 @@ function onScroll() {
 	container.style.setProperty("--panel-scroll", Math.min(120, container.scrollTop) + "px");
 }
 function selectPanel(title: string) {
-	if (current.value?.title === title) {
+	if (!menu.value && current.value?.title === title) {
 		main.value?.scrollTo(0, 0);
 		return;
 	}
@@ -84,8 +98,8 @@ function selectPanel(title: string) {
 
 .popup-content {
 	display: flex;
-	margin-top: 44px;
-	height: calc(var(--settings-height) - 44px);
+	margin-top: var(--header-height);
+	height: var(--content-height);
 
 	.panel-sidebar {
 		flex: 0 0 var(--sidebar-width);
@@ -110,7 +124,7 @@ function selectPanel(title: string) {
 			}
 		}
 
-		button {
+		> button {
 			display: flex;
 			align-items: center;
 			gap: 9px;
@@ -146,15 +160,41 @@ function selectPanel(title: string) {
 			}
 		}
 		@media (max-width: 560px) {
-			padding-inline: 5px;
-			button {
-				justify-content: center;
-				padding-inline: 0;
+			@include selection.mobile-menu;
+			flex: 1;
+			background: transparent;
+			border: 0;
+			padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+			h2 {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				margin: 0 8px 6px;
+				font-size: 13px;
+				&:not(:first-child) {
+					border: none;
+					margin-top: 16px;
+					padding: 0;
+				}
+				.settings-scope {
+					cursor: pointer;
+					background: transparent;
+					color: var(--settings-badge);
+					border: none;
+					font: inherit;
+					padding: 8px;
+					margin-block: -6px;
+					margin-inline-end: -8px;
+				}
 			}
-			h2,
-			button span,
-			button small {
-				display: none;
+			> button {
+				gap: 12px;
+				svg {
+					color: var(--settings-badge);
+					width: 19px;
+					height: 19px;
+				}
 			}
 		}
 	}
@@ -165,5 +205,6 @@ main {
 	min-width: 0;
 	overflow-y: auto;
 	overflow-x: hidden;
+	padding-bottom: env(safe-area-inset-bottom);
 }
 </style>

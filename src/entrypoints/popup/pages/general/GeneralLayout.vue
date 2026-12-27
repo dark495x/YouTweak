@@ -1,6 +1,6 @@
 <template>
 	<div id="general-about" ref="container">
-		<div class="identity">
+		<div v-if="!narrow || !page" class="identity">
 			<div class="art"><img :src="branding.logo" alt="" /></div>
 			<h1>{{ branding.displayName }}</h1>
 			<div class="version" dir="ltr">
@@ -35,7 +35,7 @@
 			</footer>
 		</div>
 		<div class="side">
-			<Transition name="panel-slide" mode="out-in" @enter="restoreScroll">
+			<Transition :css="!narrow" name="panel-slide" mode="out-in" @enter="restoreScroll">
 				<div v-if="!page" class="home">
 					<div class="news">
 						<div class="heading">
@@ -101,11 +101,11 @@
 					</div>
 				</div>
 				<div v-else class="grouped-settings">
-					<div class="back">
+					<div v-if="!narrow" class="back">
 						<button @click="page = ''" :aria-label="$t('tabs.general.title')">
 							<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
 						</button>
-						<h2>{{ $t(page === "telemetry" ? "general.telemetry.title" : "general." + page) }}</h2>
+						<h2>{{ $t(detailTitle) }}</h2>
 					</div>
 					<template v-if="page === 'preferences'">
 						<div class="card">
@@ -205,7 +205,7 @@ import TelemetryCard from "./TelemetryCard.vue";
 import { locales, setLocale } from "../../util/i18n";
 import { useI18n } from "vue-i18n";
 import { branding, params } from "../../util/popup";
-import { usePanel, useScrollPosition } from "../../util/navigation";
+import { narrow, usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
 import {
@@ -233,7 +233,15 @@ const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard
 const page = usePanel(
 	"general",
 	demo ? (["", "preferences", "telemetry"] as const) : (["", "preferences", "manage", "telemetry"] as const),
+	!narrow.value,
 );
+const detailTitle = computed(() => page.value && (page.value === "telemetry" ? "general.telemetry.title" : "general." + page.value));
+defineExpose({
+	detailTitle,
+	back() {
+		page.value = "";
+	},
+});
 const container = ref<HTMLElement>();
 const restoreScroll = useScrollPosition(container, () => "general." + page.value);
 const config = useConfigStore();
@@ -526,8 +534,8 @@ if (params.get("changelog") === "1") {
 	--side-padding: clamp(14px, 4vw, 48px);
 	display: grid;
 	grid-template-columns: 40% minmax(0, 1fr);
-	height: calc(var(--settings-height) - 44px);
-	margin-top: 44px;
+	height: var(--content-height);
+	margin-top: var(--header-height);
 	overflow: auto;
 	background:
 		radial-gradient(ellipse at 10% 0%, #ffeaf2, transparent 61%), radial-gradient(ellipse at 78% 32%, #eee8ff, transparent 72%), #faf9fd;
@@ -566,7 +574,7 @@ if (params.get("changelog") === "1") {
 		position: sticky;
 		top: 0;
 		align-self: start;
-		height: calc(var(--settings-height) - 44px);
+		height: var(--content-height);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
@@ -850,20 +858,60 @@ if (params.get("changelog") === "1") {
 		}
 	}
 	@media (max-width: 580px) {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		padding-bottom: env(safe-area-inset-bottom);
+		.side {
+			padding-block: 14px;
+			> div {
+				margin: 0 auto;
+				gap: 14px;
+			}
+			.menu {
+				order: -1;
+			}
+		}
 		.identity {
 			position: static;
-			align-self: stretch;
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: center;
+			justify-items: center;
 			height: auto;
-			padding: 14px;
+			padding: 14px 14px 0;
 			.art {
-				width: 92px;
+				grid-row: 1 / 3;
+				width: 68px;
+				margin: 0;
 				img {
-					width: 50px;
+					width: 44px;
 				}
 			}
+			h1,
+			.version {
+				justify-self: start;
+				margin-inline-start: 8px;
+			}
+			h1 {
+				align-self: end;
+				font-size: 22px;
+				margin-block: 0;
+			}
+			.version {
+				align-self: start;
+			}
+			time,
+			.check,
+			.update,
+			footer {
+				grid-column: 1 / -1;
+			}
+			time {
+				margin: 2px 0 10px;
+			}
 			.check {
-				margin: 10px 0;
+				margin: 0 0 8px;
+				padding: 8px 16px;
 			}
 		}
 	}

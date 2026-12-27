@@ -1,72 +1,76 @@
 <template>
 	<template v-if="action === 'popup' && ready">
-		<header>
-			<div class="brand">
-				<a
-					class="item logo"
-					dir="ltr"
-					:aria-label="branding.displayName"
-					target="_blank"
-					:href="branding.website"
-				>
-					<img :src="branding.logo" alt="logo" />
-					<span><small>You</small>Tweak</span>
-				</a>
-			</div>
-			<div class="tabs">
-				<button
-					v-for="(item, key) in tabs"
-					:key="key"
-					class="item"
-					:class="{ active: tab === key }"
-					:title="$t(`tabs.${key}.title`)"
-					:aria-label="$t(`tabs.${key}.title`)"
-					@click="tabClick(key)"
-				>
-					<span>
-						<svg
-							class="tab-icon"
-							:class="{ 'tab-icon-filled': item.filled }"
-							:viewBox="item.viewBox"
-							:stroke-width="item.strokeWidth"
-							aria-hidden="true"
-						>
-							<path :d="item.icon" />
-						</svg>
-						<span>{{ $t(`tabs.${key}.title`) }}</span>
-					</span>
+		<header ref="header">
+			<template v-if="narrow && layout?.detailTitle">
+				<button class="back" type="button" :aria-label="$t('tabs.' + tab + '.title')" @click="layout.back()">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+					<span>{{ $t("tabs." + tab + ".title") }}</span>
 				</button>
-			</div>
-			<div class="actions">
-				<button v-if="mobileSite" type="button" class="settings-scope" @click="showAllSettings = !showAllSettings">
-					{{ $t(showAllSettings ? "compactSettings" : "showAllSettings") }}
-				</button>
-				<small v-else class="version" dir="ltr">v{{ version }}</small>
-				<template v-if="demo">
-					<span class="demo-label">Demo</span>
-					<a v-if="standaloneDemo" class="install-link" :href="branding.website" target="_blank" rel="noopener noreferrer">
-						{{ $t("installExtension") }}<span aria-hidden="true">↗</span>
+				<h1 :title="$t(layout.detailTitle)">{{ $t(layout.detailTitle) }}</h1>
+			</template>
+			<template v-else>
+				<div v-if="!narrow" class="brand">
+					<a class="item logo" dir="ltr" :aria-label="branding.displayName" target="_blank" :href="branding.website">
+						<img :src="branding.logo" alt="logo" />
+						<span><small>You</small>Tweak</span>
 					</a>
-				</template>
-				<button
-					v-else-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
-					:disabled="opening"
-					class="item open-window"
-					:title="$t('openWindow')"
-					:aria-label="$t('openWindow')"
-					@click="openWindow"
-				>
-					<svg class="tab-icon" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
-						<path d="M14 4h6v6M20 4l-9 9M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
-					</svg>
-				</button>
-			</div>
+				</div>
+				<div class="tabs">
+					<button
+						v-for="(item, key) in tabs"
+						:key="key"
+						class="item"
+						:class="{ active: tab === key }"
+						:aria-current="tab === key ? 'page' : undefined"
+						:title="$t(`tabs.${key}.title`)"
+						:aria-label="$t(`tabs.${key}.title`)"
+						@click="tabClick(key)"
+					>
+						<span>
+							<svg
+								class="tab-icon"
+								:class="{ 'tab-icon-filled': item.filled }"
+								:viewBox="item.viewBox"
+								:stroke-width="item.strokeWidth"
+								aria-hidden="true"
+							>
+								<path :d="item.icon" />
+							</svg>
+							<span>{{ $t(`tabs.${key}.title`) }}</span>
+						</span>
+					</button>
+				</div>
+				<div v-if="!narrow" class="actions">
+					<button v-if="mobileSite" type="button" class="settings-scope" @click="showAllSettings = !showAllSettings">
+						{{ $t(showAllSettings ? "compactSettings" : "showAllSettings") }}
+					</button>
+					<small v-else class="version" dir="ltr">v{{ version }}</small>
+					<template v-if="demo">
+						<span class="demo-label">Demo</span>
+						<a v-if="standaloneDemo" class="install-link" :href="branding.website" target="_blank" rel="noopener noreferrer">
+							{{ $t("installExtension") }}<span aria-hidden="true">↗</span>
+						</a>
+					</template>
+					<button
+						v-else-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
+						:disabled="opening"
+						class="item open-window"
+						:title="$t('openWindow')"
+						:aria-label="$t('openWindow')"
+						@click="openWindow"
+					>
+						<svg class="tab-icon" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+							<path d="M14 4h6v6M20 4l-9 9M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
+						</svg>
+					</button>
+				</div>
+			</template>
 		</header>
 
 		<transition name="slide-fade" mode="out-in">
-			<InsightsLayout v-if="tab === 'insights'" :key="sourceRevision" />
-			<GeneralLayout v-else-if="tab === 'general'" :key="'general.' + sourceRevision" />
-			<PanelLayout v-else :key="tab + sourceRevision" :tab="tab" :panels="visiblePanels" />
+			<InsightsLayout ref="layout" v-if="tab === 'insights'" :key="sourceRevision" />
+			<GeneralLayout ref="layout" v-else-if="tab === 'general'" :key="'general.' + sourceRevision" />
+			<PanelLayout ref="layout" v-else :key="tab + sourceRevision" :tab="tab" :panels="visiblePanels" />
 		</transition>
 	</template>
 	<installed v-else-if="action === 'installed'"></installed>
@@ -74,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { narrow } from "./util/navigation";
 import { useFeedback, toastKey } from "./util/feedback";
 import useConfigStore, { initConfig, saveErrorKey } from "./util/config";
 import { useI18n } from "vue-i18n";
@@ -81,7 +86,7 @@ import { branding, getActiveTab, mobileSettings, mobileSite, params, showAllSett
 import { canOpenSettingsWindow } from "@/util/settingsWindow";
 import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
-import { computed, ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
+import { computed, ref, provide, defineAsyncComponent, onBeforeUnmount, watch } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
 import { isAppleMobile, isExtensionIncognito } from "@/util/telemetry";
 
@@ -93,6 +98,27 @@ const GeneralLayout = defineAsyncComponent(() => import("./pages/general/General
 const { message, show } = useFeedback(1500);
 const { t } = useI18n();
 const ready = ref(demo);
+const header = ref<HTMLElement>();
+const layout = ref<{ $el: HTMLElement; detailTitle: string; back: () => void }>();
+
+// The inner panel transitions only run when switching between mounted details.
+watch(
+	() => layout.value?.detailTitle,
+	(title, previous) => {
+		if (!narrow.value || title == null || previous == null || !!title === !!previous) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const forward = document.documentElement.dir === "rtl" ? -28 : 28;
+		layout.value?.$el.animate(
+			[
+				{ transform: `translateX(${title ? forward : -forward}px)`, opacity: 0 },
+				{ transform: "translateX(0)", opacity: 1 },
+			],
+			{ duration: 190, easing: "ease-out" },
+		);
+		header.value?.animate({ opacity: [0.4, 1] }, { duration: 150, easing: "ease-out" });
+	},
+	{ flush: "post" },
+);
 provide(toastKey, show);
 const InsightsLayout = defineAsyncComponent(() => import("./pages/insights/InsightsLayout.vue"));
 let latestSource: ReturnType<typeof getActiveTab>;
@@ -392,15 +418,93 @@ provide("setTab", (v: Tab) => {
 }
 
 header {
+	$inset: 6px;
 	position: fixed;
 	z-index: 9999;
-	height: 44px;
+	height: var(--header-height);
 	width: 100%;
 	top: 0;
 	display: flex;
 	border-bottom: 1px solid var(--settings-divider);
 	box-shadow: 0 2px 12px var(--settings-shadow-soft);
 	background: var(--settings-surface);
+
+	@media (max-width: 560px) {
+		#app > &:where(:has(> .tabs)) {
+			$height: 56px;
+			$bottom: calc($inset + env(safe-area-inset-bottom));
+			top: auto;
+			bottom: $bottom;
+			height: $height;
+			border-top: 1px solid var(--settings-divider);
+			border-bottom: 0;
+			box-shadow: 0 -2px 12px var(--settings-shadow-soft);
+
+			& ~ .popup-content > .panel-sidebar,
+			& ~ #page-insights > nav,
+			& ~ #general-about {
+				border-bottom: $bottom solid transparent;
+				background-origin: border-box;
+				padding-bottom: $height + 14px;
+				scroll-padding-bottom: $height;
+			}
+			& ~ #page-insights:has(> .empty) {
+				padding-bottom: calc($height + $bottom);
+			}
+			& ~ .page-toast {
+				bottom: calc($height + $bottom + 10px);
+			}
+		}
+	}
+
+	.back {
+		display: flex;
+		align-items: center;
+		position: absolute;
+		inset-inline-start: 6px;
+		height: 100%;
+		max-width: 27%;
+		background: none;
+		color: var(--settings-badge);
+		border: 0;
+		padding: 0;
+		padding-inline-end: 6px;
+		min-width: 44px;
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+		svg {
+			flex: none;
+			width: 22px;
+			height: 22px;
+			fill: none;
+			stroke: currentColor;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			stroke-width: 2;
+			&:dir(rtl) {
+				transform: scaleX(-1);
+			}
+		}
+		span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+	h1 {
+		margin: auto;
+		max-width: 42%;
+		font-size: 16px;
+		font-weight: 600;
+		text-align: center;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
 
 	> div {
 		display: flex;
@@ -417,7 +521,28 @@ header {
 			gap: 2px;
 			overflow-x: auto;
 			@media (max-width: 560px) {
-				margin-inline-start: 6px;
+				margin: 0;
+				width: 100%;
+				padding: 3px 6px;
+				scrollbar-width: none;
+				.item {
+					flex: 1 0 0;
+					padding: 0;
+					> span {
+						flex-direction: column;
+						justify-content: center;
+						width: 100%;
+						height: 100%;
+						padding: 0 5px;
+						gap: 3px;
+						border-radius: 10px;
+						font-size: 11px;
+						.tab-icon {
+							width: 18px;
+							height: 18px;
+						}
+					}
+				}
 			}
 		}
 
@@ -512,13 +637,8 @@ header {
 				padding-inline: 8px;
 			}
 		}
-		@media (max-width: 725px) {
+		@media (min-width: 561px) and (max-width: 725px) {
 			&:is(button):not(.active) > span > span {
-				display: none;
-			}
-		}
-		@media (max-width: 480px) {
-			&:is(button).active > span > span {
 				display: none;
 			}
 		}
@@ -585,15 +705,6 @@ header {
 					font-size: 7px;
 					line-height: 7px;
 					color: var(--settings-muted);
-				}
-			}
-
-			@media (max-width: 560px) {
-				img {
-					margin: 0;
-				}
-				span {
-					display: none;
 				}
 			}
 		}

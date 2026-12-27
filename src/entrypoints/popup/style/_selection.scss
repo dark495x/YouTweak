@@ -16,6 +16,52 @@
 	}
 }
 
+@mixin mobile-menu {
+	> button {
+		display: flex;
+		align-items: center;
+		min-height: 48px;
+		flex: none;
+		padding: 10px 14px;
+		span {
+			flex: 1;
+		}
+		margin: 0;
+		border-radius: 0;
+		text-align: start;
+		font-size: 15px;
+		background: var(--settings-surface);
+		&:first-child,
+		&:is(h2 + button) {
+			border-start-start-radius: 14px;
+			border-start-end-radius: 14px;
+		}
+		&:last-child,
+		&:has(+ h2) {
+			border-end-start-radius: 14px;
+			border-end-end-radius: 14px;
+		}
+		& + button {
+			border-top: 1px solid var(--settings-divider);
+		}
+		&:active {
+			background: var(--settings-highlight-bg);
+		}
+		&::after {
+			content: "";
+			width: 7px;
+			height: 7px;
+			border-block-start: 2px solid var(--settings-border-strong);
+			border-inline-end: 2px solid var(--settings-border-strong);
+			transform: rotate(45deg);
+			margin-inline: 8px 2px;
+		}
+		&:dir(rtl)::after {
+			transform: rotate(-45deg);
+		}
+	}
+}
+
 @mixin menu {
 	@include active(var(--settings-highlight-bg), var(--settings-highlight));
 }

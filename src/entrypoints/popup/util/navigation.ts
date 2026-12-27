@@ -1,11 +1,15 @@
 import { onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { params } from "./popup";
 
-export function usePanel<T extends string>(tab: string, options: readonly T[]) {
+const viewport = window.matchMedia("(max-width: 560px)");
+export const narrow = shallowRef(viewport.matches);
+viewport.addEventListener("change", (event) => (narrow.value = event.matches));
+
+export function usePanel<T extends string>(tab: string, options: readonly T[], restore = true) {
 	const key = "panel." + tab;
 	const requested = params.get("tab") === tab ? params.get("panel") : null;
 	if (requested) params.delete("panel");
-	const initial = requested?.replace(/^insights\.label\.lists\./, "") ?? localStorage.getItem(key);
+	const initial = requested?.replace(/^insights\.label\.lists\./, "") ?? (restore ? localStorage.getItem(key) : null);
 	const selected = shallowRef(options.find((option) => option === initial) ?? options[0]);
 	watch(selected, (value) => localStorage.setItem(key, value), { immediate: !!requested });
 	return selected;

@@ -1,5 +1,5 @@
 <template>
-	<section id="page-insights">
+	<section id="page-insights" :class="{ menu }">
 		<div v-if="videoChanged" class="empty" role="status">{{ $t("insights.label.languageVersions.videoChanged") }}</div>
 		<div v-else-if="!video && !videoPreview" class="empty" role="status">
 			<svg viewBox="0 0 24 24">
@@ -18,7 +18,7 @@
 			<span v-if="tabResolved && !music && !isWatchPage">youtube.com/watch</span>
 		</div>
 		<template v-else>
-			<div class="hero">
+			<div v-show="!narrow || menu" class="hero">
 				<div class="cover">
 					<img v-if="thumbnail" :src="thumbnail" alt="" crossorigin="anonymous" />
 					<VideoThumbnail v-else-if="demo" scene="title" />
@@ -40,16 +40,16 @@
 					</div>
 				</div>
 			</div>
-			<nav :aria-label="$t('insights.title')">
+			<nav v-show="!narrow || menu" :aria-label="$t('insights.title')">
 				<button
 					v-for="panel in panels"
 					:key="panel.key"
 					:data-panel="'insights.label.lists.' + panel.key"
-					:aria-current="section.key === panel.key ? 'page' : undefined"
+					:aria-current="!menu && section.key === panel.key ? 'page' : undefined"
 					type="button"
 					@click="selected = panel.key"
 				>
-					{{ $t("insights.label.lists." + panel.key) }} <small v-if="panel.count">{{ panel.count }}</small>
+					<span>{{ $t("insights.label.lists." + panel.key) }}</span> <small v-if="panel.count">{{ panel.count }}</small>
 				</button>
 			</nav>
 			<div v-if="ageGatePending" class="warning" role="status">
@@ -60,7 +60,7 @@
 				<button type="button" :disabled="opening" @click="reopenVideo">{{ $t("insights.label.dashboard.reopen") }}</button>
 			</div>
 			<div v-else-if="loadFailed && !video" class="warning" role="alert">{{ $t("insights.label.dashboard.unavailable") }}</div>
-			<div class="content" ref="content">
+			<div v-if="!menu" class="content" ref="content" role="region" :aria-label="$t('insights.label.lists.' + section.key)">
 				<Transition name="slide-fade" mode="out-in" @enter="restoreScroll">
 					<KeepAlive :key="activeVideoId">
 						<RestrictionsPanel
@@ -130,7 +130,7 @@ import {
 	formatMetric,
 	formatDetails,
 } from "./insightsMetadata";
-import { usePanel, useScrollPosition } from "../../util/navigation";
+import { narrow, usePanel, useScrollPosition } from "../../util/navigation";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -476,9 +476,16 @@ const panels = computed<MediaSection[]>(() => [
 	music.value ? { key: "lyrics", items: [] } : { key: "languageVersions", items: [], count: languageVersionCount.value },
 	{ key: "rawData", items: [] },
 ]);
-const selected = usePanel("insights", [...panels.value.map((panel) => panel.key), "lyrics"]);
+const selected = usePanel("insights", ["", ...panels.value.map((panel) => panel.key), "lyrics"], !narrow.value);
 const section = computed(() => panels.value.find((panel) => panel.key === selected.value) ?? panels.value[0]);
-const restoreScroll = useScrollPosition(content, () => "insights." + section.value.key);
+const menu = computed(() => narrow.value && !selected.value);
+defineExpose({
+	detailTitle: computed(() => selected.value && "insights.label.lists." + section.value.key),
+	back() {
+		selected.value = "";
+	},
+});
+const restoreScroll = useScrollPosition(content, () => (menu.value ? "" : "insights." + section.value.key));
 watch(video, restoreScroll, { flush: "post" });
 const duration = computed(() => {
 	const seconds = Number(videoDetails.value.lengthSeconds || microformat.value.lengthSeconds);
@@ -771,11 +778,13 @@ const flags = computed<InsightFlag[]>(() => {
 </script>
 
 <style scoped lang="scss">
+@use "../../style/selection";
+
 #page-insights {
 	display: flex;
 	flex-direction: column;
-	margin-top: 44px;
-	height: calc(var(--settings-height) - 44px);
+	margin-top: var(--header-height);
+	height: var(--content-height);
 	background: var(--settings-surface);
 	color: var(--settings-text);
 	font-size: 13px;
@@ -925,6 +934,39 @@ const flags = computed<InsightFlag[]>(() => {
 			}
 		}
 	}
+	@media (max-width: 560px) {
+		&.menu {
+			background: var(--settings-bg);
+		}
+		.hero {
+			padding: 12px;
+			gap: 10px;
+			.cover {
+				width: 31%;
+			}
+			.summary {
+				h2 {
+					font-size: 14px;
+				}
+				.metrics {
+					gap: 8px;
+					flex-wrap: wrap;
+				}
+			}
+		}
+		nav {
+			@include selection.mobile-menu;
+			flex: 1;
+			flex-direction: column;
+			padding: 0 14px calc(14px + env(safe-area-inset-bottom));
+			overflow: auto;
+			button {
+				small {
+					color: var(--settings-muted);
+				}
+			}
+		}
+	}
 	.warning {
 		button {
 			margin-inline-start: 6px;
@@ -942,6 +984,7 @@ const flags = computed<InsightFlag[]>(() => {
 		min-height: 0;
 		flex: 1;
 		overflow: auto;
+		padding-bottom: env(safe-area-inset-bottom);
 		overscroll-behavior: contain;
 	}
 }

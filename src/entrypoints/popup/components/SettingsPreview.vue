@@ -127,6 +127,9 @@ main:has(> .grouped-settings > .settings-preview) {
 			stroke-linejoin: round;
 		}
 		.hint {
+			@media (max-width: 360px) {
+				display: none;
+			}
 			text-align: start;
 			overflow-wrap: anywhere;
 			&::before {
