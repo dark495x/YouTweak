@@ -77,6 +77,8 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 				strict_min_version: "88.0",
 				data_collection_permissions: { required: ["websiteContent", "browsingActivity"], optional: ["technicalAndInteraction"] },
 			},
+			// Firefox for Android supports built-in data collection consent from version 142.
+			...(browser === "firefox" && { gecko_android: { strict_min_version: "142.0" } }),
 		},
 		...(mv3
 			? {

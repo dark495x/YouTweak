@@ -50,6 +50,11 @@ for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 			browser === "safari" ? [16, 32, 48, 64, 128, 256, 512, 1024] : [16, 32, 48, 64, 128],
 		);
 		assert.equal(manifest.browser_specific_settings.gecko.id, "youtubetweak@dark495.me");
+		assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, "88.0");
+		assert.deepEqual(
+			manifest.browser_specific_settings.gecko_android,
+			browser === "firefox" ? { strict_min_version: "142.0" } : undefined,
+		);
 		if (browser === "edge") assert.equal(manifest.key, undefined);
 		else {
 			const id = createHash("sha256")
