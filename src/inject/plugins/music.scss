@@ -11,6 +11,9 @@ ytmusic-app {
 			align-self: center;
 			margin-inline: 8px 0;
 		}
+		&.yttweak-video-list-title-translated > .yttweak-music-controls {
+			grid-row-end: 4;
+		}
 	}
 
 	.yttweak-music-controls {
@@ -233,7 +236,8 @@ ytmusic-app {
 			}
 		}
 	}
-	ytmusic-player-bar .content-info-wrapper.yttweak-video-list-title-translated {
+	ytmusic-player-bar .content-info-wrapper.yttweak-video-list-title-translated,
+	ytmusic-player-page ytmusic-player-controls .content-info-wrapper.yttweak-video-list-title-translated {
 		height: auto !important;
 	}
 }

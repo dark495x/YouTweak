@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { i18n } from "../i18n";
 import config from "../config";
 import type { Plugin } from "../types";
@@ -98,7 +99,7 @@ function syncVisibility() {
 export default {
 	"translate.enable.lyrics": {
 		enable() {
-			if (location.hostname !== "music.youtube.com" || timer !== undefined) return;
+			if (!site.music || timer !== undefined) return;
 			document.addEventListener("visibilitychange", syncVisibility);
 			syncVisibility();
 		},

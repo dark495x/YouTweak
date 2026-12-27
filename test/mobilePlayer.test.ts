@@ -309,6 +309,33 @@ test("mobile volume changes only the video, respects mute during restore and kee
 	music.abort();
 });
 
+test("mobile description is checked after navigation even when the panel mounted during the switch", async (t) => {
+	const query = t.mock.fn(() => null);
+	const description = { isConnected: true, querySelector: query };
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://m.youtube.com/watch?v=AAAAAAAAAAA"),
+		window: new EventTarget(),
+		document: {
+			body: { classList: { add() {}, remove() {} } },
+			querySelectorAll: (selector: string) => (selector.includes("ytm-structured-description-content-renderer") ? [description] : []),
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const plugin = (await import("../src/inject/plugins/translate-dom")).default["translate.enable.videoDescription"];
+	plugin.enable!();
+	window.dispatchEvent(new Event("yt-navigate-start"));
+	query.mock.resetCalls();
+	plugin.initWatchMetadata!(description as unknown as HTMLElement, () => {});
+	assert.equal(query.mock.callCount(), 0);
+	window.dispatchEvent(new Event("yt-page-data-updated"));
+	assert.equal(query.mock.callCount(), 1);
+	plugin.disable!();
+});
+
 test("continue watching only accepts the matching late confirmation while paused", async (t) => {
 	let notify!: () => void;
 	const host = {};

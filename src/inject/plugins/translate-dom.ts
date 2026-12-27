@@ -1,3 +1,5 @@
+import { watchMetadataSelector } from "../shared/plugins";
+import { site } from "../shared/site";
 import { watchVideoId } from "../../util/watchVideoId";
 import { metadata as playerMetadata, videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
@@ -15,24 +17,46 @@ import {
 } from "../util/translate";
 
 const NON_TRANSLATABLE_SELECTOR = "a, img, picture, svg, yt-icon, button, input, textarea, select, video, audio, canvas, iframe";
-const music = location.hostname === "music.youtube.com";
-const VIDEO_LIST_TITLE_SELECTOR = music
+const mobile = site.mobile;
+const music = site.music;
+const titleSelector = music
+	? "yt-formatted-string.title"
+	: mobile
+		? ":is(.ytVideoMetadataViewModelTitle, .ytVideoTitleHeaderViewModelTitle, .ytShortsVideoTitleViewModelShortsVideoTitle) > span.ytAttributedStringHost"
+		: "#title h1 yt-formatted-string";
+const titleStyle = music ? "yttweak-video-list-title" : "yttweak-video-title";
+const listTitles = music
 	? [
 			"ytmusic-two-row-item-renderer yt-formatted-string.title",
 			"ytmusic-responsive-list-item-renderer yt-formatted-string.title",
 			"ytmusic-responsive-header-renderer h1 yt-formatted-string.title",
 			"ytmusic-player-queue-item yt-formatted-string.song-title",
-		].join(",")
+		]
 	: [
 			"yt-lockup-view-model .ytLockupViewModelMetadata .ytLockupMetadataViewModelTextContainer h3 a .ytAttributedStringWhiteSpacePreWrap",
-			"ytd-video-renderer .text-wrapper #title-wrapper a#video-title yt-formatted-string",
-			"ytm-shorts-lockup-view-model .shortsLockupViewModelHostOutsideMetadata h3.shortsLockupViewModelHostMetadataTitle a span.ytAttributedStringWhiteSpacePreWrap",
-			".ytp-modern-videowall-still .ytp-modern-videowall-still-info .ytp-modern-videowall-still-info-title",
-			"ytd-playlist-panel-video-renderer #meta span#video-title",
-		].join(",");
+			// With an inline Shorts title the outside heading contains the channel name.
+			"ytm-shorts-lockup-view-model h3.shortsLockupViewModelHostMetadataTitle:not(.shortsLockupViewModelHostOutsideMetadataTitleHasInlineMetadata) span.ytAttributedStringWhiteSpacePreWrap:not(.cbCustomTitle)",
+			...(mobile
+				? [
+						"ytm-playlist-panel-video-renderer .YtmCompactMediaItemHeadline > .ytAttributedStringHost:not(.cbCustomTitle)",
+						"ytm-media-item .media-item-headline",
+					]
+				: [
+						"ytd-video-renderer .text-wrapper #title-wrapper a#video-title yt-formatted-string",
+						".ytp-modern-videowall-still .ytp-modern-videowall-still-info .ytp-modern-videowall-still-info-title",
+						"ytd-playlist-panel-video-renderer #meta span#video-title",
+					]),
+		];
+// Each selector starts with the renderer that owns one title.
+const titleCards = listTitles.map((selector) => selector.split(" ", 1)[0]).join(",");
+const listTitleSelector = listTitles.join(",");
 let descriptionNavigating = false;
 let descriptionGeneration = 0;
 let summaryObserver: MutationObserver | undefined;
+
+function refreshMetadata(update: (metadata: HTMLElement, signal: AbortSignal) => void, signal: AbortSignal) {
+	for (const element of document.querySelectorAll<HTMLElement>(watchMetadataSelector)) update(element, signal);
+}
 
 function translationPlugin(start: (signal: AbortSignal) => void, update?: (metadata: HTMLElement, signal: AbortSignal) => void): Plugin {
 	let controller: AbortController | undefined;
@@ -41,8 +65,7 @@ function translationPlugin(start: (signal: AbortSignal) => void, update?: (metad
 			controller?.abort();
 			controller = new AbortController();
 			start(controller.signal);
-			const metadata = update && document.querySelector<HTMLElement>("ytd-watch-metadata");
-			if (metadata) update?.(metadata, controller.signal);
+			if (update && (!music || !document.hidden)) refreshMetadata(update, controller.signal);
 		},
 		disable() {
 			controller?.abort();
@@ -59,7 +82,11 @@ function translationPlugin(start: (signal: AbortSignal) => void, update?: (metad
 			const refresh = () => {
 				if (controller && metadata.isConnected) update(metadata, controller.signal);
 			};
-			setUpdateListener(refresh);
+			setUpdateListener((records) => {
+				// Description and summary updates share this host but have independent sources.
+				const title = update === translateVideoTitle && metadataTitles.get(metadata);
+				if (!title || !metadata.contains(title) || records.some((record) => affectsTitle(record, title, titleSelector))) refresh();
+			});
 			refresh();
 		},
 	};
@@ -72,20 +99,39 @@ async function translatePlainText(source: string, targetLanguage: string, signal
 	return translation;
 }
 
+// A renderer may move the original node without its translated sibling.
+const renderedText = new WeakMap<HTMLElement, HTMLElement>();
+
+// Ignore changes elsewhere in the renderer, including our own translated sibling.
+function affectsTitle({ type, target, addedNodes }: MutationRecord, title: HTMLElement, selector: string) {
+	if (type === "attributes") return target.contains(title) && !title.matches(selector);
+	if (title.contains(target)) return true;
+	if (target !== title.parentNode) return false;
+	const translated = renderedText.get(title);
+	if (translated && title.nextElementSibling !== translated) return true;
+	// A renderer may prepend a replacement before removing the previous title.
+	return Array.from(addedNodes).some((node) => node !== translated && node instanceof Element && node.matches(selector));
+}
+
 async function translateTextElement(element: HTMLElement, translationClass: string, signal: AbortSignal) {
 	const source = element.textContent?.trim() ?? "";
-	const currentTranslation = element.nextElementSibling;
+	const currentTranslation = renderedText.get(element);
 	if (!source) {
-		if (currentTranslation?.classList.contains(translationClass)) currentTranslation.remove();
+		currentTranslation?.remove();
+		renderedText.delete(element);
 		delete element.dataset.yttweakTranslation;
 		return;
 	}
 	const targetLanguage = getTargetLanguage();
 	const key = `${targetLanguage}\n${source}`;
-	if (element.dataset.yttweakTranslation === key) return;
+	if (element.dataset.yttweakTranslation === key) {
+		if (currentTranslation && element.nextElementSibling !== currentTranslation) element.after(currentTranslation);
+		return;
+	}
 
 	element.dataset.yttweakTranslation = key;
-	if (currentTranslation?.classList.contains(translationClass)) currentTranslation.remove();
+	currentTranslation?.remove();
+	renderedText.delete(element);
 
 	try {
 		const translatedText = await translatePlainText(source, targetLanguage, signal);
@@ -101,77 +147,131 @@ async function translateTextElement(element: HTMLElement, translationClass: stri
 		const translation = document.createElement("span");
 		translation.className = translationClass;
 		translation.textContent = translatedText;
+		renderedText.set(element, translation);
 		element.after(translation);
 	} catch {
 		if (!signal.aborted && element.dataset.yttweakTranslation === key) delete element.dataset.yttweakTranslation;
 	}
 }
 
-async function translateVideoTitle(metadata: HTMLElement, signal: AbortSignal) {
-	const title = metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string");
-	if (!title) return;
+const metadataTitles = new WeakMap<HTMLElement, HTMLElement>();
 
-	const h1 = title.parentElement;
-	await translateTextElement(title, "yttweak-video-title-translate", signal);
-	if (signal.aborted) return;
-	h1?.classList.toggle("yttweak-video-title-translated", Boolean(h1?.querySelector(":scope > .yttweak-video-title-translate")));
+async function translateVideoTitle(metadata: HTMLElement, signal: AbortSignal) {
+	const old = metadataTitles.get(metadata);
+	const title = metadata.querySelector<HTMLElement>(titleSelector);
+	if (old && old !== title) {
+		clearTitle(old, titleStyle);
+		metadataTitles.delete(metadata);
+	}
+	if (!title) return;
+	metadataTitles.set(metadata, title);
+	await translateTextElement(title, titleStyle + "-translate", signal);
+	if (signal.aborted || metadataTitles.get(metadata) !== title) return;
+	title.parentElement?.classList.toggle(titleStyle + "-translated", renderedText.has(title));
 }
 
-function watchTitles(selector: string, signal: AbortSignal) {
-	const observed = new Map<HTMLElement, MutationObserver>();
-	function remove(title: HTMLElement) {
-		observed.get(title)?.disconnect();
-		observed.delete(title);
-		delete title.dataset.yttweakTranslationHooked;
-		delete title.dataset.yttweakTranslation;
-		if (title.nextElementSibling?.classList.contains("yttweak-video-list-title-translate")) title.nextElementSibling.remove();
-		title.parentElement?.classList.remove("yttweak-video-list-title-translated");
-		title.closest("h3")?.classList.remove("yttweak-video-list-title-translated");
-	}
-	function scan() {
-		const titles = new Set(document.querySelectorAll<HTMLElement>(selector));
-		for (const title of observed.keys()) if (!titles.has(title)) remove(title);
-		for (const title of titles) {
-			if (observed.has(title)) continue;
+function clearTitle(title: HTMLElement, style: string) {
+	delete title.dataset.yttweakTranslationHooked;
+	delete title.dataset.yttweakTranslation;
+	const translation = renderedText.get(title);
+	const parent = translation?.parentElement ?? title.parentElement;
+	translation?.remove();
+	renderedText.delete(title);
+	parent?.classList.remove(style + "-translated");
+	parent?.closest("h3")?.classList.remove(style + "-translated");
+}
+
+function watchTitles(signal: AbortSignal) {
+	const tracked = new Map<HTMLElement, HTMLElement>();
+	const containers = new WeakSet<Element>();
+	const style = "yttweak-video-list-title";
+	async function update(card: HTMLElement) {
+		const old = tracked.get(card);
+		const title = card.isConnected ? card.querySelector<HTMLElement>(listTitleSelector) : null;
+		if (old && old !== title) {
+			clearTitle(old, style);
+			tracked.delete(card);
+		}
+		if (!card.isConnected) return;
+		// Class changes can make a reused node eligible before or after the text arrives.
+		observer.observe(card, { subtree: true, characterData: true, attributeFilter: ["class", "id"] });
+		if (!title) return;
+		// A reused card may have moved. Remember its path without retaining detached wrappers.
+		for (let node = card.parentElement; node; node = node.parentElement) containers.add(node);
+		if (old !== title) {
+			tracked.set(card, title);
 			title.dataset.yttweakTranslationHooked = "true";
 			delete title.dataset.yttweakTranslation;
-			const update = async () => {
-				if (signal.aborted || !observed.has(title)) return;
-				await translateTextElement(title, "yttweak-video-list-title-translate", signal);
-				if (signal.aborted || !observed.has(title)) return;
-				const translated = Boolean(title.parentElement?.querySelector(":scope > .yttweak-video-list-title-translate"));
-				title.parentElement?.classList.toggle("yttweak-video-list-title-translated", translated);
-				title.closest("h3")?.classList.toggle("yttweak-video-list-title-translated", translated);
-			};
-			const observer = new MutationObserver(update);
-			observed.set(title, observer);
-			observer.observe(title, { subtree: true, childList: true, characterData: true });
-			void update();
 		}
+		await translateTextElement(title, style + "-translate", signal);
+		if (signal.aborted || tracked.get(card) !== title) return;
+		const translated = renderedText.has(title);
+		title.parentElement?.classList.toggle(style + "-translated", translated);
+		title.closest("h3")?.classList.toggle(style + "-translated", translated);
 	}
-	let timer: ReturnType<typeof setInterval> | undefined;
-	function syncVisibility() {
-		if (document.hidden) {
-			clearInterval(timer);
-			timer = undefined;
-		} else if (timer === undefined) {
-			scan();
-			timer = setInterval(scan, 500);
+
+	const observer = new MutationObserver((records) => {
+		const dirty = new Set<HTMLElement>();
+		const roots = new Set<HTMLElement>();
+		for (const record of records) {
+			const { target, addedNodes, removedNodes } = record;
+			const parent = target instanceof Element ? target : target.parentElement;
+			const card = parent instanceof HTMLElement && tracked.has(parent) ? parent : parent?.closest<HTMLElement>(titleCards);
+			if (card) {
+				const title = tracked.get(card);
+				if (!title || !card.contains(title) || affectsTitle(record, title, listTitleSelector)) dirty.add(card);
+				continue;
+			}
+			for (const node of removedNodes) {
+				if (!(node instanceof HTMLElement) || node.isConnected) continue;
+				if (tracked.has(node)) dirty.add(node);
+				else if (containers.has(node)) roots.add(node);
+			}
+			// A shared scan is only cheaper when the whole container is new.
+			if (addedNodes.length > 1 && parent instanceof HTMLElement && parent.childNodes.length === addedNodes.length) {
+				roots.add(parent);
+				continue;
+			}
+			for (const node of addedNodes) {
+				if (!(node instanceof HTMLElement) || !node.isConnected) continue;
+				if (node.matches(titleCards)) dirty.add(node);
+				else if (node.childElementCount) roots.add(node);
+			}
 		}
+		for (const root of roots) {
+			let parent = root.parentElement;
+			while (parent && !roots.has(parent)) parent = parent.parentElement;
+			if (!parent) root.querySelectorAll<HTMLElement>(titleCards).forEach((card) => dirty.add(card));
+		}
+		dirty.forEach(update);
+	});
+
+	function syncVisibility() {
+		observer.disconnect();
+		if (document.hidden) return;
+		observer.observe(document.body, { subtree: true, childList: true });
+		for (const card of tracked.keys()) if (!card.isConnected) void update(card);
+		document.querySelectorAll<HTMLElement>(titleCards).forEach(update);
 	}
 	document.addEventListener("visibilitychange", syncVisibility, { signal });
 	syncVisibility();
 	signal.addEventListener(
 		"abort",
 		() => {
-			clearInterval(timer);
-			for (const title of observed.keys()) remove(title);
+			observer.disconnect();
+			tracked.forEach((title) => clearTitle(title, style));
+			tracked.clear();
 		},
 		{ once: true },
 	);
 }
 
 async function translateVideoSummary(metadata: HTMLElement, signal: AbortSignal) {
+	if (mobile) {
+		const paragraph = metadata.querySelector<HTMLElement>(".videoSummaryContentViewModelParagraphContainer");
+		if (paragraph) await translateTextElement(paragraph, "yttweak-video-summary-translate-expanded", signal);
+		return;
+	}
 	const summary = metadata.querySelector<HTMLElement>("#video-summary");
 	const content = summary?.querySelector<HTMLElement>("#content");
 	const collapsedTitle = summary?.querySelector<HTMLElement>("#collapsed-title");
@@ -329,7 +429,7 @@ async function translateDescriptionSource(
 			}
 			expander.querySelector("#expand")?.after(translation);
 		} else {
-			source.closest("#expanded")?.append(translation);
+			(mobile ? expander : source.closest("#expanded"))?.append(translation);
 		}
 	} catch {
 		if (!signal.aborted && generation === descriptionGeneration) delete source.dataset.yttweakTranslation;
@@ -338,6 +438,15 @@ async function translateDescriptionSource(
 
 function translateDescription(metadata: HTMLElement, signal: AbortSignal) {
 	if (descriptionNavigating) return;
+	if (mobile) {
+		const container = metadata.querySelector<HTMLElement>(
+			"ytm-expandable-video-description-body-renderer .expandable-video-description-container",
+		);
+		if (!container) return;
+		const source = container.querySelector<HTMLElement>("collapsible-string span.ytAttributedStringHost");
+		void translateDescriptionSource(container, source, "expanded", signal);
+		return;
+	}
 	const expander = metadata.querySelector<HTMLElement>("#description #description-inline-expander");
 	if (!expander) return;
 	const snippet = expander.querySelector<HTMLElement>(
@@ -357,11 +466,13 @@ function translateDescription(metadata: HTMLElement, signal: AbortSignal) {
 
 function clearDescription(root: ParentNode = document) {
 	descriptionGeneration++;
-	root.querySelectorAll<HTMLElement>("#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]").forEach(
-		(source) => {
-			delete source.dataset.yttweakTranslation;
-		},
-	);
+	root.querySelectorAll<HTMLElement>(
+		mobile
+			? "ytm-expandable-video-description-body-renderer [data-yttweak-translation]"
+			: "#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]",
+	).forEach((source) => {
+		delete source.dataset.yttweakTranslation;
+	});
 	root.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded").forEach((el) =>
 		el.remove(),
 	);
@@ -373,22 +484,19 @@ function clearDescription(root: ParentNode = document) {
 
 export default {
 	"translate.enable.videoTitle": translationPlugin((signal) => {
-		if (music) return watchTitles("ytmusic-player-bar yt-formatted-string.title", signal);
 		signal.addEventListener(
 			"abort",
 			() => {
-				document.querySelectorAll(".yttweak-video-title-translate").forEach((el) => el.remove());
-				document
-					.querySelectorAll(".yttweak-video-title-translated")
-					.forEach((el) => el.classList.remove("yttweak-video-title-translated"));
-				document.querySelectorAll<HTMLElement>("ytd-watch-metadata #title h1 yt-formatted-string").forEach((el) => {
-					delete el.dataset.yttweakTranslation;
+				document.querySelectorAll<HTMLElement>(watchMetadataSelector).forEach((metadata) => {
+					const title = metadataTitles.get(metadata);
+					if (title) clearTitle(title, titleStyle);
+					metadataTitles.delete(metadata);
 				});
 			},
 			{ once: true },
 		);
 	}, translateVideoTitle),
-	"translate.enable.videoListTitle": translationPlugin((signal) => watchTitles(VIDEO_LIST_TITLE_SELECTOR, signal)),
+	"translate.enable.videoListTitle": translationPlugin(watchTitles),
 	"translate.enable.videoDescription": translationPlugin((signal) => {
 		document.body.classList.add("yttweak-translate-video-description");
 		window.addEventListener(
@@ -403,8 +511,7 @@ export default {
 			"yt-page-data-updated",
 			() => {
 				descriptionNavigating = false;
-				const metadata = document.querySelector<HTMLElement>("ytd-watch-metadata");
-				if (metadata) translateDescription(metadata, signal);
+				refreshMetadata(translateDescription, signal);
 			},
 			{ signal },
 		);
@@ -429,7 +536,9 @@ export default {
 					.forEach((el) => el.remove());
 				document
 					.querySelectorAll<HTMLElement>(
-						"#video-summary #content, #video-summary .videoSummaryContentViewModelParagraphContainer",
+						mobile
+							? ".videoSummaryContentViewModelParagraphContainer"
+							: "#video-summary #content, #video-summary .videoSummaryContentViewModelParagraphContainer",
 					)
 					.forEach((el) => {
 						delete el.dataset.yttweakTranslation;

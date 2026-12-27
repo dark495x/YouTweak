@@ -63,31 +63,50 @@ test("immediate and queued translation deduplicate within the UTF-8 limit and pr
 	assert.deepEqual(sent, [["salut"]]);
 });
 
-test("title translation can toggle repeatedly, clean old results and resume on mounted titles", async (t) => {
-	let enabled = 0,
-		pending = 0;
-	const title = {
-		textContent: "title",
-		dataset: {} as Record<string, string>,
-		isConnected: true,
-		closest: () => null,
-		parentElement: null,
-		nextElementSibling: null,
+test("title translation follows list mutations without polling and resumes on mounted titles", async (t) => {
+	const observed = new Set<unknown>();
+	let notify!: (records: unknown[]) => void;
+	class Title {
+		textContent = "title";
+		dataset: Record<string, string> = {};
+		isConnected = true;
+		eligible = true;
+		classList = { contains: () => false, remove() {}, toggle() {} };
+		contains(node: unknown) {
+			return node === this || (node as Title & { parentElement?: Title }).parentElement === this;
+		}
+		matches(selector: string) {
+			return !selector.includes(" ") || this.eligible;
+		}
+		closest(selector: string) {
+			return selector.includes("yt-lockup-view-model") ? this : null;
+		}
+		querySelector() {
+			return this.eligible ? this : null;
+		}
 		after() {
 			throw new Error("stale title");
-		},
-	};
+		}
+	}
+	const title = new Title();
+	const scan = t.mock.fn(() => [title]);
 	const globals = {
 		__IS_DEV__: false,
 		location: new URL("https://www.youtube.com/"),
 		window: new EventTarget(),
-		document: Object.assign(new EventTarget(), { hidden: false, querySelectorAll: () => [title], querySelector: () => null }),
+		Element: Title,
+		HTMLElement: Title,
+		document: Object.assign(new EventTarget(), { body: {}, hidden: false, querySelectorAll: scan, querySelector: () => null }),
 		MutationObserver: class {
-			observe() {
-				enabled++;
+			constructor(callback: typeof notify) {
+				notify = callback;
+			}
+			observe(target: unknown, options: MutationObserverInit) {
+				if (target instanceof Title) assert.deepEqual(options.attributeFilter, ["class", "id"]);
+				observed.add(target);
 			}
 			disconnect() {
-				enabled--;
+				observed.clear();
 			}
 		},
 	};
@@ -97,32 +116,108 @@ test("title translation can toggle repeatedly, clean old results and resume on m
 	});
 	const { default: plugins } = await import("../src/inject/plugins/translate-dom");
 	t.mock.timers.enable({ apis: ["setTimeout"] });
-	t.mock.method(globalThis, "setInterval", () => ++pending);
-	t.mock.method(globalThis, "clearInterval", () => pending--);
+	const poll = t.mock.method(globalThis, "setInterval", () => 1);
 	const sent = t.mock.method(globalThis, "fetch", async () => {
 		throw new Error("unexpected request");
 	});
 	const plugin = plugins["translate.enable.videoListTitle"];
 	for (let i = 0; i < 10; i++) {
 		plugin.enable?.();
-		assert.equal(pending, 1);
-		assert.equal(enabled, 1);
+		assert.equal(poll.mock.callCount(), 0);
+		assert.deepEqual(observed, new Set([document.body, title]));
 		assert.ok(title.dataset.yttweakTranslation);
+		const item = new Title();
+		item.eligible = false;
+		const scans = scan.mock.callCount();
+		notify([{ target: document.body, addedNodes: [item], removedNodes: [] }]);
+		assert.equal(item.dataset.yttweakTranslation, undefined);
+		item.eligible = true;
+		notify([{ target: item, type: "attributes", addedNodes: [], removedNodes: [] }]);
+		assert.ok(item.dataset.yttweakTranslation);
+		const query = t.mock.method(item, "querySelector");
+		const thumbnail = Object.assign(new Title(), { closest: () => item });
+		notify([{ target: thumbnail, type: "attributes", addedNodes: [], removedNodes: [] }]);
+		assert.equal(query.mock.callCount(), 0);
+		item.textContent = "replacement";
+		notify([{ target: { parentElement: item }, addedNodes: [], removedNodes: [] }]);
+		assert.match(item.dataset.yttweakTranslation, /\nreplacement$/);
+		const list = Object.assign(new Title(), { closest: () => null, childNodes: [title, item, {}, {}], querySelectorAll: scan });
+		const wrappers = [1, 2].map(() =>
+			Object.assign(new Title(), { matches: () => false, childElementCount: 1, querySelectorAll: () => [] }),
+		);
+		notify([{ target: list, addedNodes: wrappers, removedNodes: [] }]);
+		assert.equal(scan.mock.callCount(), scans);
+		const connected = t.mock.fn(() => true);
+		Object.defineProperty(title, "isConnected", { configurable: true, get: connected });
+		const unrelated = Object.assign(new Title(), { isConnected: false, childElementCount: 1, querySelectorAll: scan });
+		notify([{ target: document.body, addedNodes: [], removedNodes: [unrelated] }]);
+		assert.equal(connected.mock.callCount(), 0);
+		assert.equal(scan.mock.callCount(), scans);
+		item.eligible = false;
+		notify([{ target: item, type: "attributes", addedNodes: [], removedNodes: [] }]);
+		assert.equal(item.dataset.yttweakTranslation, undefined);
+		item.eligible = true;
+		const removed = Object.assign(new Title(), { isConnected: false, childElementCount: 1, querySelectorAll: () => [item] });
+		Object.assign(item, { parentElement: removed });
+		notify([{ target: item, type: "attributes", addedNodes: [], removedNodes: [] }]);
+		assert.ok(item.dataset.yttweakTranslation);
+		item.isConnected = false;
+		notify([{ target: document.body, addedNodes: [], removedNodes: [removed] }]);
+		assert.equal(item.dataset.yttweakTranslation, undefined);
+		assert.equal(scan.mock.callCount(), scans);
 		globals.document.hidden = true;
 		document.dispatchEvent(new Event("visibilitychange"));
-		assert.equal(pending, 0);
+		assert.equal(observed.size, 0);
 		globals.document.hidden = false;
 		document.dispatchEvent(new Event("visibilitychange"));
-		assert.equal(pending, 1);
-		assert.equal(enabled, 1);
+		assert.deepEqual(observed, new Set([document.body, title]));
 		plugin.disable?.();
-		assert.equal(pending, 0);
-		assert.equal(enabled, 0);
+		assert.equal(observed.size, 0);
 		assert.equal(title.dataset.yttweakTranslation, undefined);
 	}
 	t.mock.timers.tick(500);
 	await setImmediate();
 	assert.equal(sent.mock.callCount(), 0);
+});
+
+test("unrelated watch mutations skip the cached title but still refresh the description", async (t) => {
+	const text = {};
+	const title = { textContent: "", dataset: {}, contains: (node: unknown) => node === text };
+	const query = t.mock.fn((selector: string) => (selector.startsWith("#title") ? title : null));
+	const metadata = {
+		isConnected: true,
+		querySelector: query,
+		contains: (node: unknown) => node === title,
+	} as unknown as HTMLElement;
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://www.youtube.com/watch?v=aaaaaaaaaaa"),
+		window: new EventTarget(),
+		document: {
+			body: { classList: { add() {}, remove() {} } },
+			querySelectorAll: (selector: string) => (selector === "ytd-watch-metadata" ? [metadata] : []),
+		},
+	};
+	Object.assign(globalThis, globals);
+	const { default: plugins } = await import("../src/inject/plugins/translate-dom");
+	const listeners: ((records: MutationRecord[]) => void)[] = [];
+	const features = [plugins["translate.enable.videoTitle"], plugins["translate.enable.videoDescription"]];
+	t.after(() => {
+		for (const feature of features) feature.disable!();
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	for (const feature of features) {
+		feature.initWatchMetadata!(metadata, (listener) => listeners.push(listener));
+		feature.enable!();
+	}
+	assert.equal(query.mock.callCount(), 2);
+	for (const target of [{}, text]) {
+		query.mock.resetCalls();
+		for (const listener of listeners) listener([{ type: "characterData", target } as MutationRecord]);
+		const selectors = query.mock.calls.map((call) => call.arguments[0]);
+		assert.equal(selectors.includes("#title h1 yt-formatted-string"), target === text);
+		assert.ok(selectors.includes("#description #description-inline-expander"));
+	}
 });
 
 test("mounted descriptions survive hover changes and reset on navigation and hot toggles", async (t) => {
@@ -176,7 +271,7 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 		document: {
 			body: { classList: { add() {}, remove() {} } },
 			querySelector: () => metadata,
-			querySelectorAll: expander.querySelectorAll,
+			querySelectorAll: (selector: string) => (selector === "ytd-watch-metadata" ? [metadata] : expander.querySelectorAll(selector)),
 			createTreeWalker(node: { data: string }) {
 				let visited = false;
 				return { currentNode: node, nextNode: () => !visited && (visited = true) };

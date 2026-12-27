@@ -4,6 +4,7 @@
 	display: initial !important;
 
 	> yt-formatted-string,
+	.yttweak-mobile & > .ytAttributedStringHost,
 	> .yttweak-video-title-translate {
 		display: -webkit-box;
 		max-height: 5.6rem;
@@ -22,13 +23,47 @@
 		text-decoration-color: #c4c4c4;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 3px;
-		padding-bottom: 1px;
+	}
+
+	.yttweak-mobile &.ytVideoMetadataViewModelTitle {
+		display: block !important;
+		white-space: normal;
+		mask-image: none;
+		// DeArrow sets an inline flex row for the title and edit button.
+		flex-wrap: wrap;
+
+		> .ytAttributedStringHost {
+			flex: 1;
+			white-space: normal;
+			mask-image: none;
+		}
+
+		> .yttweak-video-title-translate {
+			order: 1;
+			flex-basis: 100%;
+			line-height: inherit;
+		}
+	}
+
+	.yttweak-mobile &.ytShortsVideoTitleViewModelShortsVideoTitle {
+		display: block !important;
+
+		> span {
+			-webkit-line-clamp: var(--yt-shorts-video-title-max-lines, 1);
+			line-height: inherit;
+		}
 	}
 }
 
 .yttweak-video-list-title-translated {
 	max-height: none !important;
 
+	.yttweak-mobile &.YtmCompactMediaItemHeadline,
+	.shortsLockupViewModelHostInlineMetadata &.shortsLockupViewModelHostMetadataTitle {
+		display: block !important;
+	}
+
+	.yttweak-mobile &.YtmCompactMediaItemHeadline > .ytAttributedStringHost,
 	> .ytAttributedStringWhiteSpacePreWrap,
 	> yt-formatted-string,
 	> .yttweak-video-list-title-translate {
@@ -36,6 +71,10 @@
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
+	}
+
+	.yttweak-mobile &.YtmCompactMediaItemHeadline > span {
+		-webkit-line-clamp: inherit;
 	}
 
 	> .yttweak-video-list-title-translate {
