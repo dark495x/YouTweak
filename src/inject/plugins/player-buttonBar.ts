@@ -1,4 +1,6 @@
 import { site } from "../shared/site";
+import { canAdjustVolume } from "../../util/canAdjustVolume";
+import { functionButtons } from "../../util/functionButtons";
 import config from "../config";
 import { i18n } from "../i18n";
 import { videoPlayer } from "../shared/player";
@@ -21,6 +23,18 @@ function setBarHost(watch: Element | null) {
 	barHost?.classList.add("yttweak-has-button-bar");
 }
 
+// The watch content can paint before the player has matching metadata and accepts controls.
+async function reserveMobileRow() {
+	if (!site.mobile) return;
+	const settings = config.getAll();
+	const enabled =
+		settings["player.ui.enableSpeedButtons"] ||
+		settings["player.ui.inPageFullscreen"] ||
+		functionButtons.some(({ icon, key }) => icon !== "volume-booster" && settings[key]) ||
+		(settings["mobile.volume"] && (await canAdjustVolume()));
+	if (settings === config.getAll()) document.body.classList.toggle("yttweak-mobile-bar", enabled);
+}
+
 function bindMobileLayout(bar: HTMLDivElement, signal: AbortSignal) {
 	const toggle = document.createElement("button");
 	toggle.type = "button";
@@ -29,7 +43,9 @@ function bindMobileLayout(bar: HTMLDivElement, signal: AbortSignal) {
 	toggle.setAttribute("aria-label", toggle.title);
 	toggle.setAttribute("aria-controls", "yttweak-mobile-speeds");
 	toggle.ariaExpanded = "false";
-	toggle.hidden = true;
+	// Start with a single row even when all 14 presets are enabled. Expand only once measured.
+	toggle.hidden = !config.get("player.ui.enableSpeedButtons");
+	bar.classList.toggle("compact", !toggle.hidden);
 	toggle.onclick = () => {
 		const speeds = bar.querySelector<HTMLElement>(".yttweak-speed-buttons");
 		if (speeds) toggleMobilePanel("speed", toggle, speeds);
@@ -51,18 +67,18 @@ function bindMobileLayout(bar: HTMLDivElement, signal: AbortSignal) {
 	}
 
 	let width = 0;
-	let height = 0;
+	let height: number | undefined;
 	// MWEB can replace #player-container-id while the toolbar stays fullscreen.
 	// Inherit the height from their stable parent only for the duration of fullscreen.
 	function reserveSpace() {
-		if (bar.parentElement === document.body) document.body.style.setProperty("--yttweak-mobile-bar-height", height + "px");
+		if (bar.parentElement === document.body && height !== undefined)
+			document.body.style.setProperty("--yttweak-mobile-bar-height", height + "px");
 		else document.body.style.removeProperty("--yttweak-mobile-bar-height");
 	}
 	document.addEventListener("yttweak-in-page-fullscreen-change", reserveSpace, { signal });
 	const size = new ResizeObserver(([{ contentRect }]) => {
 		if (height !== contentRect.height) {
 			height = contentRect.height;
-			bar.classList.toggle("has-controls", height > 0);
 			if (bar.parentElement === document.body) reserveSpace();
 		}
 		// Folding the strip can change the height of the bar we just measured.
@@ -157,6 +173,7 @@ function watchLayout() {
 
 export default {
 	"player.ui.buttonsBelowPlayer": {
+		setup: reserveMobileRow,
 		initPlayer(signal) {
 			document.addEventListener("fullscreenchange", syncButtonBar, { signal });
 			document.addEventListener("yttweak-in-page-fullscreen-change", syncButtonBar, { signal });
@@ -197,6 +214,7 @@ export default {
 			else watchLayout();
 		},
 		configUpdate(previous, next) {
+			void reserveMobileRow();
 			if (
 				previous["player.ui.functionButtons.collapseButtons"] !== next["player.ui.functionButtons.collapseButtons"] ||
 				previous["player.ui.collapseSpeedButtons"] !== next["player.ui.collapseSpeedButtons"] ||

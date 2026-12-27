@@ -1300,6 +1300,34 @@ test("a pull-down on a speed button neither selects it nor drags the slider", as
 	assert.equal(video.playbackRate, 2);
 });
 
+test("mobile reserves one row before player binding only for controls that can be displayed", async (t) => {
+	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { default: plugins } = await import("../src/inject/plugins/player-buttonBar");
+	const { default: config } = await import("../src/inject/config");
+	const { default: defaults } = await import("../src/defaultConfig");
+	const previous = config.config;
+	const plugin = plugins["player.ui.buttonsBelowPlayer"];
+	const classes = t.mock.method(document.body.classList, "toggle");
+	Object.assign(globalThis, { CSS: { supports: () => true } });
+	t.after(() => {
+		config.config = previous;
+		Reflect.deleteProperty(globalThis, "CSS");
+	});
+	config.config = { ...defaults, "mobile.volume": false, "player.ui.enableVolumeBooster": true };
+	await plugin.setup();
+	assert.deepEqual(classes.mock.calls.at(-1)?.arguments, ["yttweak-mobile-bar", false]);
+	const locked = t.mock.method(Control.prototype, "matches", (selector: string) => selector === ":volume-locked");
+	config.config = { ...defaults, "mobile.volume": true };
+	await plugin.setup();
+	assert.deepEqual(classes.mock.calls.at(-1)?.arguments, ["yttweak-mobile-bar", false]);
+	locked.mock.mockImplementation(() => false);
+	await plugin.setup();
+	assert.deepEqual(classes.mock.calls.at(-1)?.arguments, ["yttweak-mobile-bar", true]);
+	config.config = { ...defaults, "mobile.volume": false, "player.ui.functionButtons.enableMirrorButton": true };
+	await plugin.setup();
+	assert.deepEqual(classes.mock.calls.at(-1)?.arguments, ["yttweak-mobile-bar", true]);
+});
+
 test("mobile uses the shared below-player toolbar even with the desktop option off and no native controls", async (t) => {
 	let target: (Control & { prepend: (bar: Control) => void }) | undefined;
 	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", (selector) =>
@@ -1333,13 +1361,20 @@ test("mobile uses the shared below-player toolbar even with the desktop option o
 		Reflect.deleteProperty(globalThis, "ResizeObserver");
 		Reflect.deleteProperty(globalThis, "MutationObserver");
 	});
-	config.config = { ...previous, "player.ui.buttonsBelowPlayer": false };
+	const { speedOptions } = await import("../src/defaultConfig");
+	config.config = {
+		...previous,
+		"player.ui.buttonsBelowPlayer": false,
+		"player.ui.enableSpeedButtons": true,
+		"player.ui.speedButtons": [...speedOptions],
+	};
 	Object.assign(videoPlayer, { controls: null, player: new Control() });
 	const plugin = plugins["player.ui.buttonsBelowPlayer"];
 	plugin.initPlayer(binding.signal);
 	const bar = videoPlayer.buttonBar;
 	assert.equal(bar?.id, "yttweak-button-bar");
 	assert.ok(bar?.querySelector(".yttweak-player-function-buttons"));
+	assert.equal(bar?.querySelector<HTMLButtonElement>(".yttweak-mobile-speed-toggle")?.hidden, false);
 	const { getButtonTrackWidth } = await import("../src/inject/util/playerControlCollapse");
 	assert.equal(getButtonTrackWidth(bar!, "auto", { getPropertyValue: () => "" } as unknown as CSSStyleDeclaration), 0);
 	target = Object.assign(new Control(), {
@@ -1361,7 +1396,6 @@ test("mobile uses the shared below-player toolbar even with the desktop option o
 	layoutChanged();
 	assert.equal(target.firstChild, bar);
 	assert.equal(document.body.children.length, 0);
-	const toggle = t.mock.method(bar!.classList, "toggle");
 	const reserve = t.mock.method(document.body.style, "setProperty");
 	const clearHeight = t.mock.method(document.body.style, "removeProperty");
 	resize!([{ contentRect: { height: 100, width: 410 } }]);
@@ -1377,13 +1411,6 @@ test("mobile uses the shared below-player toolbar even with the desktop option o
 		[
 			["--yttweak-mobile-bar-height", "100px"],
 			["--yttweak-mobile-bar-height", "0px"],
-		],
-	);
-	assert.deepEqual(
-		toggle.mock.calls.filter((call) => call.arguments[0] === "has-controls").map((call) => call.arguments),
-		[
-			["has-controls", true],
-			["has-controls", false],
 		],
 	);
 	await t.test("only the speed icon stays in the first row until all enabled controls fit", (t) => {

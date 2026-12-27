@@ -10,10 +10,20 @@ ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 	display: none;
 }
 
-// Match the breakpoint for YouTube's pull-down fullscreen gesture.
-@media (max-width: 549px) and (orientation: portrait) {
-	.yttweak-mobile ytm-watch .watch-below-the-player:has(> #yttweak-button-bar.mobile.has-controls) {
-		$grip-height: 22px;
+$mobile-control-size: 42px;
+$mobile-row-height: $mobile-control-size + 8px;
+$grip-height: 22px;
+
+// Reserve the row before player init, then let the mounted toolbar size itself.
+.yttweak-mobile-bar ytm-watch .watch-below-the-player {
+	&:not(:has(> #yttweak-button-bar)) {
+		padding-top: $mobile-row-height;
+		@media (max-width: 549px) and (orientation: portrait) {
+			padding-top: $mobile-row-height + $grip-height;
+		}
+	}
+	// Keep the native gesture area stable when the toolbar mounts.
+	@media (max-width: 549px) and (orientation: portrait) {
 		padding-top: $grip-height;
 		border-start-start-radius: 0;
 		border-start-end-radius: 0;
@@ -44,6 +54,8 @@ ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 			}
 		}
 	}
+}
+@media (max-width: 549px) and (orientation: portrait) {
 	// Move the black backdrop with the grip, without repainting a growing shadow.
 	ytm-watch.yttweak-pulling #yttweak-button-bar > .yttweak-fullscreen-grip::after {
 		content: "";
@@ -237,7 +249,7 @@ ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 				--yttweak-button-gap: 0px;
 				> button {
 					flex-shrink: 0;
-					height: 42px;
+					height: $mobile-control-size;
 				}
 				body:not(.yttweak-player-collapse-function-buttons) & > button,
 				&.yttweak-tap-open > button {
@@ -249,8 +261,8 @@ ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 				&:not([hidden]) {
 					display: grid;
 					place-items: center;
-					flex: 0 0 42px;
-					height: 42px;
+					flex: 0 0 $mobile-control-size;
+					height: $mobile-control-size;
 					order: 1;
 					cursor: pointer;
 					&::before {
@@ -385,8 +397,8 @@ ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 			}
 		}
 		.yttweak-in-page-fullscreen-button {
-			height: 42px;
-			width: 42px;
+			height: $mobile-control-size;
+			width: $mobile-control-size;
 			&-icon {
 				border: none;
 				transform: none;
