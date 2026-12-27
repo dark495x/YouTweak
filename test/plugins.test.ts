@@ -2,6 +2,121 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import defaults from "../src/defaultConfig";
 
+test("legacy CSS only extends positive selectors for replaced toolbar spans", async (t) => {
+	Object.assign(globalThis, { __IS_DEV__: false });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+	});
+	const { adaptButtonSelector } = await import("../src/inject/plugins/custom-css");
+	for (const selector of [
+		".yttweak-speed-buttons span",
+		".yttweak-player-function-buttons > span",
+		".yttweak-player-function-buttons span svg",
+		"#yttweak-button-bar .yttweak-player-function-buttons > span > svg",
+		'span[speed="2"]',
+		"span.yttweak-speed-button",
+		"html[dark] .yttweak-speed-buttons span",
+		"html:not([dark]) .yttweak-speed-buttons > span",
+		'body[yttweak-enable-speed-button~="2"] span[speed="2"]',
+		'body:is(.a, .b) [data-name="a, b"] .yttweak-speed-button-track span:nth-child(2)',
+		".yttweak-speed-buttons span:not(.yttweak-speed-button-active)",
+		"span.yttweak-speed-button:nth-child(2)",
+		".yttweak-player-function-buttons > span:is(.a, .b):not(:has(svg, img))",
+	]) {
+		const adapted = adaptButtonSelector(selector);
+		assert.match(adapted, /:is\(span,button/);
+		assert.doesNotMatch(adapted, /pitch-toggle/);
+	}
+	assert.match(adaptButtonSelector("& span", true), /:is\(span,button/);
+	const list = '.yttweak-speed-buttons span:not(.active, .off), .yttweak-player-function-buttons > span:nth-child(2), div[title="a,b"]';
+	const migrated = adaptButtonSelector(list);
+	assert.equal(migrated.match(/:is\(span,button/g)?.length, 2);
+	assert.ok(migrated.includes(":not(.active, .off)"));
+	assert.ok(migrated.endsWith(':nth-child(2), div[title="a,b"]'));
+	assert.equal(adaptButtonSelector(migrated), migrated);
+	for (const selector of [
+		".yttweak-speed-buttons button:not(span)",
+		".yttweak-speed-buttons :has(> span)",
+		"button:not(.a, .yttweak-speed-buttons span)",
+		"button:is(:not(.a, .b), span.yttweak-speed-button)",
+		'.yttweak-speed-buttons [title="a, span.yttweak-speed-button"]',
+		".yttweak-speed-buttons span.foo\\,bar",
+		".yttweak-speed-buttons button span",
+		".unrelated span + span",
+		".yttweak-speed-buttons button > span ~ span",
+		".yttweak-speed-buttons :not(span + span)",
+		".yttweak-player-function-buttons :has(> span ~ span svg)",
+		'.unrelated [title="span + span"] span ~ span',
+		"html[dark] .unrelated span",
+		"[data-name=span] :has(span.yttweak-speed-button)",
+		'html [data-name="span[speed]"] button:not(span)',
+		".yttweak-speed-buttons .span",
+		".yttweak-speed-buttons my-span",
+		".yttweak-pitch-toggle span",
+		'.yttweak-speed-buttons [title="a span"]',
+		".unrelated span",
+	])
+		assert.equal(adaptButtonSelector(selector), selector);
+});
+
+test("legacy toolbar selectors follow siblings but leave nested content and unrelated branches intact", async (t) => {
+	Object.assign(globalThis, { __IS_DEV__: false });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+	});
+	const { adaptButtonSelector } = await import("../src/inject/plugins/custom-css");
+	const button = adaptButtonSelector("span", true);
+	assert.notEqual(button, "span");
+	for (const [selector, expected] of [
+		[".yttweak-speed-buttons span + span", ".yttweak-speed-buttons $ + $"],
+		[".yttweak-speed-buttons span.active ~ span > svg", ".yttweak-speed-buttons $.active ~ $ > svg"],
+		[".yttweak-speed-button-track>span+span~span", ".yttweak-speed-button-track>$+$~$"],
+		['span[speed="2"] + span', '$[speed="2"] + $'],
+		['.yttweak-speed-buttons span:is(.a, .b) + span[title="a + b"]', '.yttweak-speed-buttons $:is(.a, .b) + $[title="a + b"]'],
+		[".yttweak-speed-buttons span + span span", ".yttweak-speed-buttons $ + $ span"],
+		[".yttweak-speed-buttons span > span ~ span", ".yttweak-speed-buttons $ > span ~ span"],
+		[".yttweak-speed-buttons span + span, .other span ~ span", ".yttweak-speed-buttons $ + $, .other span ~ span"],
+	]) {
+		const adapted = adaptButtonSelector(selector);
+		assert.equal(adapted, expected.replaceAll("$", button), selector);
+		assert.equal(adaptButtonSelector(adapted), adapted);
+	}
+	assert.equal(adaptButtonSelector("& > span + span svg", true), "& > " + button + " + " + button + " svg");
+});
+
+test("nested legacy spans require every selector in the parent list to target a toolbar", async (t) => {
+	class StyleRule {
+		constructor(
+			public selectorText: string,
+			public cssRules: StyleRule[] = [],
+		) {}
+	}
+	const scoped = new StyleRule("& span");
+	const mixed = new StyleRule("& span");
+	const cssRules = [
+		new StyleRule("html:is(.a, .b) .yttweak-speed-buttons, .yttweak-player-function-buttons", [scoped]),
+		new StyleRule(".unrelated, .yttweak-speed-buttons", [mixed]),
+	];
+	const globals = {
+		__IS_DEV__: false,
+		CSSStyleRule: StyleRule,
+		CSSRuleList: Array,
+		document: { getElementById: () => ({ sheet: { cssRules } }) },
+	};
+	Object.assign(globalThis, globals);
+	const { default: config } = await import("../src/inject/config");
+	const { default: plugins } = await import("../src/inject/plugins/custom-css");
+	const original = config.config;
+	t.after(() => {
+		config.config = original;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	config.config = { ...original, "other.customCss.enable": true, "other.customCss.value": "span { color: red }" };
+	plugins["other.customCss.enable"].enable!();
+	assert.match(scoped.selectorText, /:is\(span,button/);
+	assert.equal(mixed.selectorText, "& span");
+});
+
 test("loadstart captures the temporary watch player once and ignores previews and Shorts", async (t) => {
 	const globals = {
 		document: Object.assign(new EventTarget(), {
