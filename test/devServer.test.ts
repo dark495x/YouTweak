@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { devOptions } from "../build/devOptions";
-import { devScripts } from "../build/manifest";
+import { androidDevices, findAdb } from "../build/startAndroid";
+import { devScripts, extensionTarget } from "../build/manifest";
 import { matchesServer, TabRefresh, type DevServerInfo } from "../build/devProtocol";
 import { ensureChromeExtension, ownsChromeProcess } from "../build/startChrome";
 
@@ -24,6 +26,42 @@ test("Vite flags stay separate from the dedicated Chrome debug port", () => {
 	for (const value of ["0", "65536", "3000x", "-1"]) assert.throws(() => devOptions(["firefox", "--port=" + value]));
 	assert.throws(() => devOptions(["chrome", "--host", "https://example.org"]));
 	assert.throws(() => devOptions(["chrome", "--mv2"]));
+});
+
+test("ADB discovery works without a shell profile and honors explicit overrides", (t) => {
+	const home = mkdtempSync(resolve(".adb-test-"));
+	t.after(() => rmSync(home, { recursive: true, force: true }));
+	const sdk = resolve(
+		home,
+		process.platform === "darwin" ? "Library/Android/sdk" : process.platform === "win32" ? "AppData/Local/Android/Sdk" : "Android/Sdk",
+	);
+	const tools = resolve(sdk, "platform-tools");
+	const exe = resolve(tools, process.platform === "win32" ? "adb.exe" : "adb");
+	assert.throws(() => findAdb({}, home), /ADB_PATH/);
+	mkdirSync(tools, { recursive: true });
+	writeFileSync(exe, "");
+	chmodSync(exe, 0o755);
+	assert.equal(findAdb({}, home), exe);
+	assert.equal(findAdb({ ANDROID_HOME: sdk }, tools), exe);
+	assert.equal(findAdb({ ANDROID_SDK_ROOT: sdk }, tools), exe);
+	assert.equal(findAdb({ PATH: tools }, tools), exe);
+	assert.equal(findAdb({ ADB_PATH: process.execPath, PATH: tools }, home), process.execPath);
+	assert.throws(() => findAdb({ ADB_PATH: resolve(home, "missing") }, home), /ADB_PATH/);
+});
+
+test("Firefox Android uses an independent build and selects only online emulators by default", () => {
+	const options = devOptions(["firefox-android", "--port", "4100"]);
+	assert.equal(options.browser, "firefox");
+	assert.equal(options.android, true);
+	assert.equal(options.vitePort, "4100");
+	assert.notEqual(extensionTarget(options.browser, true, options.android).outDir, extensionTarget("firefox", true).outDir);
+	const list =
+		"List of devices attached\r\nemulator-6100\tdevice\r\nusb-a\tdevice\r\nemulator-6102\toffline\r\nemulator-6104\tdevice\r\n";
+	assert.deepEqual(androidDevices(list), ["emulator-6100", "emulator-6104"]);
+	assert.deepEqual(androidDevices(list, "usb-a, emulator-6100,usb-a"), ["usb-a", "emulator-6100"]);
+	assert.deepEqual(androidDevices(list, "emulator-6104"), ["emulator-6104"]);
+	assert.throws(() => androidDevices(list, "emulator-6102"), /not online/);
+	assert.throws(() => androidDevices("usb-a\tdevice"), /No online emulator/);
 });
 
 test("reconnection accepts only the server published by the current unpacked build", () => {

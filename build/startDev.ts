@@ -8,6 +8,7 @@ import { devOptions } from "./devOptions";
 import { runningChrome } from "./devStatus";
 import type { DevServerInfo } from "./devProtocol";
 import { openChrome } from "./startChrome";
+import { AndroidFirefox } from "./startAndroid";
 import { openFirefox } from "./startFirefox";
 import { extensionTarget } from "./manifest";
 
@@ -17,7 +18,8 @@ process.chdir(resolve(import.meta.dirname, ".."));
 if (existsSync(".env")) process.loadEnvFile();
 const options = devOptions(process.argv.slice(2));
 const { browser, managed, port, profile } = options;
-const { outDir } = extensionTarget(browser, true);
+const android = options.android ? new AndroidFirefox() : undefined;
+const { outDir } = extensionTarget(browser, true, options.android);
 
 let child: ChildProcess | undefined;
 let retry: (() => void) | undefined;
@@ -32,7 +34,7 @@ let vitePort = options.vitePort;
 
 // Retain the optional web-ext launcher for Chromium and named Firefox profiles.
 let launcher: string | undefined;
-if (!managed && (browser === "chrome" || (browser === "firefox" && process.env.FIREFOX_PROFILE))) {
+if (!android && !managed && (browser === "chrome" || (browser === "firefox" && process.env.FIREFOX_PROFILE))) {
 	try {
 		launcher = import.meta.resolve("web-ext");
 	} catch (error) {
@@ -41,6 +43,7 @@ if (!managed && (browser === "chrome" || (browser === "firefox" && process.env.F
 }
 
 async function open() {
+	if (android) return android.open(outDir, vitePort);
 	if (child?.connected) child.send("opening");
 	if (managed) {
 		await closeBrowser?.();
@@ -78,7 +81,10 @@ function launchBrowser() {
 	opening = open()
 		.catch((error) => {
 			console.warn(`[${browser}]`, error instanceof Error ? error.message : error);
-			if (browser === "firefox") console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);
+			if (android) {
+				process.exitCode = 1;
+				void quit();
+			} else if (browser === "firefox") console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);
 		})
 		.finally(() => {
 			opening = undefined;
@@ -90,6 +96,7 @@ async function quit() {
 	quitting = true;
 	try {
 		await opening;
+		await android?.exit();
 		await closeBrowser?.();
 		await runner?.exit();
 	} catch (error) {
@@ -161,7 +168,7 @@ for (const file of [
 function ready(server: DevServerInfo) {
 	listening = true;
 	vitePort = String(server.port);
-	if (launched) return;
+	if (launched && !android) return;
 	launched = true;
 	if (process.stdin.isTTY) console.log(help);
 	if (!options.noOpen) launchBrowser();
@@ -176,12 +183,22 @@ while (!quitting) {
 			await sleep(3000);
 		} while (await runningChrome());
 	} else {
-		child = fork(resolve("build/dev.ts"), [browser], {
+		child = fork(resolve("build/dev.ts"), [browser, ...(android ? ["android"] : [])], {
 			execArgv: ["--import", "tsx"],
-			env: { ...process.env, YTT_DEV_PORT: vitePort, YTT_DEV_HOST: options.host },
+			env: { ...process.env, YTT_DEV_PORT: vitePort, YTT_DEV_HOST: options.host ?? (android ? "127.0.0.1" : undefined) },
 			stdio: ["ignore", "inherit", "inherit", "ipc"],
 		});
-		child.once("message", (message: DevServerInfo) => {
+		child.on("message", (message: DevServerInfo | "sync") => {
+			if (message === "sync") {
+				if (android && listening && !quitting) {
+					if (opening)
+						void opening.then(() => {
+							if (!quitting) android.reload();
+						});
+					else android.reload();
+				}
+				return;
+			}
 			if (message.project === "youtweak" && message.browser === browser && !restart) ready(message);
 		});
 		const [code] = await once(child, "exit");

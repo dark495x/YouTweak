@@ -2,12 +2,19 @@ import { readFileSync } from "node:fs";
 import pkg from "../package.json";
 import { getBranding, type Target } from "./branding";
 
-export function extensionTarget(browser: Target, dev = false) {
+export function extensionTarget(browser: Target, dev = false, android = false) {
 	const mv3 = browser === "chrome" || browser === "edge";
 	const branding = getBranding({ browser, command: dev ? "serve" : "build" });
 	const iconSizes = [16, 32, 48, 64, 128];
 	if (branding.isSafari) iconSizes.push(256, 512, 1024);
-	return { browser, branding, dev, mv3, iconSizes, outDir: `.output/${browser}-mv${mv3 ? 3 : 2}${dev ? "-dev" : ""}` };
+	return {
+		browser,
+		branding,
+		dev,
+		mv3,
+		iconSizes,
+		outDir: `.output/${browser}${android ? "-android" : ""}-mv${mv3 ? 3 : 2}${dev ? "-dev" : ""}`,
+	};
 }
 
 export type ExtensionTarget = ReturnType<typeof extensionTarget>;

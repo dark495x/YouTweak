@@ -4,7 +4,8 @@ import { parseArgs } from "node:util";
 export function devOptions(args: string[]) {
 	// dev:chrome has always reserved --port for CDP. Other scripts pass a positional target.
 	const managed = !args[0] || args[0].startsWith("-");
-	const browser = managed ? "chrome" : args[0];
+	const android = args[0] === "firefox-android";
+	const browser = managed ? "chrome" : android ? "firefox" : args[0];
 	if (browser !== "chrome" && browser !== "firefox" && browser !== "safari") throw Error("Expected chrome, firefox or safari");
 	const { values } = parseArgs({
 		args: args.slice(managed ? 0 : 1),
@@ -25,5 +26,5 @@ export function devOptions(args: string[]) {
 	}
 	const host = values.host?.replace(/^\[(.*)\]$/, "$1");
 	if (host !== undefined && !isIP(host) && !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(host)) throw Error("Invalid --host");
-	return { browser, managed, host, port: Number(port ?? 9336), vitePort, profile, noOpen: values["no-open"] } as const;
+	return { browser, android, managed, host, port: Number(port ?? 9336), vitePort, profile, noOpen: values["no-open"] } as const;
 }

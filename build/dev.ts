@@ -15,9 +15,10 @@ const browser = process.argv[2];
 if (browser !== "chrome" && browser !== "firefox" && browser !== "safari") throw Error("Expected chrome, firefox or safari");
 process.once("disconnect", () => process.exit());
 
-const target = extensionTarget(browser, true);
+const android = process.argv[3] === "android";
+const target = extensionTarget(browser, true, android);
 const { outDir, mv3 } = target;
-const https = browser === "safari" || process.env.LOCAL_DEV_HTTPS === "1";
+const https = browser === "safari" || (!android && process.env.LOCAL_DEV_HTTPS === "1");
 const bind = process.env.YTT_DEV_HOST || (https ? "0.0.0.0" : "localhost");
 // Wildcard addresses bind the listener but the extension needs a reachable URL.
 let host = bind;
@@ -35,7 +36,7 @@ const dependencies = new Map<Script, Set<string>>();
 fillMissingTranslations();
 const server = await createServer({
 	...viteConfig(target, info),
-	cacheDir: `node_modules/.vite/${browser}`,
+	cacheDir: `node_modules/.vite/${browser}${android ? "-android" : ""}`,
 	appType: "custom",
 	plugins: [
 		vue(),
@@ -84,12 +85,14 @@ server.middlewares.use("/__youtweak_ready", (_req, res) => {
 	res.end(ready ? JSON.stringify(status) : "{}");
 });
 server.ws.on("youtweak:ready", (data, client) => {
-	if (refresh.claim(data?.incognito === true)) client.send("youtweak:change", { kind: "tabs" });
+	if (android) console.log("[Android] Extension connected");
+	if (android || refresh.claim(data?.incognito === true)) client.send("youtweak:change", { kind: "tabs" });
 });
 process.on("message", (message) => {
 	if (message !== "reload" && message !== "opening") return;
 	refresh.reset();
-	if (message === "reload") server.ws.send("youtweak:change", { kind: "extension" });
+	if (message === "reload" && android) process.send?.("sync");
+	else if (message === "reload") server.ws.send("youtweak:change", { kind: "extension" });
 });
 
 async function writePopup() {
@@ -135,10 +138,14 @@ async function update(files: string[]) {
 					(injectStyle && (name === "isolatedWorld" || name === "mainWorld")),
 			),
 	);
-	if (!affected.length) return;
+	if (!affected.length) {
+		if (android && files.includes(popup)) process.send?.("sync");
+		return;
+	}
 	await rebuild(affected);
 	const styles = files.every((file) => file.endsWith(".scss") && !file.endsWith("other-metronome.scss"));
 	const kind = styles ? "styles" : !mv3 || affected.includes("background") ? "extension" : "content";
+	if (android && kind === "extension") return process.send?.("sync");
 	if (kind === "extension") refresh.reset();
 	server.ws.send("youtweak:change", { kind, css: styles ? readFileSync(outDir + "/content-scripts/mainWorld.css", "utf8") : undefined });
 	console.log("[Vite]", files.join(", "), "→", affected.join(", "), kind);
