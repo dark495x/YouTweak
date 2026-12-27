@@ -213,7 +213,7 @@ watch(
 	{ flush: "post" },
 );
 const header = ref<HTMLElement>();
-const rowHeight = 60;
+const rowHeight = document.body.classList.contains("iphone-popup") ? 84 : 60;
 const scrollTop = ref(0);
 const viewportHeight = ref(0);
 const step = computed(() => Math.max(1, Math.floor(viewportHeight.value / rowHeight)) * rowHeight);

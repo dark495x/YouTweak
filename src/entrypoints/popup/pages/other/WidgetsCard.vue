@@ -56,6 +56,13 @@ import WidgetSettings from "./WidgetSettings.vue";
 import { params } from "../../util/popup";
 
 const editing = ref<WidgetKey | null>(widgets.find((widget) => widget.key === params.get("target"))?.key ?? null);
+defineExpose({
+	backFromWidget() {
+		if (!editing.value) return false;
+		editing.value = null;
+		return true;
+	},
+});
 params.delete("target");
 const config = useConfigStore();
 </script>

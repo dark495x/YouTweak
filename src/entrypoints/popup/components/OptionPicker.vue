@@ -63,7 +63,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ open: []; select: [code: string] }>();
 const checked = defineModel<string[]>("checked");
-const focusSearch = !checked.value || !matchMedia("(pointer: coarse)").matches;
+const focusSearch = !document.body.classList.contains("iphone-popup") && (!checked.value || !matchMedia("(pointer: coarse)").matches);
 let anchor = -1;
 const opened = ref(false);
 const list = ref<HTMLElement>();

@@ -1,6 +1,6 @@
 <template>
 	<div class="grouped-settings">
-		<SettingsPreview compact hint="drag">
+		<SettingsPreview compact :hint="phone ? 'click' : 'drag'">
 			<PlayerControlsPreview :below="mobileSettings || config['player.ui.buttonsBelowPlayer']">
 				<template v-for="(items, position) in groups" :key="position" #[position]>
 					<div
@@ -21,7 +21,7 @@
 							:aria-label="$t(item.label)"
 							:aria-pressed="config[item.key]"
 							v-on="buttonEvents(item.icon)"
-							:draggable="item.icon !== 'in-page-fullscreen'"
+							:draggable="!phone && item.icon !== 'in-page-fullscreen'"
 							:class="{
 								highlight: highlighted === item.icon,
 								dragging: dragging === item.icon,
@@ -52,14 +52,52 @@
 		<section>
 			<h2>{{ $t("player.functionButtons.extension") }}</h2>
 			<div id="player-function-buttons" class="card">
-				<PlayerButtonGrid :class="{ 'mobile-grid': mobileSettings }">
+				<button v-if="phone" class="order-toggle" type="button" :aria-pressed="sorting" @click="sorting = !sorting">
+					{{ $t(sorting ? "other.shortcuts.editor.back" : "preview.drag") }}
+				</button>
+				<div v-if="sorting" class="phone-order">
+					<div
+						v-for="(item, index) in groups.left"
+						:key="item.icon"
+						:data-order="item.icon"
+						:class="{ target: target === item.icon, dragging: dragging === item.icon }"
+					>
+						<span
+							class="handle"
+							aria-hidden="true"
+							@pointerdown="startDrag($event, item.icon)"
+							@pointermove="moveDrag"
+							@pointerup="finishDrag"
+							@lostpointercapture="dragging = target = undefined"
+							>⠿</span
+						>
+						<span>{{ $t(item.label) }}</span>
+						<button
+							type="button"
+							:aria-label="$t(item.label) + ' ↑'"
+							:disabled="!index"
+							@click="reorder(item.icon, groups.left[index - 1].icon)"
+						>
+							↑
+						</button>
+						<button
+							type="button"
+							:aria-label="$t(item.label) + ' ↓'"
+							:disabled="index === groups.left.length - 1"
+							@click="reorder(item.icon, groups.left[index + 1].icon)"
+						>
+							↓
+						</button>
+					</div>
+				</div>
+				<PlayerButtonGrid v-else :class="{ 'mobile-grid': mobileSettings }">
 					<label
 						v-for="item in buttons"
 						:key="item.key"
 						:for="item.key"
 						class="form-item button-option"
 						v-on="buttonEvents(item.icon)"
-						:draggable="item.icon !== 'in-page-fullscreen'"
+						:draggable="!phone && item.icon !== 'in-page-fullscreen'"
 						:class="{ highlight: highlighted === item.icon, dragging: dragging === item.icon, target: target === item.icon }"
 					>
 						<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.path" /></svg>
@@ -150,6 +188,8 @@ function setVolumeReduction(enabled: boolean) {
 	} else config["player.settings.allowVolumeReduction"] = enabled;
 }
 
+const phone = document.body.classList.contains("iphone-popup");
+const sorting = ref(false);
 const dragging = ref<ButtonId>();
 const target = ref<ButtonId>();
 const order = computed(() => buttonOrder(config["player.ui.functionButtons.order"]));
@@ -174,9 +214,32 @@ const groups = computed(
 );
 const buttons = computed(() => [...groups.value.left, ...groups.value.beforeFullscreen]);
 
+function reorder(from: ButtonId, to: ButtonId) {
+	const next = order.value.filter((item) => item !== from);
+	next.splice(order.value.indexOf(to), 0, from);
+	config["player.ui.functionButtons.order"] = next;
+}
+
+function startDrag(event: PointerEvent, id: ButtonId) {
+	if (!event.isPrimary || event.button !== 0) return;
+	(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	dragging.value = id;
+}
+function moveDrag(event: PointerEvent) {
+	if (!dragging.value || !event.isPrimary) return;
+	const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-order]");
+	target.value = groups.value.left.find((item) => item.icon === row?.dataset.order && item.icon !== dragging.value)?.icon;
+}
+function finishDrag(event: PointerEvent) {
+	if (!event.isPrimary) return;
+	moveDrag(event);
+	if (dragging.value && target.value) reorder(dragging.value, target.value);
+	dragging.value = target.value = undefined;
+}
+
 function buttonEvents(id: ButtonId | "in-page-fullscreen") {
 	const events = highlightEvents(id);
-	if (id === "in-page-fullscreen") return events;
+	if (phone || id === "in-page-fullscreen") return events;
 	return {
 		...events,
 		dragstart(event: DragEvent) {
@@ -193,9 +256,7 @@ function buttonEvents(id: ButtonId | "in-page-fullscreen") {
 		drop(event: DragEvent) {
 			if (!dragging.value || dragging.value === id) return;
 			event.preventDefault();
-			const next = order.value.filter((item) => item !== dragging.value);
-			next.splice(order.value.indexOf(id), 0, dragging.value);
-			config["player.ui.functionButtons.order"] = next;
+			reorder(dragging.value, id);
 			dragging.value = target.value = undefined;
 		},
 		dragend() {

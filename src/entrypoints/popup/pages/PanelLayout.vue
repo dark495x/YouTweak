@@ -41,7 +41,7 @@
 			<slot v-if="$slots.default" :panel="current" />
 			<Transition v-else name="panel-slide" mode="out-in" @enter="restoreScroll">
 				<KeepAlive>
-					<component :is="current.component" :key="current.title" @vue:mounted="restoreScroll" />
+					<component ref="panel" :is="current.component" :key="current.title" @vue:mounted="restoreScroll" />
 				</KeepAlive>
 			</Transition>
 		</main>
@@ -57,6 +57,7 @@ const props = defineProps<{
 	tab: string;
 	panels: T[];
 }>();
+const panel = ref<{ backFromWidget?: () => boolean }>();
 const main = ref<HTMLElement>();
 const sidebar = ref<HTMLElement>();
 const selected = usePanel(props.tab, ["", ...props.panels.map((panel) => panel.title)], !narrow.value);
@@ -65,6 +66,7 @@ const menu = computed(() => narrow.value && (!selected.value || current.value.ti
 defineExpose({
 	detailTitle: computed(() => (menu.value ? "" : selected.value && current.value.title)),
 	back() {
+		if (document.body.classList.contains("iphone-popup") && panel.value?.backFromWidget?.()) return;
 		selected.value = "";
 	},
 });
