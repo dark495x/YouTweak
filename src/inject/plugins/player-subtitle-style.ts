@@ -1,6 +1,7 @@
 import { subtitleStyle } from "../../util/subtitleStyle";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
+import { site } from "../shared/site";
 import { secondaryLineCount, hasAuthoredLayout } from "../util/captionTranslation";
 import type { Plugin } from "../types";
 
@@ -50,8 +51,9 @@ function attach() {
 	};
 	// Match YouTube's 100% size on a 16:9 player, independent of the user's native font size.
 	const resize = new ResizeObserver(([entry]) => {
-		if (entry.target === container && entry.contentRect.height)
-			container.style.setProperty("--yttweak-caption-size", entry.contentRect.height / 22.5 + "px");
+		const { width, height } = entry.contentRect;
+		if (entry.target === container && height)
+			container.style.setProperty("--yttweak-caption-size", (site.mobile ? Math.min(width, height) : height) / 22.5 + "px");
 	});
 	const captions = new MutationObserver(update);
 	const detach = () => {

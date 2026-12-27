@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { rememberSubtitleLanguage, selectPreferredSubtitle } from "./player-subtitle-language";
 import { watchVideoId } from "@/util/watchVideoId";
 import memory from "../memory";
@@ -158,9 +159,19 @@ export default {
 						rememberSubtitleLanguage(choice.isAutoTranslated ? choice.languageCode : undefined);
 						rememberSubtitleToggle(event, true);
 					} else if (
-						event.target.closest("#movie_player .ytp-subtitles-button, #movie_player .ytp-settings-menu [role='menuitemradio']")
+						event.target.closest(site.mobile ? ".ytmClosedCaptioningButtonButton" : "#movie_player .ytp-subtitles-button")
 					) {
 						rememberSubtitleToggle(event);
+						if (site.mobile) selectPreferredSubtitle();
+					} else if (
+						event.target.closest(
+							site.mobile
+								? "player-settings-menu [role='menuitemradio']"
+								: "#movie_player .ytp-settings-menu [role='menuitemradio']",
+						)
+					) {
+						rememberSubtitleLanguage();
+						rememberSubtitleToggle(event, true);
 					}
 				},
 				true,

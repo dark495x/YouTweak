@@ -597,6 +597,13 @@ test("following YouTube keeps the requested source, uses available translations 
 	assert.equal(await play("HNIypYrVlkA", languages, "zh-TW"), "zh-TW");
 	assert.equal(await play("eB90el6Zb_k", ["ja", "zh-TW"], "ja", 149123), "ja\nzh-TW");
 	assert.deepEqual(requests, ["zh-TW", "zh-TW"]);
+	location.hostname = "m.youtube.com";
+	const { supportsPlugin } = await import("../src/inject/shared/site");
+	assert.ok(supportsPlugin("player.settings.secondaryLanguages"));
+	assert.equal(await play("AAAAAAAAAAA", ["zh"], "zh"), "zh");
+	assert.equal(await play("AAAAAAAAAAA", ["en"], "en"), "translated en\nen");
+	assert.deepEqual(requests.slice(2), ["en>zh-TW"]);
+	location.hostname = "www.youtube.com";
 	config.config["player.settings.subtitleTarget"] = "en";
 	assert.equal(await play("m-bvW4pKT68", ["zh", "en"], "zh"), "en\nzh");
 	config.config["player.settings.subtitleSwap"] = true;

@@ -1,3 +1,5 @@
+import { site } from "../shared/site";
+import { closeMobilePanel, toggleMobilePanel } from "./mobilePanels";
 import { captionCode, captionLanguage, captionName, promoteCaption, type CaptionChoice } from "../../util/subtitleTracks";
 import { rankedCaptions } from "./captionTranslation";
 import { subtitleButton, subtitlePriorityRoute } from "../../util/functionButtons";
@@ -20,8 +22,8 @@ function icon(path: string) {
 }
 
 export function closeSubtitlePanel() {
-	session?.abort();
-	session = undefined;
+	if (site.mobile) closeMobilePanel("subtitle");
+	else session?.abort();
 }
 
 export function toggleSubtitlePanel(selectTrack: (track: CaptionChoice) => void) {
@@ -284,16 +286,21 @@ export function toggleSubtitlePanel(selectTrack: (track: CaptionChoice) => void)
 		showPage(page, refresh ? 0 : -1);
 		panel.focus({ preventScroll: true });
 	}
-	player.append(panel);
+	if (site.mobile) {
+		panel.classList.add("yttweak-mobile-panel");
+		document.body.append(panel);
+	} else player.append(panel);
 	if (custom) home();
 	else nativeMenu();
 	if (!reducedMotion.matches) panel.animate({ opacity: [0, 1] }, { duration: 100, easing: "cubic-bezier(0, 0, 0.2, 1)" });
-	const trigger = player.querySelector(".yttweak-function-button-subtitle-panel");
-	trigger?.setAttribute("aria-expanded", "true");
+	const trigger = (videoPlayer.buttonBar ?? player).querySelector(".yttweak-function-button-subtitle-panel");
+	if (site.mobile) toggleMobilePanel("subtitle", trigger, panel, () => session?.abort());
+	else trigger?.setAttribute("aria-expanded", "true");
 	signal.addEventListener(
 		"abort",
 		() => {
-			trigger?.setAttribute("aria-expanded", "false");
+			session = undefined;
+			if (!site.mobile) trigger?.setAttribute("aria-expanded", "false");
 			panel.inert = true;
 			if (reducedMotion.matches || !panel.isConnected) panel.remove();
 			else
@@ -304,13 +311,14 @@ export function toggleSubtitlePanel(selectTrack: (track: CaptionChoice) => void)
 		},
 		{ once: true },
 	);
-	document.addEventListener(
-		"pointerdown",
-		(event) => {
-			if (event.target instanceof Node && !panel.contains(event.target) && !trigger?.contains(event.target)) closeSubtitlePanel();
-		},
-		{ capture: true, signal },
-	);
+	if (!site.mobile)
+		document.addEventListener(
+			"pointerdown",
+			(event) => {
+				if (event.target instanceof Node && !panel.contains(event.target) && !trigger?.contains(event.target)) closeSubtitlePanel();
+			},
+			{ capture: true, signal },
+		);
 	panel.addEventListener("keydown", (event) => {
 		event.stopPropagation();
 		if (event.key === "Escape") {

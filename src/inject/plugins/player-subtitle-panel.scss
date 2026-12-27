@@ -1,4 +1,5 @@
-.html5-video-player .yttweak-caption-panel {
+.html5-video-player .yttweak-caption-panel,
+.yttweak-caption-panel.yttweak-mobile-panel {
 	position: absolute;
 	z-index: 90;
 	inset-inline-end: 14px;
@@ -223,5 +224,21 @@
 	&:dir(rtl) .caption-track svg,
 	&:dir(rtl) .caption-panel-header button:first-child svg {
 		transform: scaleX(-1);
+	}
+}
+
+.yttweak-caption-panel.yttweak-mobile-panel {
+	position: fixed;
+	inset: auto 0 0;
+	margin: auto;
+	width: min(100%, 520px);
+	max-height: min(78dvh, 540px);
+	background: #212124;
+	padding-bottom: env(safe-area-inset-bottom);
+	border-radius: 20px 20px 0 0;
+	z-index: 2200;
+	box-shadow: 0 -8px 40px #0004;
+	.caption-panel-page button {
+		min-height: 40px;
 	}
 }

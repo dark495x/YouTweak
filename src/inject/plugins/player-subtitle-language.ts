@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { preferredTrack, captionCode, promoteCaption } from "../../util/subtitleTracks";
 import { watchVideoId } from "@/util/watchVideoId";
 import wirelessRedstone from "../wirelessRedstone";
@@ -243,38 +244,27 @@ export default {
 				manualSelectionPending = false;
 			});
 			document.addEventListener("yt-navigate-finish", () => selectPreferredSubtitle());
-			document.addEventListener(
-				"click",
-				(event) => {
-					if (
-						event.isTrusted &&
-						event.target instanceof Element &&
-						event.target.closest("#movie_player .ytp-settings-menu [role='menuitemradio']")
-					)
-						rememberSubtitleLanguage();
-				},
-				true,
-			);
 		},
 		initPlayer(signal) {
 			const player = activePlayer.player;
 			if (!player) return;
 			const select = () => selectPreferredSubtitle();
-			document.addEventListener(
-				"contextmenu",
-				(event) => {
-					if (
-						!(event.target instanceof Element) ||
-						!player.contains(event.target) ||
-						!event.target.closest(".ytp-subtitles-button")
-					)
-						return;
-					event.preventDefault();
-					event.stopImmediatePropagation();
-					toggleSubtitlePanel(selectSubtitleTrack);
-				},
-				{ capture: true, signal },
-			);
+			if (!site.mobile)
+				document.addEventListener(
+					"contextmenu",
+					(event) => {
+						if (
+							!(event.target instanceof Element) ||
+							!player.contains(event.target) ||
+							!event.target.closest(".ytp-subtitles-button")
+						)
+							return;
+						event.preventDefault();
+						event.stopImmediatePropagation();
+						toggleSubtitlePanel(selectSubtitleTrack);
+					},
+					{ capture: true, signal },
+				);
 			// YouTube does not consistently emit an event for setOption("captions", "track").
 			const timer = window.setInterval(() => {
 				if (
@@ -298,20 +288,23 @@ export default {
 			}, 350);
 			select();
 			player.addEventListener("onApiChange", select);
-			const observer = new MutationObserver((records) => {
-				if (records.some((record) => record.target instanceof Element && record.target.matches(".ytp-subtitles-button"))) select();
-			});
+			const observer = site.mobile
+				? undefined
+				: new MutationObserver((records) => {
+						if (records.some((record) => record.target instanceof Element && record.target.matches(".ytp-subtitles-button")))
+							select();
+					});
 			signal.addEventListener(
 				"abort",
 				() => {
-					observer.disconnect();
+					observer?.disconnect();
 					window.clearInterval(timer);
 					closeSubtitlePanel();
-					player.removeEventListener("onApiChange", select);
+					player.removeEventListener?.("onApiChange", select);
 				},
 				{ once: true },
 			);
-			observer.observe(player, {
+			observer?.observe(player, {
 				subtree: true,
 				attributes: true,
 				attributeFilter: ["aria-pressed"],

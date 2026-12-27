@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { formatAss, formatSubtitles, parseCues, type Json3, type SubtitleRequest } from "../../util/subtitleExport";
 import { watchVideoId } from "../../util/watchVideoId";
 import type { activePlayer } from "../shared/player";
@@ -35,7 +36,7 @@ export async function readSubtitleTrack(
 	language: string,
 	signal: AbortSignal,
 ): Promise<Json3 | "limited" | "failed"> {
-	const currentId = () => (location.hostname === "music.youtube.com" ? player.getVideoData?.()?.video_id : watchVideoId(location.href));
+	const currentId = () => (site.music ? player.getVideoData?.()?.video_id : watchVideoId(location.href));
 	const { languageCode, kind, vssId } = source;
 	const matches = (track: Track) =>
 		track.languageCode === languageCode && (track.kind || "") === (kind || "") && (!vssId || track.vssId === vssId);
@@ -48,7 +49,7 @@ export async function readSubtitleTrack(
 				?.flatMap((audio: { captionTracks?: Track[] }) => audio.captionTracks || [])
 				.find(matches);
 		const url = new URL(track?.url || source.baseUrl, location.origin);
-		const musicTrack = location.hostname === "music.youtube.com" && url.origin === "https://www.youtube.com";
+		const musicTrack = site.music && url.origin === "https://www.youtube.com";
 		const params = url.searchParams;
 		if (
 			(!musicTrack && url.origin !== location.origin) ||
@@ -63,7 +64,7 @@ export async function readSubtitleTrack(
 		if (cached) return JSON.parse(cached);
 		params.set("fmt", "json3");
 		// Keep the original client parameters on Music's signed caption URL.
-		if (location.hostname !== "music.youtube.com") {
+		if (!site.music) {
 			const cfg = (window as any).ytcfg;
 			params.set("c", cfg?.get("INNERTUBE_CLIENT_NAME") || "WEB");
 			const version = cfg?.get("INNERTUBE_CLIENT_VERSION");
@@ -86,8 +87,7 @@ export async function readSubtitleTrack(
 export async function exportSubtitles(player: typeof activePlayer.player, request: SubtitleRequest) {
 	try {
 		const { videoId, vssId, languageCode, kind, target, mode, format } = request;
-		const currentId = () =>
-			location.hostname === "music.youtube.com" ? player?.getVideoData?.()?.video_id : watchVideoId(location.href);
+		const currentId = () => (site.music ? player?.getVideoData?.()?.video_id : watchVideoId(location.href));
 		const response = player?.getPlayerResponse?.();
 		if (!player || !videoId || videoId !== currentId() || videoId !== response?.videoDetails?.videoId) return { error: "changed" };
 		const renderer = response.captions?.playerCaptionsTracklistRenderer;
