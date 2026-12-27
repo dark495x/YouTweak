@@ -364,7 +364,9 @@ if (!demo && action === "popup") {
 	})();
 }
 
-if (!isPopup && !document.body.matches(".safari-popup, .iphone-popup")) {
+// Firefox for Android presents the toolbar popup as a full-screen view. Use the short side so landscape phones stay unchanged.
+const firefoxTablet = import.meta.env.FIREFOX && !browser.windows && Math.min(screen.width, screen.height) >= 600;
+if ((!isPopup || firefoxTablet) && !document.body.matches(".safari-popup, .iphone-popup")) {
 	document.body.style.width = "initial";
 	document.body.style.height = "initial";
 }

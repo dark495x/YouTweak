@@ -148,9 +148,12 @@ async function openSettings(tab: string, panel: string) {
 	if (opening.value) return;
 	opening.value = true;
 	try {
-		const opened = await browser.runtime.sendMessage({ type: "openSettings", tab, panel }).catch(() => false);
-		// Some browsers support neither programmatic toolbar popups nor standalone windows.
-		if (!opened) location.assign("popup.html?" + new URLSearchParams({ tab, panel }));
+		// Firefox for Android can resolve openPopup() without displaying anything.
+		if (!import.meta.env.FIREFOX || browser.windows) {
+			const opened = await browser.runtime.sendMessage({ type: "openSettings", tab, panel }).catch(() => false);
+			if (opened) return;
+		}
+		location.assign("popup.html?" + new URLSearchParams({ tab, panel }));
 	} finally {
 		opening.value = false;
 	}
