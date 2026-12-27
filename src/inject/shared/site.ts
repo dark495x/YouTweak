@@ -53,6 +53,7 @@ const mobilePlugins = new Set<string>([
 	"player.ui.functionButtons.collapseButtons",
 	"player.ui.inPageFullscreen",
 	"player.settings.lockQuality",
+	"mobile.volume",
 	"player.settings.nonStop",
 	"player.ui.enableSpeedButtons",
 	"player.settings.subtitleLanguages",

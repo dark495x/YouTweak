@@ -322,6 +322,9 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 					display: none !important;
 				}
 			}
+			#yttweak-volume-slider {
+				order: 4;
+			}
 		}
 		.yttweak-player-function-buttons {
 			--yttweak-button-width: 40px;
@@ -409,6 +412,63 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 		body.yttweak-player-in-page-fullscreen & {
 			bottom: calc(8px + env(safe-area-inset-bottom));
 			margin-inline: auto;
+		}
+		.yttweak-mobile-volume:not([hidden]),
+		#yttweak-volume-slider button {
+			display: flex;
+			background: none;
+			color: inherit;
+			align-items: center;
+			justify-content: center;
+			border: none;
+			position: relative;
+			&::before {
+				content: "";
+				width: 21px;
+				height: 21px;
+				filter: none !important;
+				background: currentColor;
+				mask: icons.$volume center / contain no-repeat;
+			}
+			&.muted::after,
+			&[aria-pressed="true"]::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				width: auto;
+				transform: none;
+				background: linear-gradient(45deg, transparent 44%, currentColor 48% 52%, transparent 56%) center / 17px 17px no-repeat;
+			}
+		}
+		#yttweak-volume-slider:not([hidden]) {
+			display: flex;
+			flex-basis: 100%;
+			align-items: center;
+			border-radius: 22px;
+			background: var(--bar-surface);
+			margin-bottom: 8px;
+			min-width: min(260px, 100%);
+			button {
+				height: 40px;
+				width: 44px;
+				border-radius: 50%;
+			}
+			input {
+				flex: 1;
+				min-width: 0;
+				// YouTube's text input underline and bottom padding push the native thumb up.
+				border: 0;
+				padding: 0;
+				margin-block: 0;
+				margin-inline: 4px 12px;
+				accent-color: var(--bar-active);
+				height: 42px;
+				touch-action: pan-y;
+			}
+			output {
+				width: 46px;
+				font-variant-numeric: tabular-nums;
+			}
 		}
 	}
 }

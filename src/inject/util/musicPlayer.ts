@@ -6,6 +6,8 @@ import { ensureAudioChain, getConfiguredMultiplier, nextVolumeMultiplier, type B
 import { readPlaybackValue, savePlaybackValue } from "../shared/playbackMemory";
 import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
+import { keepPlayerFocus } from "./helper";
+import { bindVolumeMemory, getPlayerVolume, setPlayerVolume } from "./playerVolume";
 
 let binding:
 	| {
@@ -88,7 +90,6 @@ export function syncMusicPlayer() {
 	if (!allowReduction && boost.current < 1) boost.current = 1;
 	if (!allowReduction && boost.remembered !== undefined && boost.remembered < 1) boost.remembered = undefined;
 	if (!saveGain && previous?.preset !== preset && boost.current !== 1) boost.current = preset;
-	const savedVolume = readPlaybackValue("YTTweak-Music-volume", saveVolume);
 	const rates = getEnabledSpeeds();
 	let rate = savedSpeed >= 0.25 && savedSpeed <= 10 ? savedSpeed : video.playbackRate;
 	let node: GainNode | undefined;
@@ -243,7 +244,7 @@ export function syncMusicPlayer() {
 			(event) => {
 				if (event.ctrlKey || event.metaKey || !event.deltaY || !(event.target instanceof Element)) return;
 				if (!event.target.closest("#volume-slider,.volume")) return;
-				player.setVolume(Math.min(100, Math.max(0, Math.round(player.getVolume()) + (event.deltaY < 0 ? 5 : -5))));
+				setPlayerVolume(player, video, getPlayerVolume(player, video) + (event.deltaY < 0 ? 5 : -5), false);
 				event.preventDefault();
 				event.stopImmediatePropagation();
 			},
@@ -251,13 +252,7 @@ export function syncMusicPlayer() {
 		);
 	}
 	// Music shows a focus ring on modifier keys even after a mouse click.
-	controls.addEventListener(
-		"mousedown",
-		(event) => {
-			if (event.button === 0) event.preventDefault();
-		},
-		{ signal },
-	);
+	controls.addEventListener("mousedown", keepPlayerFocus, { signal });
 	controls.addEventListener("click", (event) => event.stopPropagation(), { signal });
 
 	const onTrack = () => {
@@ -278,17 +273,7 @@ export function syncMusicPlayer() {
 		},
 		{ signal },
 	);
-	if (saveVolume) {
-		if (savedVolume >= 0 && savedVolume <= 100 && player.getVolume() !== savedVolume) player.setVolume(savedVolume);
-		video.addEventListener(
-			"volumechange",
-			() => {
-				const volume = player.getVolume();
-				if (Number.isFinite(volume) && !video.muted) savePlaybackValue("YTTweak-Music-volume", volume);
-			},
-			{ signal },
-		);
-	}
+	bindVolumeMemory(player, video, signal);
 	applyRate();
 	void applyGain();
 	binding = {

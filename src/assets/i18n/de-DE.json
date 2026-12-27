@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Lautstärke"
+			"title": "Lautstärke",
+			"showControl": "Videolautstärkeregler anzeigen"
 		},
 		"music": {
 			"wheel": "Lautstärke mit dem Mausrad ändern",

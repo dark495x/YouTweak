@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Kelantangan"
+			"title": "Kelantangan",
+			"showControl": "Tunjukkan kawalan kelantangan video"
 		},
 		"music": {
 			"wheel": "Laras kelantangan dengan roda tetikus",

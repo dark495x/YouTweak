@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Volume"
+			"title": "Volume",
+			"showControl": "Show video volume control"
 		},
 		"music": {
 			"wheel": "Adjust volume with the mouse wheel",

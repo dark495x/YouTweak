@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buttonOrder, functionButtons, widgets } from "../src/util/functionButtons";
+import { buttonOrder, buttonSettings, functionButtons, widgets } from "../src/util/functionButtons";
 import { mergeSettings, parseSettings } from "../src/util/settings";
 
 test("each widget gets an independent player button without changing existing visibility", () => {
@@ -25,4 +25,18 @@ test("button order keeps saved positions and appends new controls exactly once",
 		assert.throws(() => parseSettings({ [key]: invalid }, true));
 		assert.deepEqual(mergeSettings({ [key]: invalid })[key], []);
 	}
+});
+
+test("the mobile volume and speed toggles link to their own settings", () => {
+	const target = (selector: string) =>
+		({ closest: (selectors: string) => selectors.split(", ").includes(selector) }) as unknown as Element;
+	assert.deepEqual(buttonSettings(target('[data-button-id="mobile-volume"]')), {
+		tab: "player",
+		panel: "player.playbackOptions",
+		target: "mobile-playback",
+	});
+	assert.deepEqual(buttonSettings(target(".yttweak-mobile-speed-toggle")), {
+		tab: "player",
+		panel: "player.playbackSpeed.tips.controls",
+	});
 });

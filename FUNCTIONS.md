@@ -147,6 +147,18 @@ Default: `Off` | Version: `v3.2.0 (2026-12-21)`
 
 Reduce volume differences between videos. The extension uses the video’s loudness data first. If neither loudness data nor a cached result is available, it downloads the full audio track for analysis. This uses extra data.
 
+<a name="player-mobile-controls"></a>
+
+### Mobile player controls
+
+On `m.youtube.com`, the standalone toolbar sits between the video and its title. It uses the same buttons, order and playback speeds as the desktop toolbar. In Shorts, tap a collapsed group to expand it.
+
+When the controls don't fit on one row, swipe sideways through the first row and tap the speed icon to show or hide a second row of speed and pitch controls. In-page fullscreen leaves room for the toolbar as it expands or collapses.
+
+On narrow screens in portrait mode, scroll to the top of the page. Drag the handle above the toolbar down with your finger or mouse and release to enter fullscreen. This also works during muted autoplay and keeps the video muted.
+
+Under **Player → Playback options → Mobile devices**, video volume is on by default and volume memory is off. The slider changes the current video's volume from 0% to 100% without changing device volume. The mobile site has no volume booster. When the browser locks media volume, the extension hides the control.
+
 <a name="player-music-controls"></a>
 
 ### YouTube Music playback controls

@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Âm lượng"
+			"title": "Âm lượng",
+			"showControl": "Hiện thanh điều chỉnh âm lượng video"
 		},
 		"music": {
 			"wheel": "Chỉnh âm lượng bằng con lăn chuột",

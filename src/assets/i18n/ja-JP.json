@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "音量"
+			"title": "音量",
+			"showControl": "動画の音量コントロールを表示"
 		},
 		"music": {
 			"wheel": "ホイールで音量を調整",

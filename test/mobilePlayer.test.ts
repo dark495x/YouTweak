@@ -197,3 +197,114 @@ test("mobile comments track each section once and fall back to unwrapped Shorts 
 	tags.set("ytm-engagement-panel", []);
 	assert.deepEqual([...commentRoot()], [section]);
 });
+
+test("the volume capability check never writes to playing media and detects locked or reverted writes", async (t) => {
+	const { canAdjustVolume, probeVolume } = await import("../src/util/canAdjustVolume");
+	let locked = true;
+	const video = { volume: 0.83, matches: (selector: string) => selector === ":volume-locked" && locked } as HTMLVideoElement;
+	const globals = {
+		CSS: { supports: () => true },
+		document: { createElement: () => ({ volume: 1 }) },
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const name of Object.keys(globals)) Reflect.deleteProperty(globalThis, name);
+	});
+	assert.equal(await canAdjustVolume(video), false);
+	t.mock.method(
+		video,
+		"matches",
+		() => {
+			throw new Error("unavailable");
+		},
+		{ times: 1 },
+	);
+	assert.equal(await canAdjustVolume(video), false);
+	locked = false;
+	assert.equal(await canAdjustVolume(video), true);
+	globals.CSS.supports = () => false;
+	const create = t.mock.method(globals.document, "createElement");
+	assert.strictEqual(canAdjustVolume(video), canAdjustVolume(video));
+	assert.equal(await canAdjustVolume(video), true);
+	assert.equal(create.mock.callCount(), 1);
+	globals.document.createElement = () => {
+		const media = { volume: 1 };
+		setTimeout(() => {
+			media.volume = 1;
+		}, 0);
+		return media;
+	};
+	assert.equal(await probeVolume(), false);
+	globals.document.createElement = () => Object.freeze({ volume: 1 });
+	assert.equal(await probeVolume(), false);
+	assert.equal(video.volume, 0.83);
+});
+
+test("mobile volume changes only the video, respects mute during restore and keeps optional memory separate", async (t) => {
+	const saved = new Map<string, string>();
+	Object.assign(globalThis, {
+		__IS_DEV__: false,
+		location: new URL("https://m.youtube.com"),
+		localStorage: {
+			setItem: (k: string, v: string) => saved.set(k, v),
+			getItem: (k: string) => saved.get(k),
+			removeItem: (k: string) => saved.delete(k),
+		},
+	});
+	const { default: config } = await import("../src/inject/config");
+	const { bindVolumeMemory, mobileVolumeKey, setPlayerVolume } = await import("../src/inject/util/playerVolume");
+	const previous = config.config;
+	t.after(() => {
+		config.config = previous;
+		Reflect.deleteProperty(globalThis, "localStorage");
+		Reflect.deleteProperty(globalThis, "location");
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+	});
+	config.config = { ...previous, "mobile.saveVolume": false };
+	const video = Object.assign(new EventTarget(), { volume: 1, muted: true }) as HTMLVideoElement;
+	const player = {
+		setVolume: (value: number) => {
+			video.volume = value / 100;
+		},
+		unMute: () => {
+			video.muted = false;
+		},
+	} as unknown as Parameters<typeof setPlayerVolume>[0];
+	const binding = new AbortController();
+	bindVolumeMemory(player, video, binding.signal);
+	setPlayerVolume(player, video, 37, false);
+	assert.equal(video.volume, 0.37);
+	assert.equal(video.muted, true);
+	setPlayerVolume(player, video, 26, true);
+	assert.equal(video.muted, false);
+	assert.equal(saved.size, 0);
+	config.config["mobile.saveVolume"] = true;
+	setPlayerVolume({} as typeof player, video, 0, true);
+	video.dispatchEvent(new Event("volumechange"));
+	assert.equal(video.volume, 0);
+	assert.deepEqual([...saved], [[mobileVolumeKey, "0"]]);
+	setPlayerVolume(player, video, 75, false);
+	video.muted = true;
+	video.dispatchEvent(new Event("volumechange"));
+	assert.equal(saved.get(mobileVolumeKey), "0");
+	video.muted = false;
+	video.dispatchEvent(new Event("volumechange"));
+	assert.equal(saved.get(mobileVolumeKey), "75");
+	binding.abort();
+	location.hostname = "music.youtube.com";
+	config.config["music.saveVolume"] = true;
+	saved.set("YTTweak-Music-volume", "36");
+	const music = new AbortController();
+	Object.assign(player, { isMuted: () => true, getVolume: () => 0 });
+	bindVolumeMemory(player, video, music.signal);
+	video.dispatchEvent(new Event("volumechange"));
+	assert.equal(saved.get("YTTweak-Music-volume"), "36");
+	Reflect.deleteProperty(player, "isMuted");
+	Reflect.deleteProperty(player, "getVolume");
+	assert.equal(video.volume, 0.36);
+	video.volume = 0.63;
+	video.dispatchEvent(new Event("volumechange"));
+	assert.equal(saved.get("YTTweak-Music-volume"), "63");
+	assert.equal(saved.get(mobileVolumeKey), "75");
+	music.abort();
+});

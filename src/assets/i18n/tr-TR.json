@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Ses"
+			"title": "Ses",
+			"showControl": "Video ses denetimini göster"
 		},
 		"music": {
 			"wheel": "Fare tekerleğiyle sesi ayarla",

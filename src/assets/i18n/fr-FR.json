@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Volume"
+			"title": "Volume",
+			"showControl": "Afficher le réglage du volume de la vidéo"
 		},
 		"music": {
 			"wheel": "Régler le volume avec la molette",

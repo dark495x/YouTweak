@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "音量"
+			"title": "音量",
+			"showControl": "显示视频音量控件"
 		},
 		"music": {
 			"wheel": "在音量控件上滚动调节音量",

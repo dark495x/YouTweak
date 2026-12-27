@@ -295,11 +295,11 @@ export function createBox() {
 	}
 }
 
-export function createFunctionButton(id: ButtonId, label: string) {
+export function createFunctionButton(id: ButtonId | "mobile-volume", label: string) {
 	const button = document.createElement("button");
 	button.type = "button";
 	button.dataset.buttonId = id;
-	button.className = "yttweak-function-button-" + id;
+	button.className = id === "mobile-volume" ? "yttweak-mobile-volume" : "yttweak-function-button-" + id;
 	button.title = label;
 	button.setAttribute("aria-label", label);
 	return button;
@@ -321,11 +321,11 @@ export function updateFunctionButtons() {
 	let index = 0;
 	let first: HTMLButtonElement | undefined;
 	for (const id of buttonOrder(config.get("player.ui.functionButtons.order"))) {
-		const button = buttons.get(id);
+		const button = buttons.get(site.mobile && id === "volume-booster" ? "mobile-volume" : id);
 		if (!button) continue;
 		if (yttBtnBox.children[index] !== button) yttBtnBox.insertBefore(button, yttBtnBox.children[index]);
 		index++;
-		const key = functionButtons.find((item) => item.icon === id)!.key;
+		const key = button.dataset.buttonId === "mobile-volume" ? "mobile.volume" : functionButtons.find((item) => item.icon === id)!.key;
 		const enabled = config.get(key);
 		button.hidden = !enabled || (shorts && (id === "metronome" || id === "club"));
 		if (!button.hidden && !first) first = button;

@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "볼륨"
+			"title": "볼륨",
+			"showControl": "동영상 음량 조절 표시"
 		},
 		"music": {
 			"wheel": "마우스 휠로 볼륨 조절",

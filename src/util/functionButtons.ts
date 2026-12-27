@@ -37,6 +37,8 @@ export const functionButtons = [
 export type ButtonId = (typeof functionButtons)[number]["icon"];
 
 export function buttonSettings(target: Element) {
+	if (target.closest('[data-button-id="mobile-volume"]'))
+		return { tab: "player", panel: "player.playbackOptions", target: "mobile-playback" };
 	if (target.closest(".yttweak-music-controls .gain"))
 		return { tab: "player", panel: "player.functionButtons.extension", target: "player-volume-booster" };
 	if (

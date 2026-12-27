@@ -66,6 +66,8 @@ export type Config = Record<WidgetButton, boolean> & {
 	"music.saveSpeed": boolean;
 	"music.wheel": boolean;
 	"music.saveVolume": boolean;
+	"mobile.volume": boolean;
+	"mobile.saveVolume": boolean;
 	"music.gain": boolean;
 	"music.saveGain": boolean;
 	"music.disableLeavePrompt": boolean;
@@ -208,6 +210,8 @@ const config: Config = {
 	"music.saveSpeed": false,
 	"music.wheel": false,
 	"music.saveVolume": false,
+	"mobile.volume": true,
+	"mobile.saveVolume": false,
 	"music.gain": false,
 	"music.saveGain": false,
 	"music.disableLeavePrompt": false,

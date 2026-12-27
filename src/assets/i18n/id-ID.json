@@ -100,7 +100,8 @@
 			}
 		},
 		"volume": {
-			"title": "Volume"
+			"title": "Volume",
+			"showControl": "Tampilkan kontrol volume video"
 		},
 		"music": {
 			"wheel": "Atur volume dengan roda mouse",
