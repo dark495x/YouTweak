@@ -1,3 +1,10 @@
+ytm-comment-thread-renderer,
+ytm-comment-renderer {
+	&.yttweak-comment-filtered > .yttweak-reveal {
+		margin: 0 auto;
+		min-height: 40px;
+	}
+}
 .yttweak-comment-silent,
 .yttweak-video-blocked {
 	display: none !important;

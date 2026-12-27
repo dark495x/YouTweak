@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compileFilters, normalizeFilters } from "../src/util/filters";
+import { channelHandle, compileFilters, isChannelId, normalizeFilters } from "../src/util/filters";
 import { parseSettings } from "../src/util/settings";
+
+test("channel links share normalized handles without lowering case-sensitive IDs", () => {
+	assert.equal(channelHandle("/@Cafe%CC%81/videos?x=1"), "@café");
+	assert.equal(channelHandle("/%40ABC?view=1"), "@abc");
+	assert.equal(channelHandle("/@%E0%A4"), undefined);
+	assert.equal(channelHandle("/channel/UC1234567890123456789012"), undefined);
+	assert.equal(isChannelId("UC1234567890123456789012"), true);
+	assert.equal(isChannelId("uc1234567890123456789012"), false);
+});
 
 test("merge old handles and typed filters without duplicate rules or enabling disabled entries", () => {
 	const rules = normalizeFilters(

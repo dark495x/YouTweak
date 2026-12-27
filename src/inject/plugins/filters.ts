@@ -1,26 +1,32 @@
-import { channelChoices, commentTarget, installFilterMenu } from "../util/filterMenu";
+import { site } from "../shared/site";
+import { channelChoices, channelLink, channelName, commentTarget, installFilterMenu, videoCard } from "../util/filterMenu";
+import { authorLink, commentSelector, commentContent, mobileAuthor } from "../shared/comments";
 import { i18n } from "../i18n";
-import { compileFilters, normalizeFilters } from "../../util/filters";
+import { channelHandle, compileFilters, normalizeFilters } from "../../util/filters";
 import config from "../config";
 import type { Plugin } from "../types";
 
-const comments = "ytd-comment-view-model, ytd-comment-renderer";
-const music = location.hostname === "music.youtube.com";
+const mobile = site.mobile;
+const comments = mobile ? commentSelector : commentSelector + ", ytd-comment-renderer";
+const music = site.music;
+const videoTitle = (mobile ? ".media-item-metadata a[href*='/watch']" : "a#video-title") + ", h3 a[href*='/watch'], h3 a[href*='/shorts/']";
+const titleText = mobile
+	? ".media-item-headline, .ytAttributedStringWhiteSpacePreWrap"
+	: "yt-formatted-string, .ytAttributedStringWhiteSpacePreWrap";
 const videos = music
 	? "ytmusic-two-row-item-renderer, ytmusic-responsive-list-item-renderer"
-	: "yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer";
+	: mobile
+		? "ytm-media-item, yt-lockup-view-model"
+		: "yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer";
 let filters = compileFilters([]);
 let selector = "";
 const revealed = new WeakMap<HTMLElement, string>();
 
 function handleOf(link: HTMLAnchorElement | null) {
 	if (!link) return "";
-	try {
-		const path = decodeURIComponent(link.pathname.slice(1)).split("/")[0];
-		if (path.startsWith("@")) return path.normalize("NFC").toLowerCase();
-	} catch {
-		// Fall back to the handle shown in the comment.
-	}
+	const handle = channelHandle(link.pathname);
+	if (handle) return handle;
+	if (mobile) return link.closest(commentSelector)?.querySelector(mobileAuthor)?.textContent?.trim().normalize("NFC").toLowerCase() || "";
 	return (
 		link
 			.querySelector(".yttweak-comment-username, span:not(.yttweak-comment-nickname), yt-formatted-string")
@@ -31,8 +37,8 @@ function handleOf(link: HTMLAnchorElement | null) {
 }
 
 function updateComment(comment: HTMLElement) {
-	const author = handleOf(comment.querySelector("#author-comment-badge a#name") || comment.querySelector("a#author-text"));
-	const content = comment.querySelector("#content-text, #content yt-attributed-string");
+	const author = handleOf(comment.querySelector(authorLink));
+	const content = comment.querySelector(commentContent);
 	let text = "";
 	for (const child of content?.querySelector("span.yt-core-attributed-string, span.ytAttributedStringHost")?.childNodes ??
 		content?.childNodes ??
@@ -97,37 +103,30 @@ function updateItem(item: HTMLElement) {
 		);
 		return;
 	}
-	const title = item.querySelector<HTMLAnchorElement>("a#video-title, h3 a[href*='/watch'], h3 a[href*='/shorts/']");
-	const card = item.closest("ytd-rich-item-renderer") || item;
+	const title = item.querySelector<HTMLAnchorElement>(videoTitle);
+	const card = item.closest(videoCard) || item;
 	const text = (
 		title?.closest("h3")?.title ||
 		title?.getAttribute("title") ||
-		title?.querySelector("yt-formatted-string, .ytAttributedStringWhiteSpacePreWrap")?.textContent ||
+		title?.querySelector(titleText)?.textContent ||
 		title?.textContent ||
 		""
 	)
 		.normalize("NFC")
 		.toLowerCase();
-	const channel = item.querySelector<HTMLAnchorElement>("a[href^='/@'], #channel-name a");
-	// Watch recommendations often show the channel as plain text without a handle.
-	const name = item
-		.querySelector(
-			"#channel-name #text, .ytContentMetadataViewModelMetadataRow .ytContentMetadataViewModelMetadataText, .yt-content-metadata-view-model__metadata-row .yt-content-metadata-view-model__metadata-text",
-		)
-		?.textContent?.trim()
-		.normalize("NFC")
-		.toLowerCase();
-	card.classList.toggle(
-		"yttweak-video-blocked",
-		!!title &&
-			((filters.channel.size > 0 &&
-				channelChoices(item).some(
-					({ value, handle }) => filters.channel.has(value) || (!!handle && filters.channel.has(handle)),
-				)) ||
-				filters.channel.has(handleOf(channel)) ||
-				(!!name && filters.channel.has(name)) ||
-				filters.title.some((word) => text.includes(word))),
-	);
+	let blocked = !!title && filters.title.some((word) => text.includes(word));
+	if (!blocked && title && filters.channel.size) {
+		const channel = item.querySelector<HTMLAnchorElement>(channelLink);
+		// Watch recommendations often show the channel as plain text without a handle.
+		const name = item.querySelector(channelName)?.textContent?.trim() ?? "";
+		blocked =
+			filters.channel.has(name.normalize("NFC").toLowerCase()) ||
+			filters.channel.has(handleOf(channel)) ||
+			channelChoices(item, channel, name).some(
+				({ value, handle }) => filters.channel.has(value) || (!!handle && filters.channel.has(handle)),
+			);
+	}
+	card.classList.toggle("yttweak-video-blocked", blocked);
 }
 
 const observer = new MutationObserver((mutations) => {
