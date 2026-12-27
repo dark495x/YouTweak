@@ -4,13 +4,12 @@ body.yttweak-shorts-blocker-index {
 		display: none !important;
 	}
 
-	// mobile
-	ytm-browse
-		.tab-content[tab-identifier="FEwhat_to_watch"]
-		.rich-grid-renderer-contents
-		ytm-rich-section-renderer
-		.ytGridShelfViewModelHost {
-		display: none;
+	&.yttweak-mobile :is(ytm-browse, ytm-search) {
+		ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+		grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+		ytm-reel-shelf-renderer {
+			display: none !important;
+		}
 	}
 
 	//search
@@ -20,6 +19,7 @@ body.yttweak-shorts-blocker-index {
 }
 
 body.yttweak-shorts-blocker-watch {
+	&.yttweak-mobile ytm-watch :is(ytm-reel-shelf-renderer, grid-shelf-view-model:has(ytm-shorts-lockup-view-model)),
 	ytd-watch-flexy ytd-watch-next-secondary-results-renderer ytd-item-section-renderer #contents ytd-reel-shelf-renderer,
 	ytd-structured-description-content-renderer ytd-reel-shelf-renderer,
 	ytd-watch-next-secondary-results-renderer ytd-reel-shelf-renderer {
@@ -34,7 +34,7 @@ body.yttweak-shorts-blocker-menu {
 	ytd-mini-guide-renderer #items > ytd-mini-guide-entry-renderer:has(a[title="Shorts"]) {
 		display: none !important;
 	}
-	ytm-pivot-bar-renderer ytm-pivot-bar-item-renderer:nth-child(2) {
+	&.yttweak-mobile ytm-pivot-bar-renderer ytm-pivot-bar-item-renderer:nth-child(2) {
 		display: none;
 	}
 }

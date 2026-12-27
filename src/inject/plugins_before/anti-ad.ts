@@ -46,8 +46,8 @@ export default () => {
 		configurable: true,
 		enumerable: true,
 		set(v) {
-			const desktopTopbarRenderer = v?.topbar?.desktopTopbarRenderer;
-			const iconImage = desktopTopbarRenderer?.logo?.topbarLogoRenderer?.iconImage;
+			const topbar = v?.topbar?.desktopTopbarRenderer ?? v?.topbar?.mobileTopbarRenderer;
+			const iconImage = (topbar?.logo ?? topbar?.topbarLogo)?.topbarLogoRenderer?.iconImage;
 
 			const enablePremiumLogo = localStorage.getItem("YTTweak-plugin-PremiumLogo");
 			if (enablePremiumLogo && iconImage) {
@@ -56,9 +56,9 @@ export default () => {
 			}
 
 			const logoCountryCode = localStorage.getItem("YTTweak-plugin-LogoCountryCode");
-			if (logoCountryCode && desktopTopbarRenderer) {
+			if (logoCountryCode && topbar) {
 				logger.debug("LogoCountryCode plugin enabled");
-				desktopTopbarRenderer.countryCode = logoCountryCode;
+				topbar.countryCode = logoCountryCode;
 			}
 
 			this._ytInitialData = v;

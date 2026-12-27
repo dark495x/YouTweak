@@ -40,9 +40,10 @@ export default {
 					match: "/youtubei/v1/" + endpoint,
 					mutator: true,
 					handler(data: any) {
-						const topbar = (endpoint === "get_watch" ? data?.[1]?.watchNextResponse : data)?.topbar?.desktopTopbarRenderer;
+						const header = (endpoint === "get_watch" ? data?.[1]?.watchNextResponse : data)?.topbar;
+						const topbar = header?.desktopTopbarRenderer ?? header?.mobileTopbarRenderer;
 						if (!topbar) return UNCHANGED;
-						const icon = topbar.logo?.topbarLogoRenderer?.iconImage;
+						const icon = (topbar.logo ?? topbar.topbarLogo)?.topbarLogoRenderer?.iconImage;
 						let changed = false;
 						if (premiumLogoEnabled && icon && icon.iconType !== "YOUTUBE_PREMIUM_LOGO") {
 							icon.iconType = "YOUTUBE_PREMIUM_LOGO";

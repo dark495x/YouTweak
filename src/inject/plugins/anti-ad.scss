@@ -1,4 +1,17 @@
 body.yttweak-anti-ad {
+	&.yttweak-mobile {
+		ytm-ad-slot-renderer,
+		ytm-promoted-sparkles-web-renderer,
+		ytm-promoted-video-renderer,
+		:is(ytm-rich-item-renderer, ytm-rich-section-renderer, ytm-video-with-context-renderer):has(
+			ytm-ad-slot-renderer,
+			ad-slot-renderer,
+			ytm-promoted-sparkles-web-renderer
+		) {
+			display: none !important;
+		}
+	}
+
 	ytd-ad-slot-renderer,
 	ad-slot-renderer,
 	ytd-player-legacy-desktop-watch-ads-renderer,
@@ -26,12 +39,15 @@ body.yttweak-anti-ad {
 }
 
 body.yttweak-anti-ad-survey {
+	&.yttweak-mobile ytm-inline-survey-renderer,
+	&.yttweak-mobile ytm-rich-section-renderer:has(ytm-inline-survey-renderer),
 	ytd-rich-grid-renderer ytd-rich-section-renderer:has(> #content > ytd-inline-survey-renderer) {
 		display: none !important;
 	}
 }
 
 body.yttweak-anti-ad-merch {
+	&.yttweak-mobile ytm-merch-shelf-renderer,
 	ytd-merch-shelf-item-renderer,
 	ytd-merch-shelf-renderer,
 	.ytp-suggested-action:has(.ytp-suggested-action-badge-content-forward),
