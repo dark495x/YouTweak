@@ -37,6 +37,8 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 	const edges = [Math.max(1, Math.round((35 * fft.fftSize) / context.sampleRate))];
 	const levels = new Float32Array(56);
 	const peaks = new Float32Array(levels.length);
+	const heights = new Float32Array(levels.length);
+	const tips = new Float32Array(levels.length);
 	for (let i = 1; i <= levels.length; i++) {
 		const hz = 35 * (15000 / 35) ** (i / levels.length);
 		edges.push(Math.min(bins.length, Math.max(edges[i - 1] + 1, Math.round((hz * fft.fftSize) / context.sampleRate))));
@@ -91,6 +93,17 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 	const size = new ResizeObserver(([{ contentRect }]) => {
 		if (!contentRect.width || !contentRect.height) return;
 		aspect = contentRect.width / contentRect.height;
+		// Retain the design coordinates but avoid painting a full-size buffer for small players.
+		const scale = Math.min(1, devicePixelRatio * Math.max(contentRect.width / 1120, contentRect.height / 630));
+		const width = Math.round(1120 * scale);
+		const height = Math.round(630 * scale);
+		if (canvas.width === width && canvas.height === height) return;
+		for (const layer of [ctx, inverse]) {
+			if (!layer) continue;
+			layer.canvas.width = width;
+			layer.canvas.height = height;
+			layer.setTransform(width / 1120, 0, 0, height / 630, 0, 0);
+		}
 	});
 	size.observe(canvas);
 	let frame = 0,
@@ -151,7 +164,10 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 					layer.width = canvas.width;
 					layer.height = canvas.height;
 					inverse = layer.getContext("2d") ?? undefined;
-					if (inverse) canvas.after(layer);
+					if (inverse) {
+						inverse.setTransform(ctx.getTransform());
+						canvas.after(layer);
+					}
 				}
 				colors = palettes.neon;
 			} else {
@@ -240,41 +256,39 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		bars.fillStyle = inverse ? "#fff" : spectrum;
 		bars.globalAlpha = inverse ? 1 : 0.83;
 		const style = settings["other.widgets.club.style"];
+		for (let i = 0; i < levels.length; i++) {
+			heights[i] = levels[i] ** 0.72 * barHeight;
+			tips[i] = peaks[i] > 0.02 ? Math.min(barHeight, peaks[i] ** 0.72 * barHeight + 8) : 0;
+		}
 		// Mirror the same analyser frame across the centre of the player.
 		for (let side = 0; side < (paired ? 2 : 1); side++) {
 			if (side === 1 || direction === "right" || direction === "top") {
 				bars.translate(0, -depth);
 				bars.scale(1, -1);
 			}
-			if (style === "wave") {
-				bars.beginPath();
-				bars.moveTo(0, 0);
-			}
+			bars.beginPath();
+			if (style === "wave") bars.moveTo(0, 0);
 			for (let i = -levels.length; i < levels.length; i++) {
 				const x = (i + levels.length) * 10 + 5;
 				const band = i < 0 ? -i - 1 : i;
-				const h = levels[band] ** 0.72 * barHeight;
+				const h = heights[band];
 				if (style === "wave") {
 					bars.lineTo(x, -h);
 					continue;
 				}
-				if (style === "bars") bars.fillRect(x - 3, -h, 6, h);
+				if (style === "bars") bars.rect(x - 3, -h, 6, h);
 				else if (style === "dots") {
-					bars.beginPath();
 					for (let y = 6; y <= h; y += 9) {
 						bars.moveTo(x + 3, 3 - y);
 						bars.arc(x, 3 - y, 3, 0, 2 * Math.PI);
 					}
-					bars.fill();
 				} else {
-					for (let y = 5; y <= h; y += 6) bars.fillRect(x - 3, -y, 6, 4);
+					for (let y = 5; y <= h; y += 6) bars.rect(x - 3, -y, 6, 4);
 				}
-				if (peaks[band] > 0.02) bars.fillRect(x - 3, -Math.min(barHeight, peaks[band] ** 0.72 * barHeight + 8), 6, 2);
+				if (tips[band]) bars.fillRect(x - 3, -tips[band], 6, 2);
 			}
-			if (style === "wave") {
-				bars.lineTo(1120, 0);
-				bars.fill();
-			}
+			if (style === "wave") bars.lineTo(1120, 0);
+			bars.fill();
 		}
 		bars.restore();
 	};

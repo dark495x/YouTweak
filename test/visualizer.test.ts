@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-test("visualizer releases camera motion across player state changes", async (t) => {
+test("visualizer batches spectrum drawing and releases camera motion across player state changes", async (t) => {
 	let frame: FrameRequestCallback | undefined;
 	let resize!: ResizeObserverCallback;
 	let animations = 0,
-		cancelled = 0;
+		cancelled = 0,
+		draws = 0,
+		segments = 0;
 	let pose: Keyframe | undefined;
 	const reduced = Object.assign(new EventTarget(), { matches: false });
 	const video = Object.assign(new EventTarget(), {
@@ -79,7 +81,12 @@ test("visualizer releases camera motion across player state changes", async (t) 
 							translate() {},
 							beginPath() {},
 							fillRect() {},
-							fill() {},
+							rect() {
+								segments++;
+							},
+							fill() {
+								draws++;
+							},
 						};
 					},
 				};
@@ -121,6 +128,9 @@ test("visualizer releases camera motion across player state changes", async (t) 
 	club.enable();
 	resize([{ contentRect: { width: 390, height: 219.375 } } as ResizeObserverEntry], {} as ResizeObserver);
 	frame!(100);
+	assert.equal(canvases[0].width, 780);
+	assert.ok(segments > 112);
+	assert.equal(draws, 1);
 	assert.ok(pose?.translate && pose.rotate && pose.scale);
 	const first = pose;
 	video.currentTime = 2;
