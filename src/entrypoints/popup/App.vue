@@ -80,7 +80,7 @@ import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
 import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
-import { isExtensionIncognito } from "@/util/telemetry";
+import { isAppleMobile, isExtensionIncognito } from "@/util/telemetry";
 
 const { version } = window.__APP_INFO__;
 const demo = import.meta.env.MODE === "demo";
@@ -284,9 +284,10 @@ if (!demo && action === "popup") {
 	})();
 }
 
-if (branding.isSafari && !demo && action === "popup" && !params.has("sourceWindow") && window === window.top) {
+const appleMobile = isAppleMobile();
+if (branding.isSafari && !appleMobile && !demo && action === "popup" && !params.has("sourceWindow") && window === window.top) {
 	document.body.classList.add("safari-popup");
-} else if (!isPopup) {
+} else if (!isPopup || appleMobile) {
 	document.body.style.width = "initial";
 	document.body.style.height = "initial";
 }

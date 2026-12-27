@@ -202,6 +202,10 @@ export function detectTelemetryBrowser(
 	return "other";
 }
 
+export function isAppleMobile(userAgent = navigator.userAgent, maxTouchPoints = navigator.maxTouchPoints) {
+	return /iPhone|iPod/i.test(userAgent) || detectTelemetryOS(userAgent, maxTouchPoints) === "ipados";
+}
+
 export function detectTelemetryOS(
 	userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "",
 	maxTouchPoints = typeof navigator !== "undefined" ? navigator.maxTouchPoints || 0 : 0,

@@ -129,8 +129,8 @@ import useConfigStore from "../../util/config";
 import PineappleIcon from "../../components/PineappleIcon.vue";
 import { toastKey } from "../../util/feedback";
 import { branding } from "../../util/popup";
-import { detectTelemetryOS } from "@/util/telemetry";
-const showAppBannerSetting = branding.isSafari && detectTelemetryOS() === "ipados";
+import { isAppleMobile } from "@/util/telemetry";
+const showAppBannerSetting = branding.isSafari && isAppleMobile();
 const config = useConfigStore();
 const controls = [
 	{ key: "enable", anchor: "other-anti-ad-image" },

@@ -90,6 +90,23 @@ test("logo hooks preserve original responses when there is nothing to change", a
 	}
 });
 
+test("the download banner setting is available on mobile Safari including iPhone and desktop-mode iPad", async (t) => {
+	const { isAppleMobile } = await import("../src/util/telemetry");
+	assert.ok(isAppleMobile("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", 5));
+	assert.ok(isAppleMobile("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)", 5));
+	assert.ok(isAppleMobile("Macintosh", 5));
+	assert.equal(isAppleMobile("Macintosh", 0), false);
+	assert.equal(isAppleMobile("Android", 5), false);
+	const { supportsPlugin } = await import("../src/inject/shared/site");
+	const previous = Object.getOwnPropertyDescriptor(globalThis, "location");
+	Object.defineProperty(globalThis, "location", { configurable: true, value: new URL("https://m.youtube.com/") });
+	t.after(() => {
+		if (previous) Object.defineProperty(globalThis, "location", previous);
+		else Reflect.deleteProperty(globalThis, "location");
+	});
+	assert.ok(supportsPlugin("other.antiAD.hideAppBanner"));
+});
+
 test("iPad download banners are removed during head parsing and observation stops at the body", async (t) => {
 	const page = { top: {} };
 	page.top = page;

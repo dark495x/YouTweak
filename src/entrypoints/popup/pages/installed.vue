@@ -117,13 +117,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { branding } from "../util/popup";
+import { isAppleMobile } from "@/util/telemetry";
 import { markChangelogVersionRead } from "@/util/versionNotice";
 
 const APP_INFO = window.__APP_INFO__;
 const installedHint = (() => {
-	const isIPad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-
-	if (isIPad) return "safari-ipad";
+	if (isAppleMobile()) return "safari-ipad";
 	if (/Firefox\//.test(navigator.userAgent)) return "firefox";
 	if (/Edg\//.test(navigator.userAgent)) return "edge";
 	if (/(?:Chrome|CriOS|Chromium)\//.test(navigator.userAgent) && !/(?:OPR|Opera|SamsungBrowser)\//.test(navigator.userAgent))

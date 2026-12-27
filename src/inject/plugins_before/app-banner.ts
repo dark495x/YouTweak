@@ -1,7 +1,7 @@
-import { detectTelemetryOS } from "@/util/telemetry";
+import { isAppleMobile } from "@/util/telemetry";
 
 export const appBannerKey = "YTTweak-plugin-HideAppBanner";
-export const supportsAppBanner = __APP_BRANDING__.isSafari && window === window.top && detectTelemetryOS() === "ipados";
+export const supportsAppBanner = __APP_BRANDING__.isSafari && window === window.top && isAppleMobile();
 
 export default function initAppBanner() {
 	if (!supportsAppBanner) return;
