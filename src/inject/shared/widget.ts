@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import type { WidgetKey } from "../../defaultConfig";
 import { isMusicVideo } from "../../util/musicVideo";
 import { watchVideoId } from "../../util/watchVideoId";
@@ -80,7 +81,7 @@ export function createWidget(key: WidgetKey, mount: (target: WidgetTarget) => vo
 	return {
 		enable() {
 			if (enabled) return sync();
-			if (window.top !== window || location.hostname !== "www.youtube.com") return;
+			if (window.top !== window || !(site.desktop || site.mobile)) return;
 			enabled = new AbortController();
 			document.addEventListener("yt-navigate-finish", sync, { signal: enabled.signal });
 			document.addEventListener("yt-page-data-updated", sync, { signal: enabled.signal });
@@ -97,6 +98,7 @@ export function createWidget(key: WidgetKey, mount: (target: WidgetTarget) => vo
 			clearPending();
 			deactivate();
 			playerSignal = signal;
+			if (site.mobile) signal.addEventListener("abort", () => deactivate(), { once: true });
 			sync();
 		},
 		configUpdate(previous, next) {

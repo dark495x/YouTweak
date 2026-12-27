@@ -1,3 +1,4 @@
+import { site } from "./shared/site";
 import { i18n } from "./i18n";
 import { buttonSettings } from "../util/functionButtons";
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
@@ -62,7 +63,7 @@ function initTelemetryPageHeartbeat() {
 }
 
 export default function isolatedWorld() {
-	if (!["www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(location.host)) return;
+	if (!(site.desktop || site.mobile || site.music)) return;
 
 	logger.log("Initializing isolated world...");
 
@@ -137,7 +138,7 @@ export default function isolatedWorld() {
 			}
 		},
 		async loadMetronome(request: string | null) {
-			if (window !== window.top || location.hostname !== "www.youtube.com") return;
+			if (window !== window.top || !(site.desktop || site.mobile)) return;
 			pending?.remove();
 			pending = undefined;
 			if (typeof request !== "string" || !request || location.pathname !== "/watch") return;

@@ -44,7 +44,7 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 	if (browser === "safari") {
 		scripts.unshift({
 			...injection,
-			matches: ["https://www.youtube.com/*"],
+			matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"],
 			all_frames: false,
 			world: "MAIN",
 			js: ["metronome.js"],
@@ -84,7 +84,9 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 					permissions: origin ? ["storage", "fontSettings", "scripting"] : ["storage", "fontSettings"],
 					host_permissions: hosts,
 					incognito: "split",
-					web_accessible_resources: [{ resources: ["metronome.js"], matches: ["https://www.youtube.com/*"] }],
+					web_accessible_resources: [
+						{ resources: ["metronome.js"], matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"] },
+					],
 					background: { service_worker: "background.js" },
 				}
 			: {

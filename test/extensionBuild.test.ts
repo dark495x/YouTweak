@@ -78,7 +78,7 @@ for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 		if (browser === "safari") {
 			const loader = scripts.shift()!;
 			assert.deepEqual(loader.js, ["metronome.js"]);
-			assert.deepEqual(loader.matches, ["https://www.youtube.com/*"]);
+			assert.deepEqual(loader.matches, ["https://www.youtube.com/*", "https://m.youtube.com/*"]);
 			assert.equal(loader.world, "MAIN");
 			assert.equal(loader.all_frames, false);
 			assert.equal(loader.run_at, "document_start");

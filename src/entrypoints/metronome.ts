@@ -1,4 +1,5 @@
 import { mount } from "../inject/plugins/other-metronome/index";
+import { site } from "../inject/shared/site";
 import styles from "../inject/plugins/other-metronome.scss?inline";
 
 export type StartMetronome = (
@@ -21,7 +22,7 @@ function register(request: string, labels: Record<string, string>) {
 }
 
 if (__PRELOAD_METRONOME__) {
-	if (window === window.top && location.hostname === "www.youtube.com") {
+	if (window === window.top && (site.desktop || site.mobile)) {
 		document.addEventListener("yttweak-load-metronome", (event) => {
 			if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
 			try {
