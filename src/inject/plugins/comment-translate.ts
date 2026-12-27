@@ -1,6 +1,8 @@
+import { site } from "../shared/site";
 import { i18n } from "../i18n";
 import config from "../config";
 import { createLogger } from "../../logger";
+import { commentSelector, commentText, visibleComments } from "../shared/comments";
 import { videoPlayer } from "../shared/player";
 
 import type { Plugin } from "../types";
@@ -113,7 +115,7 @@ function isCurrentTask(task: TranslateTask) {
 		return false;
 	}
 	return (
-		task.commentEl.querySelector("#content yt-attributed-string>span") === task.contentDom &&
+		task.commentEl.querySelector(commentText) === task.contentDom &&
 		task.contentDom.textContent === task.token.text &&
 		getTargetLanguage() === task.targetLang
 	);
@@ -126,7 +128,9 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 	const commentTranslateButton = document.createElement("button");
 	commentTranslateButton.className = "yttweak-comment-translate-button";
 
-	const translateBar = task.commentEl.querySelector(".ytd-comment-view-model ytd-comment-engagement-bar .ytd-comment-engagement-bar");
+	const translateBar = task.commentEl.querySelector(
+		site.mobile ? ".YtmCommentRendererDetails" : ".ytd-comment-view-model ytd-comment-engagement-bar .ytd-comment-engagement-bar",
+	);
 	if (!translateBar) {
 		if (!translatedSegments) tokens.delete(task.commentEl);
 		return;
@@ -140,7 +144,8 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 	}
 
 	translateBar.appendChild(commentTranslateButton);
-	commentTranslateButton.onclick = () => {
+	commentTranslateButton.onclick = (event) => {
+		event.stopPropagation();
 		commentTranslateButton.remove();
 		if (!isCurrentTask(task)) return;
 		if (translatedSegments !== undefined) {
@@ -842,8 +847,7 @@ function handleTranslate(v: HTMLElement, replace = false) {
 	if (
 		!replace &&
 		previous &&
-		(!previous.node ||
-			(previous.node === v.querySelector("#content yt-attributed-string>span") && previous.text === previous.node.textContent))
+		(!previous.node || (previous.node === v.querySelector(commentText) && previous.text === previous.node.textContent))
 	)
 		return;
 	v.querySelectorAll("button.yttweak-comment-translate-button")?.forEach((btn) => btn.remove());
@@ -854,7 +858,7 @@ function handleTranslate(v: HTMLElement, replace = false) {
 	tokens.set(v, token);
 	setTimeout(() => {
 		if (!controller || tokens.get(v) !== token) return;
-		const commentContentDom = v.querySelector("#content yt-attributed-string>span");
+		const commentContentDom = v.querySelector(commentText);
 
 		if (!v.isConnected || !commentContentDom) {
 			tokens.delete(v);
@@ -1016,9 +1020,7 @@ export default {
 			if (controller) stopTranslation();
 			controller = new AbortController();
 			document.body.classList.add("yttweak-comment-enable-translate");
-			document
-				.querySelectorAll<HTMLElement>("ytd-comments ytd-comment-view-model, ytmusic-comments ytd-comment-view-model")
-				.forEach((comment) => handleTranslate(comment));
+			document.querySelectorAll<HTMLElement>(visibleComments).forEach((comment) => handleTranslate(comment));
 		},
 		disable: stopTranslation,
 		configUpdate(previous, next) {
@@ -1031,7 +1033,7 @@ export default {
 			);
 		},
 		initComments(commentEl, setUpdateListener) {
-			commentEl.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach((comment) => handleTranslate(comment));
+			commentEl.querySelectorAll<HTMLElement>(commentSelector).forEach((comment) => handleTranslate(comment));
 			setUpdateListener((mutations) => {
 				if (!controller) return;
 				const changed = new Set<HTMLElement>();
@@ -1040,12 +1042,12 @@ export default {
 					if (shouldIgnoreCommentMutation(mutation)) continue;
 					for (const node of mutation.addedNodes) {
 						if (!(node instanceof HTMLElement)) continue;
-						if (node.tagName === "YTD-COMMENT-VIEW-MODEL") handleTranslate(node);
-						else node.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach((comment) => handleTranslate(comment));
+						if (node.matches(commentSelector)) handleTranslate(node);
+						else node.querySelectorAll<HTMLElement>(commentSelector).forEach((comment) => handleTranslate(comment));
 					}
 					const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
 					if (!target || target.closest(".yttweak-comment-translate")) continue;
-					const comment = target.closest<HTMLElement>("ytd-comment-view-model");
+					const comment = target.closest<HTMLElement>(commentSelector);
 					if (!comment) continue;
 					if (
 						mutation.type === "childList" &&
@@ -1054,7 +1056,7 @@ export default {
 						)
 					)
 						continue;
-					const content = comment.querySelector("#content yt-attributed-string>span");
+					const content = comment.querySelector(commentText);
 					if (content && (content.contains(target) || [...mutation.addedNodes].some((node) => node.contains(content))))
 						changed.add(comment);
 				}

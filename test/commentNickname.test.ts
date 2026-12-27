@@ -169,4 +169,13 @@ test("nickname browse validates IDs, falls back to HTML and shares rate limits a
 	await show("@limited");
 	assert.equal(requests.length, 7);
 	assert.equal(rendered.at(-1), "Recovered");
+
+	// The mobile avatar may expose only its /channel/ link.
+	Reflect.deleteProperty(author, "channelId");
+	for (const suffix of ["/", "/about"]) {
+		responses.push(Response.json({ metadata: { channelMetadataRenderer: { externalId: id, title: "From link" } } }));
+		await show("channel/" + id + suffix);
+		assert.equal(JSON.parse(String(requests.at(-1)?.options?.body)).browseId, id);
+		assert.equal(rendered.at(-1), "From link");
+	}
 });

@@ -5,6 +5,15 @@
 	color: rgba(0, 0, 0, 0.4);
 	margin-left: 5px;
 }
+ytm-comment-renderer .YtmCommentRendererTitle {
+	.yttweak-comment-nickname,
+	.yttweak-comment-username {
+		color: inherit;
+	}
+	.yttweak-comment-username {
+		opacity: 0.6;
+	}
+}
 ytd-author-comment-badge-renderer[creator] .yttweak-comment-nickname {
 	color: unset;
 }

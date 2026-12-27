@@ -60,6 +60,14 @@ body.yttweak-comment-enable-translate {
 
 // auto more
 body.yttweak-comment-auto-more {
+	ytm-comment-renderer {
+		.YtmCommentRendererText {
+			max-height: none !important;
+		}
+		.YtmCommentRendererExpand {
+			display: none !important;
+		}
+	}
 	ytd-comment-view-model {
 		tp-yt-paper-button#less {
 			display: none;

@@ -15,12 +15,13 @@ export function normalizeFilters(items: unknown, legacy = "") {
 		value = value.trim().normalize("NFC");
 		if (!value || /[\r\n]/.test(value)) return;
 		if ((type === "author" || (type === "channel" && value.startsWith("@"))) && !/^@\S+$/.test(value)) return;
-		const key = type + ":" + (type === "channel" && /^UC[\w-]{22}$/.test(value) ? value : value.toLowerCase());
+		const channelId = type === "channel" && isChannelId(value);
+		const key = type + ":" + (channelId ? value : value.toLowerCase());
 		if (seen.has(key)) return;
 		seen.add(key);
 		const rule: FilterRule = { type, value, enabled };
 		if (type === "author" && silent === true) rule.silent = true;
-		if (type === "channel" && /^UC[\w-]{22}$/.test(value)) {
+		if (channelId) {
 			if (typeof label === "string" && label.trim()) rule.label = label.trim().slice(0, 150);
 			if (typeof handle === "string" && /^@\S+$/.test(handle)) rule.handle = handle.toLowerCase();
 		}
@@ -35,6 +36,20 @@ export function normalizeFilters(items: unknown, legacy = "") {
 	return rules;
 }
 
+export function isChannelId(value: unknown): value is string {
+	return typeof value === "string" && /^UC[\w-]{22}$/.test(value);
+}
+
+export function channelHandle(path?: string) {
+	if (!path?.startsWith("/")) return;
+	try {
+		const name = decodeURIComponent(path.slice(1).split(/[/?#]/, 1)[0]);
+		if (/^@[^/\s]+$/.test(name)) return name.normalize("NFC").toLowerCase();
+	} catch {
+		// A malformed link can still have a usable channel ID or display name.
+	}
+}
+
 export function compileFilters(rules: FilterRule[]) {
 	const filters = {
 		author: new Set<string>(),
@@ -46,7 +61,7 @@ export function compileFilters(rules: FilterRule[]) {
 	for (const { type, value, enabled, silent, handle } of rules) {
 		if (!enabled) continue;
 		if (type === "author" || type === "channel") {
-			filters[type].add(type === "channel" && /^UC[\w-]{22}$/.test(value) ? value : value.toLowerCase());
+			filters[type].add(type === "channel" && isChannelId(value) ? value : value.toLowerCase());
 			if (type === "author" && silent) filters.silent.add(value.toLowerCase());
 			if (type === "channel" && handle) filters.channel.add(handle);
 		} else filters[type].push(value.toLowerCase());

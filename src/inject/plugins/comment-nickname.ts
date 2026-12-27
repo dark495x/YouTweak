@@ -1,10 +1,15 @@
+import { site } from "../shared/site";
 import config from "../config";
 import { decodeHtmlEntities } from "../util/translate";
 import { createLogger } from "../../logger";
+import { isChannelId } from "../../util/filters";
 
 import type { Plugin } from "../types";
+import { authorLink, commentSelector, visibleComments, mobileAuthor } from "../shared/comments";
 
-const AUTHOR_SELECTOR = "#author-text, #author-comment-badge, #author-thumbnail";
+const AUTHOR_SELECTOR = site.mobile
+	? ".YtmCommentRendererTitle, .YtmCommentRendererIconContainer"
+	: "#author-text, #author-comment-badge, #author-thumbnail";
 const logger = createLogger("comment-nickname");
 const nicknameRequestUrls = new WeakMap<HTMLElement, string>();
 const pendingNicknames = new Map<string, Promise<string | undefined>>();
@@ -20,11 +25,12 @@ function getChannelId(comment: HTMLElement, link: HTMLAnchorElement) {
 		data?: { browseEndpoint?: { browseId?: string }; commandMetadata?: { webCommandMetadata?: { url?: string } } };
 	};
 	const author = commentEntity?.author;
-	const id = author?.channelId ?? data?.browseEndpoint?.browseId;
-	if (!id || !/^UC[\w-]{22}$/.test(id)) return;
+	const pathId = link.pathname?.match(/^\/channel\/([^/]+)/)?.[1];
+	const id = author?.channelId ?? data?.browseEndpoint?.browseId ?? pathId;
+	if (!isChannelId(id)) return;
 	// During a sort, the component data and href can update in different turns.
 	if (data?.browseEndpoint?.browseId && data.browseEndpoint.browseId !== id) return;
-	if (link.pathname === "/channel/" + id) return id;
+	if (pathId === id) return id;
 	try {
 		const expectedPath = author?.displayName
 			? "/" + author.displayName
@@ -52,7 +58,7 @@ function rateLimited(response: Response) {
 }
 
 async function lookupNickname(url: string, channelId?: string) {
-	if (channelId && Date.now() >= browseDisabledUntil && location.hostname === "www.youtube.com") {
+	if (channelId && Date.now() >= browseDisabledUntil && (site.desktop || site.mobile)) {
 		const version = (window as Window & { ytcfg?: { get(key: string): unknown } }).ytcfg?.get?.("INNERTUBE_CLIENT_VERSION");
 		if (typeof version === "string" && version) {
 			try {
@@ -63,7 +69,12 @@ async function lookupNickname(url: string, channelId?: string) {
 						credentials: "omit",
 						signal: AbortSignal.timeout(10_000),
 						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: version } }, browseId: channelId }),
+						body: JSON.stringify({
+							context: {
+								client: { clientName: site.mobile ? "MWEB" : "WEB", clientVersion: version },
+							},
+							browseId: channelId,
+						}),
 					},
 				);
 				if (rateLimited(response)) return;
@@ -125,8 +136,11 @@ function getAuthorDetails(comment: HTMLElement) {
 		};
 	}
 
-	const link = comment.querySelector<HTMLAnchorElement>("#author-text");
-	const usernameNode = link?.querySelector<HTMLElement>("span:not(.yttweak-comment-nickname)");
+	const mobile = site.mobile;
+	const link = comment.querySelector<HTMLAnchorElement>(mobile ? authorLink : "#author-text");
+	const usernameNode = mobile
+		? comment.querySelector<HTMLElement>(mobileAuthor)
+		: link?.querySelector<HTMLElement>("span:not(.yttweak-comment-nickname)");
 	if (!link || !usernameNode) return;
 
 	return {
@@ -138,13 +152,13 @@ function getAuthorDetails(comment: HTMLElement) {
 }
 
 function handleNickname(v: HTMLElement) {
-	const comment = v.matches("ytd-comment-view-model") ? v : v.querySelector<HTMLElement>("ytd-comment-view-model");
+	const comment = v.matches(commentSelector) ? v : v.querySelector<HTMLElement>(commentSelector);
 	if (!comment) return;
 
 	const author = getAuthorDetails(comment);
 	if (!author) return;
 
-	const nicknameNode = author.link.querySelector<HTMLElement>(".yttweak-comment-nickname");
+	const nicknameNode = (author.usernameNode.parentElement ?? author.link).querySelector<HTMLElement>(".yttweak-comment-nickname");
 	if (nicknameNode?.dataset.yttweakChannelUrl === author.url || nicknameRequestUrls.get(comment) === author.url) return;
 
 	if (nicknameNode) {
@@ -171,7 +185,7 @@ function handleNickname(v: HTMLElement) {
 				return;
 			}
 
-			currentAuthor.link.querySelector(".yttweak-comment-nickname")?.remove();
+			(currentAuthor.usernameNode.parentElement ?? currentAuthor.link).querySelector(".yttweak-comment-nickname")?.remove();
 
 			const currentNicknameNode = document.createElement("span");
 			currentNicknameNode.textContent = name;
@@ -200,15 +214,13 @@ function clearNicknames(root: ParentNode) {
 export default {
 	"comment.nickname": {
 		enable() {
-			document
-				.querySelectorAll<HTMLElement>("ytd-comments ytd-comment-view-model, ytmusic-comments ytd-comment-view-model")
-				.forEach(handleNickname);
+			document.querySelectorAll<HTMLElement>(visibleComments).forEach(handleNickname);
 		},
 		disable() {
 			clearNicknames(document);
 		},
 		initComments(commentEl, setUpdateListener) {
-			if (config.get("comment.nickname")) commentEl.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach(handleNickname);
+			if (config.get("comment.nickname")) commentEl.querySelectorAll<HTMLElement>(commentSelector).forEach(handleNickname);
 			else clearNicknames(commentEl);
 
 			setUpdateListener((mutations) => {
@@ -219,8 +231,8 @@ export default {
 					// Empty comments can be recycled on sort without replacing any text nodes.
 					if (mutation.type === "attributes") {
 						const link = mutation.target as HTMLElement;
-						if (mutation.attributeName !== "href" || !link.matches("a#author-text, #author-comment-badge a#name")) continue;
-						const comment = link.closest<HTMLElement>("ytd-comment-view-model");
+						if (mutation.attributeName !== "href" || !link.matches(authorLink)) continue;
+						const comment = link.closest<HTMLElement>(commentSelector);
 						if (comment?.isConnected) comments.add(comment);
 						continue;
 					}
@@ -229,14 +241,14 @@ export default {
 					mutation.addedNodes.forEach((node) => {
 						if (!(node instanceof HTMLElement)) return;
 
-						if (node.matches("ytd-comment-view-model")) {
+						if (node.matches(commentSelector)) {
 							comments.add(node);
 						}
-						node.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach((comment) => comments.add(comment));
+						node.querySelectorAll<HTMLElement>(commentSelector).forEach((comment) => comments.add(comment));
 					});
 
 					const target = mutation.target as HTMLElement;
-					const comment = target?.closest?.<HTMLElement>("ytd-comment-view-model");
+					const comment = target?.closest?.<HTMLElement>(commentSelector);
 					if (!comment) continue;
 
 					const authorChanged =
