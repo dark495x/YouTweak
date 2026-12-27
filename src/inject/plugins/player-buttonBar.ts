@@ -11,6 +11,15 @@ import { mountInPageFullscreenButton } from "./player-inPageFullscreen";
 import { applySpeedButtonCollapseState, mountSpeedButtonStrip } from "./player-speedButton";
 
 let layout: MutationObserver | undefined;
+let barHost: Element | null = null;
+
+// A descendant :has() on the entire watch page invalidates styles on unrelated player mutations.
+function setBarHost(watch: Element | null) {
+	if (watch === barHost) return;
+	barHost?.classList.remove("yttweak-has-button-bar");
+	barHost = watch;
+	barHost?.classList.add("yttweak-has-button-bar");
+}
 
 function bindMobileLayout(bar: HTMLDivElement, signal: AbortSignal) {
 	const toggle = document.createElement("button");
@@ -118,9 +127,13 @@ function syncButtonBar() {
 			if (below === document.body) document.body.append(bar);
 			else if (below) below.prepend(bar);
 			else if (bar.parentElement) bar.remove();
-		} else below?.before(bar);
+		} else if (below) {
+			below.before(bar);
+			setBarHost(below.closest("ytd-watch-flexy"));
+		}
 	} else {
 		if (!buttonBar) return;
+		setBarHost(null);
 		buttonBar.remove();
 		videoPlayer.buttonBar = null;
 	}
@@ -154,6 +167,7 @@ export default {
 					if (site.mobile) closeMobilePanel();
 					layout?.disconnect();
 					layout = undefined;
+					setBarHost(null);
 					videoPlayer.buttonBar?.remove();
 					videoPlayer.buttonBar = null;
 				},

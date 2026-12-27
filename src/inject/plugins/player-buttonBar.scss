@@ -1,7 +1,7 @@
 @use "sass:map";
 @use "../../assets/player-icons" as icons;
 
-ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
+ytd-watch-flexy[rounded-player].yttweak-has-button-bar #ytd-player {
 	border-end-start-radius: 0;
 	border-end-end-radius: 0;
 }

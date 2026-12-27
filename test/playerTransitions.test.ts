@@ -1184,7 +1184,10 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	const binding = new AbortController();
 	t.after(() => binding.abort());
 	const primary = new Control();
-	const below = { before: (bar: Control) => primary.append(bar) };
+	const watch = new Control();
+	const attach = t.mock.method(watch.classList, "add");
+	const detach = t.mock.method(watch.classList, "remove");
+	const below = { before: (bar: Control) => primary.append(bar), closest: () => watch };
 	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", (selector) => (selector.endsWith("#below") ? below : null));
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
@@ -1211,6 +1214,7 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	plugin.initPlayer(binding.signal);
 	const buttons = primary.firstChild.querySelector(".yttweak-player-function-buttons");
 	assert.ok(buttons);
+	assert.deepEqual(attach.mock.calls[0].arguments, ["yttweak-has-button-bar"]);
 	Object.assign(globalThis, { MouseEvent: Event });
 	t.after(() => {
 		Reflect.deleteProperty(globalThis, "MouseEvent");
@@ -1224,13 +1228,16 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	Object.assign(document, { fullscreenElement: controls });
 	document.dispatchEvent(new Event("fullscreenchange"));
 	assert.equal(primary.children.length, 0);
+	assert.deepEqual(detach.mock.calls[0].arguments, ["yttweak-has-button-bar"]);
 	assert.equal(left.firstChild, buttons);
 	assert.equal(shouldCollapsePlayerControls("always"), true);
 	Object.assign(document, { fullscreenElement: null });
 	document.dispatchEvent(new Event("fullscreenchange"));
 	assert.equal(primary.firstChild.firstChild, buttons);
+	assert.equal(attach.mock.callCount(), 2);
 	config.config["player.ui.buttonsBelowPlayer"] = false;
 	plugin.disable();
+	assert.equal(detach.mock.callCount(), 2);
 	assert.equal(left.firstChild, buttons);
 	assert.equal(primary.children.length, 0);
 });
