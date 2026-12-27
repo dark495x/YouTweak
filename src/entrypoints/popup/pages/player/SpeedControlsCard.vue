@@ -1,11 +1,17 @@
 <template>
 	<div class="grouped-settings">
 		<SettingsPreview compact>
-			<PlayerControlsPreview :below="config['player.ui.buttonsBelowPlayer']">
+			<PlayerControlsPreview :below="mobileSettings || config['player.ui.buttonsBelowPlayer']">
 				<div
 					v-if="config['player.ui.enableSpeedButtons']"
 					class="button-group speed-preview"
-					:class="{ collapsed: !config['player.ui.buttonsBelowPlayer'] && config['player.ui.collapseSpeedButtons'] === 'always' }"
+					:class="{
+						'mobile-speed': mobileSettings,
+						collapsed:
+							!mobileSettings &&
+							!config['player.ui.buttonsBelowPlayer'] &&
+							config['player.ui.collapseSpeedButtons'] === 'always',
+					}"
 				>
 					<button
 						v-for="speed in selectedSpeeds"
@@ -15,7 +21,7 @@
 						:class="{ highlight: highlighted === String(speed), anchor: speed === previewAnchor }"
 						v-on="highlightEvents(String(speed))"
 					>
-						<i class="icon speed" aria-hidden="true"></i>
+						<i v-if="!mobileSettings" class="icon speed" aria-hidden="true"></i>
 						<span>{{ speed }}×</span>
 					</button>
 					<button
@@ -73,7 +79,7 @@
 					</div>
 				</fieldset>
 				<ButtonCollapseSelect
-					v-if="config['player.ui.enableSpeedButtons'] && !config['player.ui.buttonsBelowPlayer']"
+					v-if="config['player.ui.enableSpeedButtons'] && (mobileSettings || !config['player.ui.buttonsBelowPlayer'])"
 					v-model="config['player.ui.collapseSpeedButtons']"
 					:label="$t('player.playbackSpeed.checkbox.collapse')"
 				/>
@@ -105,7 +111,10 @@
 						label-key="player.playbackSpeed.checkbox.enableSlider"
 						@update:model-value="config['player.ui.enableSpeedSlider'] = $event"
 					/>
-					<label v-if="sliderAvailable && config['player.ui.enableSpeedSlider']" class="form-item value-select">
+					<label
+						v-if="!mobileSettings && sliderAvailable && config['player.ui.enableSpeedSlider']"
+						class="form-item value-select"
+					>
 						<span>{{ $t("player.playbackSpeed.select.sliderWheelStep") }}</span>
 						<select v-if="!showCustomSpeedSliderStepInput" v-model="speedSliderWheelStepSelectValue">
 							<option value="speedButtons">{{ $t("player.playbackSpeed.select.sliderWheelStepFollowButtons") }}</option>
@@ -130,7 +139,9 @@
 					</label>
 				</fieldset>
 			</div>
-			<p>{{ $t(sliderAvailable ? "player.playbackSpeed.tips.slider" : "player.playbackSpeed.tips.minimum") }}</p>
+			<p v-if="!mobileSettings || !sliderAvailable">
+				{{ $t(sliderAvailable ? "player.playbackSpeed.tips.slider" : "player.playbackSpeed.tips.minimum") }}
+			</p>
 		</section>
 	</div>
 </template>
@@ -139,6 +150,7 @@
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import SettingsPreview from "../../components/SettingsPreview.vue";
+import { mobileSettings } from "../../util/popup";
 import { computed, ref } from "vue";
 import { speedOptions as speeds } from "@/defaultConfig";
 import PlatformPicker from "../../components/player/PlatformPicker.vue";
@@ -151,7 +163,7 @@ import useConfigStore from "../../util/config";
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
-const speedEnabled = computed(() => config["player.ui.enableSpeedButtons"] || config["music.speed"]);
+const speedEnabled = computed(() => config["player.ui.enableSpeedButtons"] || (!mobileSettings.value && config["music.speed"]));
 const sliderAvailable = computed(() => speedEnabled.value && selectedSpeeds.value.length > 1);
 const availableSpeeds = computed(() => speeds.filter((speed) => !selectedSpeeds.value.includes(speed)));
 const previewAnchor = computed(() => (selectedSpeeds.value.includes(1) ? 1 : selectedSpeeds.value[0]));
@@ -260,6 +272,10 @@ const speedSliderWheelStepSelectValue = computed({
 	}
 }
 .speed-preview {
+	&.mobile-speed button span {
+		position: static;
+		font-size: 13px;
+	}
 	margin-left: auto;
 	overflow-x: auto;
 	justify-content: safe flex-end;

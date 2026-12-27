@@ -1,12 +1,13 @@
 <template>
 	<div class="grouped-settings">
 		<SettingsPreview compact hint="drag">
-			<PlayerControlsPreview :below="config['player.ui.buttonsBelowPlayer']">
+			<PlayerControlsPreview :below="mobileSettings || config['player.ui.buttonsBelowPlayer']">
 				<template v-for="(items, position) in groups" :key="position" #[position]>
 					<div
 						class="button-group"
 						:class="{
 							collapsed:
+								!mobileSettings &&
 								!config['player.ui.buttonsBelowPlayer'] &&
 								position === 'left' &&
 								config['player.ui.functionButtons.collapseButtons'] === 'always',
@@ -31,13 +32,18 @@
 							<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true">
 								<path :d="item.path" />
 							</svg>
-							<i v-else class="icon" :class="item.icon" aria-hidden="true"></i>
+							<i
+								v-else
+								class="icon"
+								:class="item.key === 'mobile.volume' ? 'mobile-volume' : item.icon"
+								aria-hidden="true"
+							></i>
 						</button>
 					</div>
 				</template>
 			</PlayerControlsPreview>
 		</SettingsPreview>
-		<section>
+		<section v-if="!mobileSettings">
 			<h2>{{ $t("player.functionButtons.position") }}</h2>
 			<div class="card">
 				<SettingSwitch v-model="config['player.ui.buttonsBelowPlayer']" label-key="player.functionButtons.checkbox.belowPlayer" />
@@ -46,7 +52,7 @@
 		<section>
 			<h2>{{ $t("player.functionButtons.extension") }}</h2>
 			<div id="player-function-buttons" class="card">
-				<PlayerButtonGrid>
+				<PlayerButtonGrid :class="{ 'mobile-grid': mobileSettings }">
 					<label
 						v-for="item in buttons"
 						:key="item.key"
@@ -57,11 +63,17 @@
 						:class="{ highlight: highlighted === item.icon, dragging: dragging === item.icon, target: target === item.icon }"
 					>
 						<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.path" /></svg>
-						<i v-else class="icon" :class="item.icon" aria-hidden="true"></i>
+						<i v-else class="icon" :class="item.key === 'mobile.volume' ? 'mobile-volume' : item.icon" aria-hidden="true"></i>
 						<span>{{ $t(item.label) }}</span>
 						<DocsHelpLink
 							v-if="!('path' in item)"
-							:anchor="item.icon === 'volume-booster' ? 'player-volume-booster-gain' : 'player-function-buttons-' + item.icon"
+							:anchor="
+								item.key === 'mobile.volume'
+									? 'player-mobile-controls'
+									: item.icon === 'volume-booster'
+										? 'player-volume-booster-gain'
+										: 'player-function-buttons-' + item.icon
+							"
 						/>
 						<svg v-if="item.icon !== 'in-page-fullscreen'" class="grip" viewBox="0 0 10 16" aria-hidden="true">
 							<path d="M3 3h.1M7 3h.1M3 8h.1M7 8h.1M3 13h.1M7 13h.1" />
@@ -70,13 +82,13 @@
 					</label>
 				</PlayerButtonGrid>
 				<ButtonCollapseSelect
-					v-if="!config['player.ui.buttonsBelowPlayer']"
+					v-if="mobileSettings || !config['player.ui.buttonsBelowPlayer']"
 					v-model="config['player.ui.functionButtons.collapseButtons']"
 					:label="$t('player.functionButtons.checkbox.collapse')"
 				/>
 			</div>
 		</section>
-		<section>
+		<section v-if="!mobileSettings">
 			<h2>{{ $t("player.volumeBooster.title") }}</h2>
 			<div id="player-volume-booster" class="card">
 				<PlatformPicker
@@ -110,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { mobileSettings, volumeAvailable } from "../../util/popup";
 import { computed, ref } from "vue";
 import { buttonOrder, functionButtons, type ButtonId } from "@/util/functionButtons";
 import { volumeMultipliers } from "@/util/volumeBooster";
@@ -143,7 +156,13 @@ const order = computed(() => buttonOrder(config["player.ui.functionButtons.order
 const groups = computed(
 	() =>
 		({
-			left: order.value.map((id) => functionButtons.find((item) => item.icon === id)!),
+			left: order.value
+				.filter((id) => id !== "volume-booster" || !mobileSettings.value || volumeAvailable.value)
+				.map((id) =>
+					id === "volume-booster" && mobileSettings.value
+						? ({ icon: id, key: "mobile.volume", label: "player.volume.title" } as const)
+						: functionButtons.find((item) => item.icon === id)!,
+				),
 			beforeFullscreen: [
 				{
 					icon: "in-page-fullscreen",
@@ -188,6 +207,13 @@ function buttonEvents(id: ButtonId | "in-page-fullscreen") {
 
 <style lang="scss" scoped>
 @use "../../../../assets/player-icons" as icons;
+@media (max-width: 380px) {
+	.mobile-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: 12px;
+	}
+}
+
 .widget-icon,
 .grip {
 	width: 20px;
@@ -241,6 +267,9 @@ function buttonEvents(id: ButtonId | "in-page-fullscreen") {
 		}
 	}
 
+	&.mobile-volume {
+		mask-image: icons.$volume;
+	}
 	&.in-page-fullscreen {
 		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='1' y='1' width='22' height='18' rx='1'/%3E%3Cpath transform='translate(4 2) scale(.66667)' stroke-linecap='round' d='M4 10V4h6M4 4l6 6m10 4v6h-6m6 0-6-6'/%3E%3C/svg%3E");
 	}

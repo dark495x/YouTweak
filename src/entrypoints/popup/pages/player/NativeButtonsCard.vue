@@ -5,7 +5,7 @@
 				<template #right>
 					<div class="button-group native-controls">
 						<button
-							v-for="(path, key) in nativeIcons"
+							v-for="key in previewButtons"
 							:key="key"
 							type="button"
 							:class="{ highlight: highlighted === key }"
@@ -15,7 +15,7 @@
 							v-on="highlightEvents(key)"
 							@click="cycleNativeMode(key)"
 						>
-							<NativeIcon :path="path" />
+							<NativeIcon :path="nativeIcons[key]" />
 						</button>
 					</div>
 				</template>
@@ -24,7 +24,17 @@
 		<section>
 			<h2>{{ $t("player.hidePlayerButtons.title") }}</h2>
 			<div id="player-button-display" class="card">
-				<PlayerButtonGrid native>
+				<template v-if="mobileSettings">
+					<SettingSwitch
+						v-for="key in mobileButtons"
+						:key="key"
+						:label-key="'player.hidePlayerButtons.checkbox.' + key"
+						:model-value="config[`player.ui.hideButton.${key}`] !== 'hide'"
+						@update:model-value="cycleNativeMode(key)"
+						v-on="highlightEvents(key)"
+					/>
+				</template>
+				<PlayerButtonGrid v-else native>
 					<button
 						v-for="(path, key) in nativeIcons"
 						:key="key"
@@ -55,7 +65,9 @@
 
 <script setup lang="ts">
 import SettingsPreview from "../../components/SettingsPreview.vue";
-import { h } from "vue";
+import { mobileSettings } from "../../util/popup";
+import SettingSwitch from "../../components/SettingSwitch.vue";
+import { h, computed } from "vue";
 import PlayerButtonGrid from "../../components/PlayerButtonGrid.vue";
 import { useButtonHighlight } from "../../util/useButtonHighlight";
 import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
@@ -74,6 +86,9 @@ const nativeIcons = {
 	remote: "M3 8V5h18v14h-7M3 11a8 8 0 0 1 8 8M3 15a4 4 0 0 1 4 4M3 19h.1",
 	fullscreen: "M4 11V4h7M4 4l7 7m9 2v7h-7m7 0-7-7",
 };
+
+const mobileButtons = ["autoplay", "subtitles", "settings", "fullscreen"] as const;
+const previewButtons = computed(() => (mobileSettings.value ? mobileButtons : (Object.keys(nativeIcons) as (keyof typeof nativeIcons)[])));
 
 function NativeIcon({ path }: { path: string }) {
 	return h(
@@ -96,7 +111,8 @@ function NativeIcon({ path }: { path: string }) {
 function cycleNativeMode(key: keyof typeof nativeIcons) {
 	const setting = `player.ui.hideButton.${key}` as const;
 	const mode = config[setting];
-	config[setting] = mode === "auto" ? "show" : mode === "show" ? "hide" : "auto";
+	if (mobileSettings.value) config[setting] = mode === "hide" ? "auto" : "hide";
+	else config[setting] = mode === "auto" ? "show" : mode === "show" ? "hide" : "auto";
 }
 </script>
 

@@ -90,6 +90,7 @@
 
 <script setup lang="ts">
 import SettingsPreview from "../../components/SettingsPreview.vue";
+import { mobileSettings } from "../../util/popup";
 import { computed, ref } from "vue";
 import RangeInput from "../../components/RangeInput.vue";
 import { useDelayedSave } from "../../util/useDelayedSave";
@@ -104,8 +105,13 @@ import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
-const tabs = ["progress", "time", "network", "ending", "zoom"] as const;
-const tab = usePanel("player.ui", tabs);
+const allTabs = ["progress", "time", "network", "ending", "zoom"] as const;
+const tabs = computed(() => (mobileSettings.value ? allTabs.slice(0, 3) : allTabs));
+const selected = usePanel("player.ui", allTabs);
+const tab = computed({
+	get: () => (tabs.value.includes(selected.value) ? selected.value : "progress"),
+	set: (value) => (selected.value = value),
+});
 const positions = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 const ranges = {
 	progress: [{ key: "height", label: "progressHeight", min: 1, max: 20 }],

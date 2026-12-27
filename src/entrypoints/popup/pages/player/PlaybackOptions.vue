@@ -2,7 +2,7 @@
 	<div class="grouped-settings">
 		<QualityCard />
 		<PlaybackSpeedCard />
-		<section id="player-volume">
+		<section v-if="!mobileSettings" id="player-volume">
 			<h2>{{ $t("player.volume.title") }}</h2>
 			<div class="card">
 				<SettingSwitch
@@ -25,7 +25,7 @@
 				/>
 			</div>
 		</section>
-		<section id="music-playback">
+		<section v-if="!mobileSettings" id="music-playback">
 			<h2>YT Music</h2>
 			<div class="card">
 				<SettingSwitch v-model="config['music.wheel']" label-key="player.music.wheel" help="player-music-controls" />
@@ -37,8 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { canAdjustVolume } from "../../../../util/canAdjustVolume";
+import { mobileSettings, volumeAvailable } from "../../util/popup";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 import QualityCard from "./QualityCard.vue";
@@ -46,11 +45,4 @@ import PlaybackSpeedCard from "./PlaybackSpeedCard.vue";
 import PlayerOtherCard from "./PlayerOtherCard.vue";
 
 const config = useConfigStore();
-const supported = canAdjustVolume();
-const volumeAvailable = ref<boolean>();
-if (typeof supported === "boolean") volumeAvailable.value = supported;
-else
-	void supported.then((value) => {
-		volumeAvailable.value = value;
-	});
 </script>

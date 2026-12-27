@@ -9,6 +9,7 @@
 				described-by="nonstop-note"
 			/>
 			<SettingSwitch
+				v-if="!mobileSettings"
 				v-model="config['music.disableLeavePrompt']"
 				label-key="player.other.checkbox.disableLeavePrompt"
 				help="player-music-controls"
@@ -19,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import { mobileSettings } from "../../util/popup";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 

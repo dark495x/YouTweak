@@ -1,5 +1,5 @@
 <template>
-	<div class="player-preview" :class="{ separated: below }" dir="ltr">
+	<div class="player-preview" :class="{ separated: below, mobile: mobileSettings }" dir="ltr">
 		<div class="timeline" aria-hidden="true"></div>
 		<div class="controls">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" /></svg>
@@ -33,6 +33,8 @@
 </template>
 
 <script setup lang="ts">
+import { mobileSettings } from "../util/popup";
+
 defineProps<{ below?: boolean }>();
 </script>
 
@@ -77,6 +79,45 @@ defineProps<{ below?: boolean }>();
 				> svg {
 					display: none;
 				}
+			}
+		}
+	}
+
+	&.mobile:not(.overlay) {
+		.timeline {
+			order: 1;
+			margin: 4px -14px 0;
+		}
+		.controls.below {
+			order: 2;
+			margin-top: 0;
+			gap: 6px;
+			:deep(.button-group) {
+				flex: 1;
+				justify-content: flex-start;
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+			:deep(.button-group > button) {
+				min-width: 32px;
+				flex: 1 0 auto;
+				padding: 0;
+			}
+			:deep(.button-group:last-child:not(:first-child)) {
+				flex: none;
+			}
+		}
+		.controls:not(.below) {
+			> svg:first-child,
+			> svg:last-child {
+				display: block;
+			}
+			> svg:nth-child(3),
+			> span {
+				display: none;
+			}
+			:deep(.native-controls) {
+				background: transparent;
 			}
 		}
 	}

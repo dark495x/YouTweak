@@ -1,5 +1,10 @@
 <template>
-	<div class="form-item value-select platforms" :class="{ disabled }">
+	<label v-if="mobileSettings" class="form-item">
+		<input v-model="youtube" type="checkbox" :disabled="youtubeDisabled" />
+		<span>{{ label }}</span>
+		<DocsHelpLink v-if="help" :anchor="help" />
+	</label>
+	<div v-else class="form-item value-select platforms" :class="{ disabled }">
 		<span>
 			{{ label }}
 			<small v-if="disabled && disabledHint">{{ disabledHint }}</small>
@@ -23,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { mobileSettings } from "../../util/popup";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import DocsHelpLink from "../DocsHelpLink.vue";
