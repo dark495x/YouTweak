@@ -6,6 +6,55 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 	border-end-end-radius: 0;
 }
 
+.yttweak-fullscreen-grip {
+	display: none;
+}
+
+// Match the breakpoint for YouTube's pull-down fullscreen gesture.
+@media (max-width: 549px) and (orientation: portrait) {
+	.yttweak-mobile ytm-watch .watch-below-the-player:has(> #yttweak-button-bar.mobile.has-controls) {
+		$grip-height: 22px;
+		padding-top: $grip-height;
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+		// The ambient player paints black cutouts over the two top corners.
+		&::before,
+		&::after {
+			content: none;
+		}
+		> #yttweak-button-bar > .yttweak-fullscreen-grip {
+			display: grid;
+			place-items: center;
+			position: absolute;
+			inset-inline: 0;
+			bottom: 100%;
+			height: $grip-height;
+			background: var(--bar-background);
+			cursor: grab;
+			&:active {
+				cursor: grabbing;
+			}
+			&::before {
+				content: "";
+				width: 36px;
+				height: 4px;
+				border-radius: 4px;
+				background: currentColor;
+				opacity: 0.26;
+			}
+		}
+	}
+	// Move the black backdrop with the grip, without repainting a growing shadow.
+	ytm-watch.yttweak-pulling #yttweak-button-bar > .yttweak-fullscreen-grip::after {
+		content: "";
+		position: absolute;
+		inset: auto 0 100%;
+		height: 100vh;
+		pointer-events: none;
+		background: #000;
+	}
+}
+
 #yttweak-button-bar {
 	// Paint the whole bar above YouTube's positioned ambient lighting.
 	position: relative;
@@ -29,7 +78,9 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 	--bar-active: #ab42ff;
 	--bar-active-bg: #f5ebff;
 	--bar-inverse: #fff;
-	html[dark] & {
+	html[dark] &,
+	html[theme="dark"] &,
+	&.shorts {
 		--bar-ink: #f1f1f1;
 		--bar-background: #1e1c21;
 		--bar-line: rgb(221 192 246 / 10%);
@@ -56,6 +107,7 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 
 	> .yttweak-player-function-buttons,
 	> .yttweak-speed-buttons,
+	> .yttweak-mobile-speed-toggle,
 	> .yttweak-in-page-fullscreen-button {
 		background: var(--bar-surface);
 		backdrop-filter: none;
@@ -75,7 +127,7 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 		height: auto;
 		flex-wrap: wrap;
 		margin-inline-end: auto;
-		span {
+		button {
 			height: 30px;
 			color: inherit;
 			&::before,
@@ -106,7 +158,7 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 		.yttweak-speed-button-track {
 			flex: none;
 		}
-		span.yttweak-speed-button {
+		button.yttweak-speed-button {
 			&::before {
 				content: none;
 			}
@@ -155,19 +207,208 @@ ytd-watch-flexy[rounded-player]:has(#yttweak-button-bar) #ytd-player {
 		}
 	}
 
-	span:not(.yttweak-in-page-fullscreen-button-icon):hover,
 	button:hover {
 		background: var(--bar-hover);
 	}
-	span[aria-pressed="true"],
-	button.yttweak-pitch-toggle[aria-pressed="true"],
-	span.yttweak-speed-button-active {
+	button[aria-pressed="true"],
+	button.yttweak-speed-button-active {
 		background: var(--bar-active-bg);
 		color: var(--bar-active);
 		outline: 1px solid #c271ff;
 		outline-offset: -1px;
 		&:hover {
 			background: color-mix(in srgb, var(--bar-active-bg) 80%, #c271ff);
+		}
+	}
+
+	&.mobile {
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-user-select: none;
+		&:not(.shorts) {
+			.yttweak-player-function-buttons {
+				flex-grow: 1;
+				flex-wrap: nowrap;
+				min-width: 0;
+				overflow-x: auto;
+				overscroll-behavior-x: contain;
+				scrollbar-width: none;
+				padding-block: 0;
+				--yttweak-button-gap: 0px;
+				> button {
+					flex-shrink: 0;
+					height: 42px;
+				}
+				body:not(.yttweak-player-collapse-function-buttons) & > button,
+				&.yttweak-tap-open > button {
+					flex-grow: 1;
+				}
+			}
+			.yttweak-mobile-speed-toggle {
+				display: none;
+				&:not([hidden]) {
+					display: grid;
+					place-items: center;
+					flex: 0 0 42px;
+					height: 42px;
+					order: 1;
+					cursor: pointer;
+					&::before {
+						content: "";
+						width: 20px;
+						height: 20px;
+						background: currentColor;
+						mask: icons.$speed center / contain no-repeat;
+					}
+					&[aria-expanded="true"] {
+						color: var(--bar-active);
+						background: var(--bar-active-bg);
+					}
+				}
+			}
+			.yttweak-in-page-fullscreen-button {
+				order: 2;
+				flex: none;
+			}
+			body:not([yttweak-enable-speed-button]) &,
+			&.compact {
+				.yttweak-player-function-buttons {
+					flex-basis: 0;
+				}
+			}
+			&.compact {
+				width: 100%;
+				.yttweak-speed-buttons {
+					order: 3;
+					flex: 0 0 100%;
+					padding-block: 0;
+					margin-bottom: 8px;
+					.yttweak-speed-button-track {
+						min-width: 0;
+						flex-wrap: nowrap;
+						gap: 0;
+						overflow-x: auto;
+						scrollbar-width: none;
+						button.yttweak-speed-button {
+							// Keep each hit area rectangular and round only the label inside it.
+							flex: 1 0 var(--yttweak-button-width);
+							height: 44px;
+							// Opening the row also expands presets set to always collapse.
+							opacity: 1;
+							transform: none;
+							pointer-events: auto;
+							border-radius: 0;
+							background: none;
+							outline: none;
+							&::after {
+								display: grid;
+								place-items: center;
+								flex: 1;
+								height: 36px;
+								margin-inline: 3px;
+								border-radius: 18px;
+							}
+							&:hover::after {
+								background: var(--bar-hover);
+							}
+							&.yttweak-speed-button-active::after {
+								background: var(--bar-active-bg);
+								box-shadow: inset 0 0 0 1px #c271ff;
+							}
+						}
+					}
+				}
+				&:has(> .yttweak-mobile-speed-toggle[aria-expanded="false"]) > .yttweak-speed-buttons {
+					display: none !important;
+				}
+			}
+		}
+		.yttweak-player-function-buttons {
+			--yttweak-button-width: 40px;
+			--yttweak-button-gap: 1px;
+			justify-content: space-evenly;
+			> button {
+				height: 36px;
+				&::before,
+				svg {
+					width: 20px;
+					height: 20px;
+				}
+				&::after {
+					content: none;
+				}
+				@each $name, $image in icons.$function-buttons {
+					&.yttweak-function-button-#{$name}::before {
+						filter: none !important;
+						background: currentColor;
+						mask: $image center/contain no-repeat;
+					}
+				}
+				&.yttweak-function-button-mirror[text="⬅"],
+				&.yttweak-function-button-rotate:not([text="0"]),
+				&[aria-expanded="true"] {
+					color: var(--bar-active);
+					background: var(--bar-active-bg);
+				}
+			}
+		}
+		.yttweak-speed-buttons {
+			height: auto;
+			margin-inline: 0 auto;
+			@media (max-width: 600px) {
+				&:not(.shorts *) {
+					flex-grow: 1;
+				}
+			}
+			.yttweak-speed-button-track {
+				flex: 1 1 auto;
+				flex-wrap: wrap;
+				justify-content: space-evenly;
+				height: auto;
+				&::before,
+				&::after {
+					content: none;
+				}
+			}
+			button.yttweak-pitch-toggle,
+			button.yttweak-speed-button {
+				height: 36px;
+			}
+			button.yttweak-speed-button::after {
+				font-size: 14px;
+			}
+			body[yttweak-enable-speed-slider] & {
+				touch-action: pan-y;
+			}
+		}
+		.yttweak-in-page-fullscreen-button {
+			height: 42px;
+			width: 42px;
+			&-icon {
+				border: none;
+				transform: none;
+				background: currentColor;
+				mask: icons.$fullscreen center / contain no-repeat;
+			}
+		}
+		&.shorts,
+		body.yttweak-player-in-page-fullscreen & {
+			position: fixed;
+			z-index: 502;
+			inset-inline: 0;
+			max-width: 100%;
+			border-radius: 24px;
+			width: fit-content;
+			padding-inline: 4px;
+		}
+		&.shorts {
+			top: calc(52px + env(safe-area-inset-top));
+			inset-inline-start: 8px;
+			max-width: calc(100% - 64px);
+		}
+		body.yttweak-player-in-page-fullscreen & {
+			bottom: calc(8px + env(safe-area-inset-bottom));
+			margin-inline: auto;
 		}
 	}
 }

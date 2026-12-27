@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { activePlayer, currentShortResponse, shortsPlayer } from "../shared/player";
 
 let touchPlayerMoveIndex = 0;
@@ -46,9 +47,14 @@ export function secToMMDD(time: number, forceShowHours = false): string {
 	return hours !== "00" || forceShowHours ? `${hours}:${minutes}:${seconds}` : `${minutes}:${seconds}`;
 }
 
+export function keepPlayerFocus(event: MouseEvent) {
+	if (event.button === 0) event.preventDefault();
+}
+
 export function touchPlayer() {
 	const player = activePlayer.player;
 	if (!player) return false;
+	if (site.mobile) return true;
 
 	const rect = player.getBoundingClientRect();
 	if (rect.width <= 2 || rect.height <= 2) return false;

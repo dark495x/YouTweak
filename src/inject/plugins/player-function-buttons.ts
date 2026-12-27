@@ -1,6 +1,7 @@
+import { site } from "../shared/site";
 import { widgetStates } from "../shared/widget";
 import { watchVideoId } from "../../util/watchVideoId";
-import { buttonOrder, subtitleButton, widgets } from "../../util/functionButtons";
+import { buttonOrder, functionButtons, subtitleButton, widgets, type ButtonId } from "../../util/functionButtons";
 import { toggleSubtitlePanel } from "../util/subtitlePanel";
 import { selectSubtitleTrack } from "./player-subtitle-language";
 import wirelessRedstone from "../wirelessRedstone";
@@ -9,18 +10,16 @@ import config from "../config";
 import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
 import { activePlayer, videoPlayer } from "../shared/player";
-import { touchPlayer } from "../util/helper";
-import { shouldCollapsePlayerControls, watchPlayerControlLayout, watchPlayerControlTaps } from "../util/playerControlCollapse";
+import { keepPlayerFocus, touchPlayer } from "../util/helper";
+import { watchPlayerControlTaps } from "../util/playerControlCollapse";
 
 const logger = createLogger("player-function-buttons");
 
-let enableFunctionCount = 0;
-
 let playerTransformStyle: HTMLStyleElement | null = null;
 export let yttBtnBox: HTMLDivElement | null = null;
-let yttBtnRotate: HTMLSpanElement | null = null;
-let yttBtnMirror: HTMLSpanElement | null = null;
-let yttBtnScreenshot: HTMLSpanElement | null = null;
+let yttBtnRotate: HTMLButtonElement | null = null;
+let yttBtnMirror: HTMLButtonElement | null = null;
+let yttBtnScreenshot: HTMLButtonElement | null = null;
 
 export let rotation = 0;
 export let isMirror = false;
@@ -57,7 +56,7 @@ function updatePlayerTransformStyle() {
 	}
 
 	playerTransformStyle.textContent = `
-		#${activePlayer.player.id} video {
+		#${activePlayer.player.id}${site.mobile ? ":not(.ad-showing)" : ""} video {
 			transform: ${transformStr} !important;
 		}
 	`;
@@ -284,8 +283,9 @@ export function createBox() {
 	if (!leftControls) return;
 	if (!yttBtnBox) {
 		yttBtnBox = document.createElement("div");
+		yttBtnBox.addEventListener("mousedown", keepPlayerFocus);
 		yttBtnBox.className = "yttweak-player-function-buttons";
-		yttBtnBox.style.display = enableFunctionCount <= 0 ? "none" : "flex";
+		yttBtnBox.hidden = true;
 	}
 	if (yttBtnBox.parentElement !== leftControls) {
 		leftControls.insertBefore(
@@ -295,38 +295,44 @@ export function createBox() {
 	}
 }
 
-export function updateFunctionButtonCollapseAnchor() {
-	if (!yttBtnBox) return;
+export function createFunctionButton(id: ButtonId, label: string) {
+	const button = document.createElement("button");
+	button.type = "button";
+	button.dataset.buttonId = id;
+	button.className = "yttweak-function-button-" + id;
+	button.title = label;
+	button.setAttribute("aria-label", label);
+	return button;
+}
 
-	const buttons = Array.from(yttBtnBox.querySelectorAll<HTMLSpanElement>(":scope > span"));
-	const order = buttonOrder(config.get("player.ui.functionButtons.order"));
-	for (const button of buttons) {
-		const index = order.findIndex((id) => button.classList.contains("yttweak-function-button-" + id));
-		button.style.order = String(index);
+// Existing custom CSS uses these flags even before the first player mounts.
+function syncLegacyButtonClasses() {
+	for (const { icon, key } of functionButtons) {
+		if (icon === "volume-booster") document.body.classList.toggle("yttweak-player-enable-volume-booster", config.get(key));
+		else if (icon === "rotate" || icon === "mirror" || icon === "screenshot")
+			document.body.classList.toggle(`yttweak-player-enable-${icon}-button`, config.get(key));
 	}
-	buttons.sort((a, b) => Number(a.style.order) - Number(b.style.order));
-	const firstVisibleButton = buttons.find((button) => getComputedStyle(button).display !== "none");
-	buttons.forEach((button) => {
-		button.classList.toggle("yttweak-function-button-collapse-anchor", button === firstVisibleButton);
-	});
 }
 
-export function refreshFunctionButtonLayout() {
-	document.body.classList.toggle(
-		"yttweak-player-collapse-function-buttons",
-		shouldCollapsePlayerControls(config.get("player.ui.functionButtons.collapseButtons")),
-	);
-}
-
-function applyFunctionButtonCollapseState() {
-	refreshFunctionButtonLayout();
-	updateFunctionButtonCollapseAnchor();
-}
-
-export function updateFuncBtnStatus(enable = true) {
-	enable ? enableFunctionCount++ : enableFunctionCount--;
-	if (yttBtnBox) yttBtnBox.style.display = enableFunctionCount <= 0 ? "none" : "flex";
-	applyFunctionButtonCollapseState();
+export function updateFunctionButtons() {
+	if (!yttBtnBox) return;
+	const buttons = new Map(Array.from(yttBtnBox.querySelectorAll("button"), (button) => [button.dataset.buttonId, button]));
+	const shorts = videoPlayer.buttonBar?.classList.contains("shorts") ?? false;
+	let index = 0;
+	let first: HTMLButtonElement | undefined;
+	for (const id of buttonOrder(config.get("player.ui.functionButtons.order"))) {
+		const button = buttons.get(id);
+		if (!button) continue;
+		if (yttBtnBox.children[index] !== button) yttBtnBox.insertBefore(button, yttBtnBox.children[index]);
+		index++;
+		const key = functionButtons.find((item) => item.icon === id)!.key;
+		const enabled = config.get(key);
+		button.hidden = !enabled || (shorts && (id === "metronome" || id === "club"));
+		if (!button.hidden && !first) first = button;
+		button.classList.toggle("yttweak-function-button-collapse-anchor", button === first);
+	}
+	yttBtnBox.hidden = !first;
+	videoPlayer.requestLayout?.();
 }
 
 const widgetButtons = [
@@ -339,10 +345,9 @@ const widgetButtons = [
 		message: "caption_panel",
 	} as const,
 ].map(({ key, button, id, icon, message }) => {
-	let control: HTMLSpanElement | undefined;
+	let control: HTMLButtonElement | undefined;
 	function refresh() {
 		if (!control) return;
-		control.style.display = config.get(button) ? "flex" : "none";
 		if (key) control.setAttribute("aria-pressed", String(widgetStates.get(key)?.active ?? false));
 		else control.setAttribute("aria-haspopup", "dialog");
 	}
@@ -350,13 +355,9 @@ const widgetButtons = [
 		initPlayer() {
 			createBox();
 			if (!yttBtnBox || control) return;
-			control = document.createElement("span");
-			control.className = "yttweak-function-button-" + id + " yttweak-widget-button";
+			control = createFunctionButton(id, i18n[message]);
+			control.classList.add("yttweak-widget-button");
 			if (key) widgetStates.get(key)!.refresh = refresh;
-			control.title = i18n[message];
-			control.setAttribute("aria-label", i18n[message]);
-			control.setAttribute("role", "button");
-			control.tabIndex = 0;
 			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 			svg.setAttribute("viewBox", "0 0 24 24");
 			const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -384,23 +385,8 @@ const widgetButtons = [
 				// Wait for storage confirmation so the isolated loader sees the new state too.
 				wirelessRedstone.send("setConfig", { settings: { [key]: !config.get(key) } });
 			};
-			control.onkeydown = (event) => {
-				if (event.key !== "Enter" && event.key !== " ") return;
-				event.preventDefault();
-				event.stopPropagation();
-				if (!event.repeat) control?.click();
-			};
 			yttBtnBox.appendChild(control);
 			refresh();
-			updateFunctionButtonCollapseAnchor();
-		},
-		enable() {
-			refresh();
-			updateFuncBtnStatus(true);
-		},
-		disable() {
-			refresh();
-			updateFuncBtnStatus(false);
 		},
 		configUpdate(previous, next) {
 			if (key && previous[key] !== next[key]) refresh();
@@ -417,27 +403,18 @@ export default {
 			createBox();
 
 			if (!yttBtnRotate) {
-				yttBtnRotate = document.createElement("span");
-				yttBtnRotate.className = "yttweak-function-button-rotate";
-				yttBtnRotate.title = i18n.rotate;
+				yttBtnRotate = createFunctionButton("rotate", i18n.rotate);
 				yttBtnRotate.setAttribute("text", `${rotation}`);
 				yttBtnRotate.onclick = () => {
 					rotateVideo(90);
 				};
 				yttBtnBox?.appendChild(yttBtnRotate);
-				updateFunctionButtonCollapseAnchor();
 			}
 		},
-		enable() {
-			document.body.classList.add("yttweak-player-enable-rotate-button");
-			updateFuncBtnStatus(true);
-		},
 		disable() {
-			document.body.classList.remove("yttweak-player-enable-rotate-button");
 			rotation = 0;
 			yttBtnRotate?.setAttribute("text", "0");
 			updatePlayerTransformStyle();
-			updateFuncBtnStatus(false);
 		},
 	},
 	"player.ui.functionButtons.enableMirrorButton": {
@@ -446,27 +423,18 @@ export default {
 
 			// mirror button
 			if (!yttBtnMirror) {
-				yttBtnMirror = document.createElement("span");
-				yttBtnMirror.className = "yttweak-function-button-mirror";
-				yttBtnMirror.title = i18n.mirror;
+				yttBtnMirror = createFunctionButton("mirror", i18n.mirror);
 				yttBtnMirror.setAttribute("text", `➡`);
 				yttBtnMirror.onclick = () => {
 					toggleMirrorVideo();
 				};
 				yttBtnBox?.appendChild(yttBtnMirror);
-				updateFunctionButtonCollapseAnchor();
 			}
 		},
-		enable() {
-			document.body.classList.add("yttweak-player-enable-mirror-button");
-			updateFuncBtnStatus(true);
-		},
 		disable() {
-			document.body.classList.remove("yttweak-player-enable-mirror-button");
 			isMirror = false;
 			yttBtnMirror?.setAttribute("text", "➡");
 			updatePlayerTransformStyle();
-			updateFuncBtnStatus(false);
 		},
 	},
 	"player.ui.functionButtons.enableScreenshotButton": {
@@ -474,50 +442,33 @@ export default {
 			createBox();
 
 			if (!yttBtnScreenshot) {
-				yttBtnScreenshot = document.createElement("span");
-				yttBtnScreenshot.className = "yttweak-function-button-screenshot";
-				yttBtnScreenshot.title = i18n.capture_frame;
-				yttBtnScreenshot.setAttribute("role", "button");
-				yttBtnScreenshot.setAttribute("aria-label", i18n.capture_frame);
+				yttBtnScreenshot = createFunctionButton("screenshot", i18n.capture_frame);
 				yttBtnScreenshot.onclick = (event) => {
 					event.preventDefault();
 					event.stopPropagation();
 					downloadCurrentVideoFrame();
 				};
 				yttBtnBox?.appendChild(yttBtnScreenshot);
-				updateFunctionButtonCollapseAnchor();
 			}
-		},
-		enable() {
-			document.body.classList.add("yttweak-player-enable-screenshot-button");
-			updateFuncBtnStatus(true);
-		},
-		disable() {
-			document.body.classList.remove("yttweak-player-enable-screenshot-button");
-			updateFuncBtnStatus(false);
 		},
 	},
 	"player.ui.functionButtons.collapseButtons": {
+		setup() {
+			if (site.mobile) document.addEventListener("yttweak-mobile-video-change", resetVideoRotationAndMirror);
+			else syncLegacyButtonClasses();
+		},
 		initPlayer(signal) {
 			watchPlayerControlTaps(signal);
-			watchPlayerControlLayout(signal, refreshFunctionButtonLayout);
-			applyFunctionButtonCollapseState();
+			if (site.mobile && (rotation || isMirror)) updatePlayerTransformStyle();
+			updateFunctionButtons();
 		},
-		videoSrcChange() {
-			applyFunctionButtonCollapseState();
-		},
-		configUpdate(oldConfig, newConfig) {
-			const hasUpdate =
-				oldConfig["player.ui.functionButtons.order"] !== newConfig["player.ui.functionButtons.order"] ||
-				oldConfig["player.ui.functionButtons.collapseButtons"] !== newConfig["player.ui.functionButtons.collapseButtons"] ||
-				oldConfig["player.ui.collapseSpeedButtons"] !== newConfig["player.ui.collapseSpeedButtons"] ||
-				oldConfig["player.ui.speedButtons"]?.join(",") !== newConfig["player.ui.speedButtons"]?.join(",") ||
-				oldConfig["player.ui.enableSpeedButtons"] !== newConfig["player.ui.enableSpeedButtons"] ||
-				oldConfig["other.playerNetworkSpeed.mode"] !== newConfig["other.playerNetworkSpeed.mode"] ||
-				oldConfig["other.playerNetworkSpeed.trackPageTraffic"] !== newConfig["other.playerNetworkSpeed.trackPageTraffic"];
-
-			if (hasUpdate) {
-				applyFunctionButtonCollapseState();
+		configUpdate(previous, next) {
+			if (
+				previous["player.ui.functionButtons.order"] !== next["player.ui.functionButtons.order"] ||
+				functionButtons.some(({ key }) => previous[key] !== next[key])
+			) {
+				if (!site.mobile) syncLegacyButtonClasses();
+				updateFunctionButtons();
 			}
 			return false;
 		},

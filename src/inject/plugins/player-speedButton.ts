@@ -1,4 +1,5 @@
-import { widgets } from "../../util/functionButtons";
+import { site } from "../shared/site";
+import { speedOptions } from "../../defaultConfig";
 import { adjacentSpeed, clampSpeed, getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { watchVideoId } from "../../util/watchVideoId";
 import { isMusicVideo } from "../../util/musicVideo";
@@ -6,9 +7,9 @@ import config from "../config";
 import { createPitchButton } from "../util/pitch";
 import { activePlayer, metadata, shortsPlayer, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
-import { site } from "../shared/site";
-import { getPlaybackChannel, touchPlayer } from "../util/helper";
-import { shouldCollapsePlayerControls, watchPlayerControlLayout } from "../util/playerControlCollapse";
+import { getPlaybackChannel, keepPlayerFocus, touchPlayer } from "../util/helper";
+import { dismissOutsideMobilePanel } from "../util/mobilePanels";
+import { consumePlayerTap, dragDirection, hasHorizontalScroll, type PlayerDrag } from "../util/playerControlCollapse";
 
 import type { Plugin } from "../types";
 import memory from "../memory";
@@ -16,17 +17,13 @@ import type { MemoryChange } from "@/memory";
 
 const logger = createLogger("player-speedButton");
 
-const speedButtons: HTMLSpanElement[] = [];
+const speedButtons: HTMLButtonElement[] = [];
 let speedButtonDiv: HTMLDivElement | null = null;
-let activeSpeedButton: HTMLSpanElement | null = null;
+let activeSpeedButton: HTMLButtonElement | null = null;
 let speedSliderValue: HTMLDivElement | null = null;
 let lastPlaybackSpeed = 1;
 let sliderTimer: ReturnType<typeof setTimeout> | undefined;
-let isDraggingSpeedSlider = false;
-let hasDraggedSpeedSlider = false;
-let dragStartX = 0;
-let dragStartSpeedButton: HTMLSpanElement | null = null;
-let suppressNextSpeedClick = false;
+let speedPointer: (PlayerDrag & { id: number; button: HTMLButtonElement | null; dragging: boolean }) | null = null;
 let speedMemoryTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingSpeedMemory: MemoryChange[] = [];
 let speedRevision = 0;
@@ -34,7 +31,7 @@ type StartingSpeed = { id: string; channel: string; revision?: number; speed?: n
 const startingSpeeds = new WeakMap<HTMLVideoElement, StartingSpeed>();
 
 const SLIDER_DISPLAY_MS = 500;
-const DRAG_THRESHOLD = 3;
+const MOUSE_DRAG_THRESHOLD = 3;
 const SLIDER_TRACK_SIDE_OFFSET = 24;
 
 function formatSpeed(speed: number) {
@@ -49,7 +46,7 @@ function playbackVideoId() {
 	return location.pathname.startsWith("/shorts/") ? activePlayer.player?.getVideoData?.()?.video_id : watchVideoId(location.href);
 }
 
-function getSpeedButtonSpeed(button: HTMLSpanElement) {
+function getSpeedButtonSpeed(button: HTMLButtonElement) {
 	return Number(button.getAttribute("speed"));
 }
 
@@ -67,7 +64,7 @@ export function getCurrentPlaybackSpeed() {
 }
 
 function findFallbackSpeedButton(speed: number, enabledSpeeds = getEnabledSpeeds()) {
-	let fallback = null as HTMLSpanElement | null;
+	let fallback = null as HTMLButtonElement | null;
 	for (const button of speedButtons) {
 		const buttonSpeed = getSpeedButtonSpeed(button);
 		if (!isEnabledSpeed(buttonSpeed, enabledSpeeds)) continue;
@@ -78,7 +75,7 @@ function findFallbackSpeedButton(speed: number, enabledSpeeds = getEnabledSpeeds
 	return fallback;
 }
 
-function updateSpeedButtonState(speed: number, preferredButton?: HTMLSpanElement | null) {
+function updateSpeedButtonState(speed: number, preferredButton?: HTMLButtonElement | null) {
 	const enabledSpeeds = getEnabledSpeeds();
 	const exactButton = speedButtons.find((button) => {
 		const buttonSpeed = getSpeedButtonSpeed(button);
@@ -132,6 +129,7 @@ function updateSliderPosition(speed: number) {
 }
 
 function hideSpeedSlider() {
+	speedPointer = null;
 	if (sliderTimer) clearTimeout(sliderTimer);
 	sliderTimer = undefined;
 	speedButtonDiv?.classList.remove("yttweak-speed-slider-active");
@@ -152,13 +150,10 @@ function showSpeedSlider(keepVisible = false, hideButtons = true) {
 	}, SLIDER_DISPLAY_MS);
 }
 
-export function applySpeedButtonCollapseState(configChanged = false) {
-	const collapsed =
-		config.get("player.ui.enableSpeedButtons") && shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"));
-	if (collapsed !== document.body.hasAttribute("yttweak-collapse-speed-buttons")) {
-		if (collapsed) document.body.setAttribute("yttweak-collapse-speed-buttons", "");
-		else document.body.removeAttribute("yttweak-collapse-speed-buttons");
-	} else if (!configChanged) return;
+export function applySpeedButtonCollapseState(collapsed: boolean) {
+	if (collapsed === document.body.hasAttribute("yttweak-collapse-speed-buttons")) return;
+	if (collapsed) document.body.setAttribute("yttweak-collapse-speed-buttons", "");
+	else document.body.removeAttribute("yttweak-collapse-speed-buttons");
 	updateSpeedButtonState(lastPlaybackSpeed);
 }
 
@@ -169,7 +164,10 @@ function applySpeedButtonConfigState() {
 		else if (!pitchButton) speedButtonDiv.append(createPitchButton());
 	}
 	if (config.get("player.ui.enableSpeedButtons")) {
-		document.body.setAttribute("yttweak-enable-speed-button", config.get("player.ui.speedButtons").join(" "));
+		const enabled: readonly number[] = config.get("player.ui.speedButtons");
+		for (const button of speedButtons) button.hidden = !enabled.includes(getSpeedButtonSpeed(button));
+		// User styles can select individual enabled presets with [yttweak-enable-speed-button~="2"].
+		document.body.setAttribute("yttweak-enable-speed-button", enabled.join(" "));
 	} else {
 		document.body.removeAttribute("yttweak-enable-speed-button");
 	}
@@ -181,7 +179,8 @@ function applySpeedButtonConfigState() {
 		hideSpeedSlider();
 	}
 
-	applySpeedButtonCollapseState(true);
+	updateSpeedButtonState(lastPlaybackSpeed);
+	videoPlayer.requestLayout?.();
 	updateSliderPosition(lastPlaybackSpeed);
 }
 
@@ -209,7 +208,7 @@ function persistPlaybackSpeed(speed: number, delay = 0) {
 	else flushPlaybackSpeed();
 }
 
-function syncPlaybackSpeed(speed: number, preferredButton?: HTMLSpanElement | null) {
+function syncPlaybackSpeed(speed: number, preferredButton?: HTMLButtonElement | null) {
 	speedRevision++;
 	if (shortsPlayer.pending) shortsPlayer.pending.speed = false;
 	lastPlaybackSpeed = speed;
@@ -253,7 +252,7 @@ export function watchPlaybackSpeed(player: NonNullable<typeof videoPlayer.player
 
 async function setPlaybackSpeed(
 	speed: number,
-	options: { persist?: boolean; persistDelay?: number; preferredButton?: HTMLSpanElement | null } = {},
+	options: { persist?: boolean; persistDelay?: number; preferredButton?: HTMLButtonElement | null } = {},
 ) {
 	speed = Number(Math.min(Math.max(speed, 0.1), 16).toFixed(4));
 	syncPlaybackSpeed(speed, options.preferredButton);
@@ -298,7 +297,7 @@ function getSpeedFromSliderClientX(clientX: number) {
 }
 
 function getEventSpeedButton(target: EventTarget | null) {
-	return target instanceof Element ? (target.closest(".yttweak-speed-button") as HTMLSpanElement | null) : null;
+	return target instanceof Element ? (target.closest(".yttweak-speed-button") as HTMLButtonElement | null) : null;
 }
 
 export function handleSpeedWheel(e: WheelEvent) {
@@ -315,31 +314,43 @@ export function handleSpeedWheel(e: WheelEvent) {
 }
 
 function handleSpeedPointerDown(e: PointerEvent) {
-	if (!isSpeedSliderEnabled() || e.button !== 0) return;
+	if (
+		!e.isPrimary ||
+		!isSpeedSliderEnabled() ||
+		e.button !== 0 ||
+		(e.target instanceof Element && e.target.closest(".yttweak-pitch-toggle"))
+	)
+		return;
+	if (e.pointerType === "touch" && hasHorizontalScroll(e.target)) return;
 	flushPlaybackSpeed();
 
 	touchPlayer();
-	isDraggingSpeedSlider = true;
-	hasDraggedSpeedSlider = false;
-	dragStartX = e.clientX;
-	dragStartSpeedButton = getEventSpeedButton(e.target);
+	speedPointer = { id: e.pointerId, x: e.clientX, y: e.clientY, button: getEventSpeedButton(e.target), dragging: false };
 	updateSliderPosition(getCurrentPlaybackSpeed());
 }
 
 function handleDocumentPointerMove(e: PointerEvent) {
-	if (!isDraggingSpeedSlider || !isSpeedSliderEnabled()) return;
-	if (!hasDraggedSpeedSlider && Math.abs(e.clientX - dragStartX) < DRAG_THRESHOLD) return;
+	if (!speedPointer || speedPointer.id !== e.pointerId || !isSpeedSliderEnabled()) return;
+	if (!speedPointer.dragging) {
+		if (e.pointerType === "touch") {
+			const direction = dragDirection(speedPointer, e);
+			if (!direction) return;
+			// Let YouTube handle scrolling and pull-down fullscreen, even if the finger drifts sideways later.
+			if (direction === "vertical") {
+				speedPointer = null;
+				return;
+			}
+		} else if (Math.abs(e.clientX - speedPointer.x) < MOUSE_DRAG_THRESHOLD) return;
+	}
 
-	const currentSpeed = getCurrentPlaybackSpeed();
 	const speed = getSpeedFromSliderClientX(e.clientX);
-	if (!hasDraggedSpeedSlider && nearlyEqual(speed, currentSpeed)) return;
-
-	if (!hasDraggedSpeedSlider) {
+	if (!speedPointer.dragging) {
+		if (nearlyEqual(speed, getCurrentPlaybackSpeed())) return;
+		speedPointer.dragging = true;
 		try {
 			speedButtonDiv?.setPointerCapture(e.pointerId);
 		} catch {}
 	}
-	hasDraggedSpeedSlider = true;
 	e.preventDefault();
 	e.stopPropagation();
 	touchPlayer();
@@ -348,25 +359,21 @@ function handleDocumentPointerMove(e: PointerEvent) {
 }
 
 function handleDocumentPointerUp(e: PointerEvent) {
-	if (!isDraggingSpeedSlider) return;
+	if (!speedPointer || speedPointer.id !== e.pointerId) return;
+	const { dragging, button } = speedPointer;
 
 	touchPlayer();
-	const clickedSpeedButton = !hasDraggedSpeedSlider && e.type !== "pointercancel" ? dragStartSpeedButton : null;
-	if (hasDraggedSpeedSlider) persistPlaybackSpeed(lastPlaybackSpeed);
-	suppressNextSpeedClick = hasDraggedSpeedSlider || !!clickedSpeedButton;
-	isDraggingSpeedSlider = false;
-	hasDraggedSpeedSlider = false;
-	dragStartSpeedButton = null;
+	const clickedSpeedButton = !dragging && e.type !== "pointercancel" ? button : null;
+	if (dragging) persistPlaybackSpeed(lastPlaybackSpeed);
+	if (speedButtonDiv && (dragging || clickedSpeedButton)) {
+		if (site.mobile) dismissOutsideMobilePanel(speedButtonDiv);
+		consumePlayerTap(e, speedButtonDiv);
+	}
 	hideSpeedSlider();
 	if (clickedSpeedButton) {
 		e.preventDefault();
 		e.stopPropagation();
 		void setPlaybackSpeed(getSpeedButtonSpeed(clickedSpeedButton), { persist: true, preferredButton: clickedSpeedButton });
-	}
-	if (suppressNextSpeedClick) {
-		setTimeout(() => {
-			suppressNextSpeedClick = false;
-		}, 0);
 	}
 }
 
@@ -452,11 +459,9 @@ export async function setMemorySpeed(early = false) {
 }
 
 export function mountSpeedButtonStrip() {
-	if (!videoPlayer.controls || !speedButtonDiv) {
-		return;
-	}
-
 	const parent = videoPlayer.buttonBar ?? videoPlayer.controls;
+	if (!parent || !speedButtonDiv) return;
+	if (site.mobile) speedButtonDiv.id = "yttweak-mobile-speeds";
 	if (speedButtonDiv.parentElement !== parent) {
 		parent.insertBefore(
 			speedButtonDiv,
@@ -473,9 +478,7 @@ export default {
 				speedRevision++;
 				if (videoPlayer.videoStream) startingSpeeds.delete(videoPlayer.videoStream);
 				flushPlaybackSpeed();
-				isDraggingSpeedSlider = false;
-				hasDraggedSpeedSlider = false;
-				dragStartSpeedButton = null;
+				hideSpeedSlider();
 			});
 		},
 		enable() {
@@ -486,14 +489,21 @@ export default {
 			document.body.removeAttribute("yttweak-enable-speed-slider");
 			document.body.removeAttribute("yttweak-collapse-speed-buttons");
 			hideSpeedSlider();
+			videoPlayer.requestLayout?.();
 		},
 		initPlayer(signal) {
 			if (videoPlayer.player) signal.addEventListener("abort", watchPlaybackSpeed(videoPlayer.player), { once: true });
+			signal.addEventListener("abort", hideSpeedSlider, { once: true });
+			const capture = { signal, capture: true };
+			document.addEventListener("pointermove", handleDocumentPointerMove, capture);
+			document.addEventListener("pointerup", handleDocumentPointerUp, capture);
+			document.addEventListener("pointercancel", handleDocumentPointerUp, capture);
 			void restoreEarlySpeed();
 			videoPlayer.videoStream?.addEventListener("loadedmetadata", () => void restoreEarlySpeed(), { signal });
 			if (!speedButtonDiv) {
 				speedButtonDiv = document.createElement("div");
 				speedButtonDiv.className = "yttweak-speed-buttons";
+				speedButtonDiv.addEventListener("mousedown", keepPlayerFocus);
 				const speedSlider = document.createElement("div");
 				const speedSliderTrack = document.createElement("div");
 				const speedSliderFill = document.createElement("div");
@@ -513,20 +523,15 @@ export default {
 				speedButtonDiv.append(speedButtonTrack);
 				speedButtonDiv.addEventListener("wheel", handleSpeedWheel, { passive: false });
 				speedButtonDiv.addEventListener("pointerdown", handleSpeedPointerDown);
-				document.addEventListener("pointermove", handleDocumentPointerMove, true);
-				document.addEventListener("pointerup", handleDocumentPointerUp, true);
-				document.addEventListener("pointercancel", handleDocumentPointerUp, true);
 
-				for (let speed of [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 5, 10]) {
-					const speedButton = document.createElement("span");
+				for (const speed of speedOptions) {
+					const speedButton = document.createElement("button");
+					speedButton.type = "button";
 					speedButton.className = `yttweak-speed-button`;
 					speedButton.setAttribute("speed", `${speed}`);
 					speedButton.dataset.speedLabel = formatSpeed(speed);
+					speedButton.setAttribute("aria-label", formatSpeed(speed) + "×");
 					speedButton.onclick = async () => {
-						if (suppressNextSpeedClick) {
-							suppressNextSpeedClick = false;
-							return;
-						}
 						touchPlayer();
 						await setPlaybackSpeed(speed, { persist: true, preferredButton: speedButton });
 					};
@@ -536,7 +541,6 @@ export default {
 			}
 
 			mountSpeedButtonStrip();
-			watchPlayerControlLayout(signal, applySpeedButtonCollapseState);
 			applySpeedButtonConfigState();
 		},
 		videoSrcChange() {
@@ -570,26 +574,11 @@ export default {
 				speedRevision++;
 				if (videoPlayer.videoStream) startingSpeeds.delete(videoPlayer.videoStream);
 			}
-			const oldSpeedButtons = oldConfig["player.ui.speedButtons"] ?? config.get("player.ui.speedButtons");
-			const newSpeedButtons = newConfig["player.ui.speedButtons"] ?? config.get("player.ui.speedButtons");
-			const hasUpdate =
-				oldSpeedButtons.join(",") !== newSpeedButtons.join(",") ||
-				oldConfig["player.ui.collapseSpeedButtons"] !== newConfig["player.ui.collapseSpeedButtons"] ||
+			if (
+				oldConfig["player.ui.speedButtons"] !== newConfig["player.ui.speedButtons"] ||
 				oldConfig["player.ui.showPitchButton"] !== newConfig["player.ui.showPitchButton"] ||
-				oldConfig["player.ui.enableSpeedSlider"] !== newConfig["player.ui.enableSpeedSlider"] ||
-				oldConfig["player.ui.speedSliderWheelMode"] !== newConfig["player.ui.speedSliderWheelMode"] ||
-				oldConfig["player.ui.speedSliderStep"] !== newConfig["player.ui.speedSliderStep"] ||
-				oldConfig["player.ui.functionButtons.collapseButtons"] !== newConfig["player.ui.functionButtons.collapseButtons"] ||
-				widgets.some(({ button }) => oldConfig[button] !== newConfig[button]) ||
-				oldConfig["player.ui.functionButtons.enableRotateButton"] !== newConfig["player.ui.functionButtons.enableRotateButton"] ||
-				oldConfig["player.ui.functionButtons.enableMirrorButton"] !== newConfig["player.ui.functionButtons.enableMirrorButton"] ||
-				oldConfig["player.ui.functionButtons.enableScreenshotButton"] !==
-					newConfig["player.ui.functionButtons.enableScreenshotButton"] ||
-				oldConfig["player.ui.enableVolumeBooster"] !== newConfig["player.ui.enableVolumeBooster"] ||
-				oldConfig["other.playerNetworkSpeed.mode"] !== newConfig["other.playerNetworkSpeed.mode"] ||
-				oldConfig["other.playerNetworkSpeed.trackPageTraffic"] !== newConfig["other.playerNetworkSpeed.trackPageTraffic"];
-
-			if (hasUpdate) {
+				oldConfig["player.ui.enableSpeedSlider"] !== newConfig["player.ui.enableSpeedSlider"]
+			) {
 				applySpeedButtonConfigState();
 			}
 			return false;

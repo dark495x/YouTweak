@@ -21,6 +21,7 @@ export const videoPlayer = {
 		  }),
 	controls: null as null | HTMLDivElement,
 	buttonBar: null as null | HTMLDivElement,
+	requestLayout: undefined as (() => void) | undefined,
 	videoStream: null as null | HTMLVideoElement,
 	playerApi: null as null,
 };

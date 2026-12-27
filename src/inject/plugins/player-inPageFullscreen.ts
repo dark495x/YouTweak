@@ -1,8 +1,10 @@
+import { watchVideoId } from "../../util/watchVideoId";
+import { site } from "../shared/site";
 import { i18n } from "../i18n";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
-import { touchPlayer } from "../util/helper";
+import { keepPlayerFocus, touchPlayer } from "../util/helper";
 
 const BODY_ACTIVE_CLASS = "yttweak-player-in-page-fullscreen";
 const BODY_BUTTON_VISIBLE_CLASS = "yttweak-show-in-page-fullscreen-button";
@@ -13,8 +15,7 @@ let layoutFrame = 0;
 let theaterRefreshTimer = 0;
 
 function isWatchPage() {
-	const { pathname, searchParams } = new URL(window.location.href);
-	return pathname === "/watch" && searchParams.has("v");
+	return location.pathname === "/watch" && !!watchVideoId(location.href);
 }
 
 function cancelPendingLayoutRefresh() {
@@ -67,8 +68,13 @@ function setInPageFullscreen(active: boolean) {
 	if (active && !isWatchPage()) return;
 
 	document.body.classList.toggle(BODY_ACTIVE_CLASS, active);
+	document.dispatchEvent(new Event("yttweak-in-page-fullscreen-change"));
 	inPageFullscreenButton?.classList.toggle("yttweak-in-page-fullscreen-active", active);
 	inPageFullscreenButton?.setAttribute("aria-pressed", String(active));
+	if (site.mobile) {
+		window.dispatchEvent(new Event("resize"));
+		return;
+	}
 
 	layoutFrame = window.requestAnimationFrame(() => {
 		layoutFrame = 0;
@@ -92,16 +98,21 @@ export function toggleInPageFullscreen() {
 
 export function mountInPageFullscreenButton() {
 	const bar = videoPlayer.buttonBar;
+	if (site.mobile && (!bar || !isWatchPage())) {
+		inPageFullscreenButton?.remove();
+		return;
+	}
 	if (bar && inPageFullscreenButton) {
 		if (inPageFullscreenButton.parentElement !== bar) bar.append(inPageFullscreenButton);
 		return;
 	}
 	const fullscreenButton = videoPlayer.player?.querySelector<HTMLButtonElement>(".ytp-right-controls .ytp-fullscreen-button");
 	const fullscreenIcon = fullscreenButton?.querySelector<SVGElement>("svg");
-	if (!fullscreenButton || !fullscreenIcon) return;
+	if (!site.mobile && (!fullscreenButton || !fullscreenIcon)) return;
 
 	if (!inPageFullscreenButton) {
 		inPageFullscreenButton = document.createElement("button");
+		inPageFullscreenButton.addEventListener("mousedown", keepPlayerFocus);
 		inPageFullscreenButton.type = "button";
 		inPageFullscreenButton.className = `ytp-button ${BUTTON_CLASS}`;
 		inPageFullscreenButton.title = i18n.in_page_fullscreen;
@@ -110,7 +121,7 @@ export function mountInPageFullscreenButton() {
 
 		const iconFrame = document.createElement("span");
 		iconFrame.className = `${BUTTON_CLASS}-icon`;
-		iconFrame.append(fullscreenIcon.cloneNode(true));
+		if (!site.mobile && fullscreenIcon) iconFrame.append(fullscreenIcon.cloneNode(true));
 		inPageFullscreenButton.append(iconFrame);
 		inPageFullscreenButton.onclick = (event) => {
 			event.preventDefault();
@@ -121,7 +132,7 @@ export function mountInPageFullscreenButton() {
 	}
 
 	if (bar) bar.append(inPageFullscreenButton);
-	else fullscreenButton.before(inPageFullscreenButton);
+	else fullscreenButton?.before(inPageFullscreenButton);
 }
 
 function syncButtonVisibility() {
@@ -139,6 +150,12 @@ export default {
 					setInPageFullscreen(false);
 				}
 			});
+			if (site.mobile) {
+				document.addEventListener("yttweak-mobile-video-change", () => {
+					if (document.body.classList.contains(BODY_ACTIVE_CLASS)) setInPageFullscreen(false);
+				});
+				return;
+			}
 			window.addEventListener("yt-navigate-start", () => {
 				cancelPendingLayoutRefresh();
 				document.body.classList.remove(BODY_ACTIVE_CLASS);

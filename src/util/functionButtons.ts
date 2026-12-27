@@ -39,15 +39,20 @@ export type ButtonId = (typeof functionButtons)[number]["icon"];
 export function buttonSettings(target: Element) {
 	if (target.closest(".yttweak-music-controls .gain"))
 		return { tab: "player", panel: "player.functionButtons.extension", target: "player-volume-booster" };
-	if (target.closest(".yttweak-speed-buttons, .yttweak-shorts .speeds, .yttweak-music-controls .speed, .yttweak-pitch-toggle"))
+	if (
+		target.closest(
+			".yttweak-mobile-speed-toggle, .yttweak-speed-buttons, .yttweak-shorts .speeds, .yttweak-music-controls .speed, .yttweak-pitch-toggle",
+		)
+	)
 		return { tab: "player", panel: "player.playbackSpeed.tips.controls" };
 	const button = target.closest(
-		".yttweak-player-function-buttons > span, .yttweak-shorts .actions button, .yttweak-in-page-fullscreen-button",
+		".yttweak-player-function-buttons > button, .yttweak-shorts .actions button, .yttweak-in-page-fullscreen-button",
 	);
 	if (!button) return;
-	const id = functionButtons.find(
-		({ icon }) => button.classList.contains("yttweak-function-button-" + icon) || button.classList.contains(icon),
-	)?.icon;
+	const id =
+		button.getAttribute("data-button-id") ??
+		functionButtons.find(({ icon }) => button.classList.contains("yttweak-function-button-" + icon) || button.classList.contains(icon))
+			?.icon;
 	if (id === subtitleButton.icon) return subtitlePriorityRoute;
 	const widget = widgets.find((item) => item.id === id);
 	if (widget) return { tab: "other", panel: "other.widgets.title", target: widget.key };

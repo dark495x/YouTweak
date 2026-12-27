@@ -59,4 +59,36 @@ body.yttweak-player-in-page-fullscreen {
 			max-height: 100dvh !important;
 		}
 	}
+	&.yttweak-mobile {
+		overflow: hidden;
+		&::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			background: black;
+			z-index: 500;
+		}
+		#player-container-id {
+			position: fixed !important;
+			inset: 0 0 auto !important;
+			z-index: 501 !important;
+			background: black;
+			width: 100vw !important;
+			height: calc(100dvh - var(--yttweak-mobile-bar-height, 50px) - 16px - env(safe-area-inset-bottom)) !important;
+			#player,
+			#movie_player,
+			.html5-video-container {
+				width: 100% !important;
+				height: 100% !important;
+				padding: 0 !important;
+				box-sizing: border-box;
+			}
+			video {
+				inset: 0 !important;
+				width: 100% !important;
+				height: 100% !important;
+				object-fit: contain;
+			}
+		}
+	}
 }

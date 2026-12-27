@@ -4,16 +4,14 @@ import config from "../config";
 import { activePlayer, videoPlayer } from "../shared/player";
 import { readPlaybackValue, savePlaybackValue } from "../shared/playbackMemory";
 import { ensureAudioChain, getConfiguredMultiplier, nextVolumeMultiplier, releaseAudioChain, type BoosterAction } from "../shared/audio";
-import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
+import { createBox, createFunctionButton, updateFunctionButtons, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";
 
 import type { Plugin } from "../types";
 
-const BODY_CONTROL_CLASS = "yttweak-player-enable-volume-booster";
 const GAIN_KEY = "YTTweak-YouTube-gain";
 
-let boosterButton: HTMLSpanElement | null = null;
-let boosterControlVisible = false;
+let boosterButton: HTMLButtonElement | null = null;
 // This tab's live gain. Unity is off, even if the saved preset is below 1×.
 let currentMultiplier = 1;
 let rememberedMultiplier: number | undefined;
@@ -34,17 +32,6 @@ export function getBoosterState() {
 			config.get("player.settings.allowVolumeReduction"),
 		),
 	};
-}
-
-function setBoosterControlVisible(visible: boolean) {
-	document.body.classList.toggle(BODY_CONTROL_CLASS, visible);
-
-	if (boosterControlVisible === visible) {
-		return;
-	}
-
-	boosterControlVisible = visible;
-	updateFuncBtnStatus(visible);
 }
 
 function updateButtonState() {
@@ -101,10 +88,7 @@ function mountBoosterButton() {
 	}
 
 	if (!boosterButton) {
-		boosterButton = document.createElement("span");
-		boosterButton.className = "yttweak-function-button-volume-booster";
-		boosterButton.setAttribute("role", "button");
-		boosterButton.setAttribute("aria-label", i18n.toggle_booster);
+		boosterButton = createFunctionButton("volume-booster", i18n.toggle_booster);
 		boosterButton.onclick = (event) => {
 			event.preventDefault();
 			event.stopPropagation();
@@ -125,9 +109,9 @@ function mountBoosterButton() {
 
 	if (boosterButton.parentElement !== yttBtnBox) {
 		yttBtnBox.appendChild(boosterButton);
+		updateFunctionButtons();
 	}
 
-	updateFunctionButtonCollapseAnchor();
 	updateButtonState();
 }
 
@@ -142,16 +126,7 @@ function initPlayer(signal: AbortSignal) {
 export default {
 	"player.ui.enableVolumeBooster": {
 		initPlayer,
-		enable() {
-			setBoosterControlVisible(true);
-			mountBoosterButton();
-		},
-		disable() {
-			setBoosterControlVisible(false);
-		},
 		videoSrcChange() {
-			setBoosterControlVisible(config.get("player.ui.enableVolumeBooster"));
-			mountBoosterButton();
 			void syncBoosterState();
 		},
 	},

@@ -1,10 +1,10 @@
 import { i18n } from "../i18n";
 import { createPitchButton } from "./pitch";
 import { watchVideoId } from "@/util/watchVideoId";
-import { getPlaybackChannel } from "./helper";
 import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
+import { getPlaybackChannel, keepPlayerFocus } from "./helper";
 import config from "../config";
 import { currentShortResponse, shortsPlayer } from "../shared/player";
 import {
@@ -53,6 +53,7 @@ function syncActionButtons(bar: HTMLElement) {
 function createToolbar() {
 	const bar = document.createElement("div");
 	bar.className = "yttweak-shorts";
+	bar.addEventListener("mousedown", keepPlayerFocus);
 	const speed = document.createElement("div");
 	speed.className = "speeds";
 	const rates = document.createElement("div");

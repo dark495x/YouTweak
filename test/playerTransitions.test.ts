@@ -87,7 +87,13 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 			head: new Control(),
 			createElement: () => new Control(),
 		}),
-		window: Object.assign(new EventTarget(), { location: new URL(url), clearTimeout, setTimeout: () => 1 }),
+		window: Object.assign(new EventTarget(), {
+			location: new URL(url),
+			clearTimeout,
+			setTimeout: () => 1,
+			setInterval: () => 1,
+			clearInterval() {},
+		}),
 		HTMLMediaElement: { HAVE_FUTURE_DATA: 3, HAVE_METADATA: 1 },
 		Element: Control,
 		getComputedStyle: (el: object) => el,
@@ -140,20 +146,20 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	strip.append(icon, other);
 	let actions = 0;
 	Object.assign(icon, {
-		closest: (selector: string) => (selector.includes("body") ? strip : selector === "span" ? icon : null),
+		closest: (selector: string) => (selector.includes("body") ? strip : selector === "button" ? icon : null),
 		onclick: (event: PointerEvent) => {
 			assert.equal(event.type, "pointerup");
 			actions++;
 		},
 	});
 	watchPlayerControlTaps(binding.signal);
-	function dispatch(type: string, target: Control = icon, pointerType = "touch", detail = 1, pointerId = 1) {
+	function dispatch(type: string, target: Control = icon, pointerType = "touch", detail = 1, pointerId = 1, clientY = 570) {
 		let stopped = false;
-		for (const listener of getEventListeners(document, type)) {
+		for (const listener of getEventListeners(type === "click" ? window : document, type)) {
 			listener({
 				type,
 				clientX: 152,
-				clientY: 570,
+				clientY,
 				target,
 				pointerType,
 				pointerId,
@@ -168,6 +174,17 @@ test("touch controls use pointerup with or without a compatibility click and pre
 		return stopped;
 	}
 	Object.assign(other, { pointerEvents: "auto", offsetWidth: 0 });
+	// A native pull-down can deliver pointerup on the same control without a pointercancel.
+	dispatch("pointerdown");
+	dispatch("pointerup", icon, "touch", 1, 1, 790);
+	assert.equal(classes.size, 0);
+	assert.equal(actions, 0);
+	// Returning to the starting point after a drag is still not a tap.
+	dispatch("pointerdown");
+	dispatch("pointermove", icon, "touch", 1, 1, 790);
+	dispatch("pointerup");
+	assert.equal(classes.size, 0);
+	assert.equal(actions, 0);
 	assert.equal(dispatch("pointerdown"), true);
 	other.pointerEvents = "none";
 	dispatch("pointerup", icon, "touch", 1, 2);
@@ -196,6 +213,22 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	dispatch("pointerup");
 	assert.equal(actions, 2);
 	assert.equal(classes.size, 0);
+	// Opening the strip consumes the compatibility click, so dismiss the old panel on the first tap.
+	location.hostname = "m.youtube.com";
+	const { toggleMobilePanel } = await import("../src/inject/util/mobilePanels");
+	const volume = document.createElement("button");
+	const panel = document.createElement("div");
+	toggleMobilePanel("volume", volume, panel);
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert.equal(panel.hidden, true);
+	assert.equal(actions, 2);
+	toggleMobilePanel("volume", volume, panel);
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert.equal(panel.hidden, true);
+	assert.equal(actions, 3);
+	location.hostname = "www.youtube.com";
 	dispatch("pointerdown");
 	dispatch("pointercancel");
 	dispatch("pointerup");
@@ -256,8 +289,30 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert.equal(dispatch("pointerdown"), false);
 	assert.equal(dispatch("pointerup"), false);
 	assert.equal(dispatch("click"), true);
-	assert.equal(actions, 2);
+	assert.equal(actions, 3);
 	assert.equal(classes.size, 0);
+
+	// The touch slider yields an overflowing track to native horizontal scrolling.
+	location.href = "https://m.youtube.com/watch?v=AAAAAAAAAAA";
+	const track = { scrollWidth: 672, clientWidth: 362 };
+	Object.assign(icon, {
+		closest: (selector: string) =>
+			selector.includes("body")
+				? strip
+				: selector.includes(".yttweak-speed-button-track")
+					? track
+					: selector === "button"
+						? icon
+						: null,
+	});
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert.equal(actions, 4);
+	assert.equal(dispatch("click"), true);
+	assert.equal(actions, 4);
+
 	dispatch("pointerdown");
 	dispatch("pointerup");
 	strip.isConnected = false;
@@ -367,7 +422,7 @@ test("resizing adjacent controls measures both strips without expanding them or 
 			},
 		});
 	}
-	track.append(new Control(), new Control(), Object.assign(new Control(), { display: "none" }));
+	track.append(new Control(), new Control(), Object.assign(new Control(), { hidden: true }));
 	functions.append(new Control(), new Control());
 	speed.append(track, pitch);
 	left.append(functions);
@@ -1126,6 +1181,8 @@ test("mini-player applies the return button setting live and floats again after 
 });
 
 test("the below-player bar reuses buttons and restores the native toolbar in fullscreen and on disable", async (t) => {
+	const binding = new AbortController();
+	t.after(() => binding.abort());
 	const primary = new Control();
 	const below = { before: (bar: Control) => primary.append(bar) };
 	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", (selector) => (selector.endsWith("#below") ? below : null));
@@ -1139,9 +1196,7 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	const controls = new Control();
 	controls.append(left);
 	Object.assign(videoPlayer, { controls, player: controls });
-	const binding = new AbortController();
 	t.after(() => {
-		binding.abort();
 		config.config = previous;
 		videoPlayer.player = videoPlayer.controls = null;
 		Reflect.deleteProperty(globalThis, "MutationObserver");
@@ -1156,6 +1211,15 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	plugin.initPlayer(binding.signal);
 	const buttons = primary.firstChild.querySelector(".yttweak-player-function-buttons");
 	assert.ok(buttons);
+	Object.assign(globalThis, { MouseEvent: Event });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "MouseEvent");
+	});
+	const wake = t.mock.fn();
+	controls.addEventListener("mousemove", wake);
+	const { touchPlayer } = await import("../src/inject/util/helper");
+	assert.equal(touchPlayer(), true);
+	assert.equal(wake.mock.callCount(), 1);
 	assert.equal(shouldCollapsePlayerControls("always"), false);
 	Object.assign(document, { fullscreenElement: controls });
 	document.dispatchEvent(new Event("fullscreenchange"));
@@ -1169,4 +1233,327 @@ test("the below-player bar reuses buttons and restores the native toolbar in ful
 	plugin.disable();
 	assert.equal(left.firstChild, buttons);
 	assert.equal(primary.children.length, 0);
+});
+
+test("a pull-down on a speed button neither selects it nor drags the slider", async (t) => {
+	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	// The slider installs document handlers once per page.
+	const { default: plugins } = await import(new URL("../src/inject/plugins/player-speedButton.ts?touch", import.meta.url).href);
+	const previous = config.config;
+	const binding = new AbortController();
+	const bar = new Control();
+	Object.assign(videoPlayer, { buttonBar: bar, videoStream: video, player: Object.assign(new Control(), { setPlaybackRate() {} }) });
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.player = videoPlayer.videoStream = videoPlayer.buttonBar = null;
+	});
+	config.config = {
+		...previous,
+		"player.ui.enableSpeedButtons": true,
+		"player.ui.enableSpeedSlider": true,
+		"player.ui.showPitchButton": false,
+		"player.ui.speedButtons": [1, 2],
+		"player.settings.saveSpeed": false,
+		"player.settings.saveSpeedByChannel": false,
+	};
+	plugins["player.ui.enableSpeedButtons"].initPlayer(binding.signal);
+	const strip = bar.querySelector(".yttweak-speed-buttons")!;
+	const button = Object.assign(new Control(), {
+		closest: (selector: string) => (selector === ".yttweak-speed-button" ? button : null),
+		getAttribute: () => "2",
+	});
+	function touch(type: string, clientX: number, clientY: number) {
+		const event = Object.assign(new Event(type, { cancelable: true }), {
+			pointerType: "touch",
+			isPrimary: true,
+			button: 0,
+			pointerId: 1,
+			clientX,
+			clientY,
+		});
+		Object.defineProperty(event, "target", { value: button });
+		for (const listener of getEventListeners(type === "pointerdown" ? strip : document, type)) listener(event);
+		return event.defaultPrevented;
+	}
+	touch("pointerdown", 400, 300);
+	assert.equal(touch("pointermove", 404, 304), false);
+	assert.equal(touch("pointermove", 412, 345), false);
+	assert.equal(touch("pointermove", 620, 480), false);
+	assert.equal(touch("pointerup", 620, 480), false);
+	assert.equal(video.playbackRate, 1);
+	touch("pointerdown", 400, 300);
+	assert.equal(touch("pointermove", 450, 303), true);
+	touch("pointerup", 450, 303);
+	assert.equal(video.playbackRate, 1.5);
+	touch("pointerdown", 400, 300);
+	touch("pointerup", 400, 300);
+	assert.equal(video.playbackRate, 2);
+});
+
+test("mobile uses the shared below-player toolbar even with the desktop option off and no native controls", async (t) => {
+	let target: (Control & { prepend: (bar: Control) => void }) | undefined;
+	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", (selector) =>
+		selector === "ytm-watch .watch-below-the-player" ? target : null,
+	);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: plugins } = await import("../src/inject/plugins/player-buttonBar");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	const binding = new AbortController();
+	let resize: (entries: { contentRect: { height: number; width: number } }[]) => void;
+	const layoutChanged = () => document.dispatchEvent(new Event("yttweak-in-page-fullscreen-change"));
+	const disconnect = t.mock.fn();
+	Object.assign(globalThis, {
+		MutationObserver: class {
+			observe() {}
+			disconnect() {}
+		},
+		ResizeObserver: class {
+			constructor(callback: typeof resize) {
+				resize = callback;
+			}
+			observe() {}
+			disconnect = disconnect;
+		},
+	});
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.player = null;
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+	});
+	config.config = { ...previous, "player.ui.buttonsBelowPlayer": false };
+	Object.assign(videoPlayer, { controls: null, player: new Control() });
+	const plugin = plugins["player.ui.buttonsBelowPlayer"];
+	plugin.initPlayer(binding.signal);
+	const bar = videoPlayer.buttonBar;
+	assert.equal(bar?.id, "yttweak-button-bar");
+	assert.ok(bar?.querySelector(".yttweak-player-function-buttons"));
+	const { getButtonTrackWidth } = await import("../src/inject/util/playerControlCollapse");
+	assert.equal(getButtonTrackWidth(bar!, "auto", { getPropertyValue: () => "" } as unknown as CSSStyleDeclaration), 0);
+	target = Object.assign(new Control(), {
+		prepend(this: Control, bar: Control) {
+			this.append(bar);
+		},
+	});
+	plugin.initWatchMetadata();
+	plugin.videoSrcChange();
+	plugin.disable();
+	assert.equal(target.children.length, 1);
+	assert.equal(target.firstChild, bar);
+	assert.equal(videoPlayer.player?.querySelector(".yttweak-player-function-buttons"), undefined);
+	document.body.classList.contains = (name) => name === "yttweak-player-in-page-fullscreen";
+	layoutChanged();
+	assert.equal(document.body.firstChild, bar);
+	assert.equal(target.children.length, 0);
+	document.body.classList.contains = () => false;
+	layoutChanged();
+	assert.equal(target.firstChild, bar);
+	assert.equal(document.body.children.length, 0);
+	const toggle = t.mock.method(bar!.classList, "toggle");
+	const reserve = t.mock.method(document.body.style, "setProperty");
+	const clearHeight = t.mock.method(document.body.style, "removeProperty");
+	resize!([{ contentRect: { height: 100, width: 410 } }]);
+	assert.equal(reserve.mock.callCount(), 0);
+	document.body.classList.contains = (name) => name === "yttweak-player-in-page-fullscreen";
+	layoutChanged();
+	resize!([{ contentRect: { height: 0, width: 410 } }]);
+	document.body.classList.contains = () => false;
+	layoutChanged();
+	assert.deepEqual(clearHeight.mock.calls.at(-1)?.arguments, ["--yttweak-mobile-bar-height"]);
+	assert.deepEqual(
+		reserve.mock.calls.map((call) => call.arguments),
+		[
+			["--yttweak-mobile-bar-height", "100px"],
+			["--yttweak-mobile-bar-height", "0px"],
+		],
+	);
+	assert.deepEqual(
+		toggle.mock.calls.filter((call) => call.arguments[0] === "has-controls").map((call) => call.arguments),
+		[
+			["has-controls", true],
+			["has-controls", false],
+		],
+	);
+	await t.test("only the speed icon stays in the first row until all enabled controls fit", (t) => {
+		const toolbar = Object.assign(bar as unknown as Control, {
+			paddingLeft: "8px",
+			paddingRight: "8px",
+			columnGap: "6px",
+			clientWidth: 426,
+		});
+		const icon = bar!.querySelector<HTMLButtonElement>(".yttweak-mobile-speed-toggle")!;
+		const functions = toolbar.querySelector(".yttweak-player-function-buttons")!;
+		const speeds = toolbar.querySelector(".yttweak-speed-buttons") ?? new Control();
+		const track = Object.assign(new Control(), { className: "yttweak-speed-button-track" });
+		const pitch = Object.assign(new Control(), { className: "yttweak-pitch-toggle", width: "40px" });
+		pitch.getBoundingClientRect = () => ({ ...toolbar.getBoundingClientRect(), width: 0 });
+		const fullscreen = Object.assign(new Control(), { className: "yttweak-in-page-fullscreen-button", offsetWidth: 42 });
+		const enabled = t.mock.method(document.body, "hasAttribute", (name: string) => name === "yttweak-enable-speed-button");
+		for (const group of [functions, speeds]) {
+			Object.assign(group, {
+				offsetWidth: 200,
+				paddingLeft: "4px",
+				paddingRight: "4px",
+				getPropertyValue: (key: string) =>
+					key === "--yttweak-button-width" ? (group === speeds ? "48px" : "40px") : group === speeds ? "2px" : "1px",
+			});
+		}
+		functions.replaceChildren(...Array.from({ length: 7 }, () => new Control()));
+		track.append(...Array.from({ length: 4 }, () => new Control()));
+		speeds.className = "yttweak-speed-buttons";
+		speeds.replaceChildren(track, pitch);
+		toolbar.append(speeds, fullscreen);
+		function measure(width: number) {
+			toolbar.clientWidth = width;
+			resize([{ contentRect: { width: width - 16, height: 50 } }]);
+			for (const frame of video.frames.values()) frame(0);
+			video.frames.clear();
+		}
+		measure(426);
+		assert.equal(icon.hidden, false);
+		assert.equal(icon.ariaExpanded, "false");
+		icon.onclick!(new Event("click") as PointerEvent);
+		assert.equal(icon.ariaExpanded, "true");
+		icon.onclick!(new Event("click") as PointerEvent);
+		assert.equal(icon.ariaExpanded, "false");
+		// 294px of functions + 246px of speeds and pitch + 42px fullscreen + 28px gaps and padding.
+		measure(609);
+		assert.equal(icon.hidden, false);
+		measure(610);
+		assert.equal(icon.hidden, true);
+		Object.assign(speeds, { borderLeftWidth: "1px", borderRightWidth: "1px" });
+		measure(611);
+		assert.equal(icon.hidden, false);
+		measure(612);
+		assert.equal(icon.hidden, true);
+		Object.assign(pitch, { marginLeft: "3px", marginRight: "5px" });
+		measure(619);
+		assert.equal(icon.hidden, false);
+		measure(620);
+		assert.equal(icon.hidden, true);
+		Object.assign(pitch, { display: "none" });
+		measure(572);
+		assert.equal(icon.hidden, true);
+		measure(390);
+		assert.equal(icon.hidden, false);
+		enabled.mock.mockImplementation(() => false);
+		measure(391);
+		assert.equal(icon.hidden, true);
+	});
+	await t.test("the narrow grip handles muted autoplay and mouse drags without competing with native touch", async (t) => {
+		let autoplay = true;
+		Object.assign(videoPlayer.player!, { isMutedByMutedAutoplay: () => autoplay });
+		Object.assign(window, { innerHeight: 1069, scrollY: 0 });
+		const grip = Object.assign(bar!.querySelector(".yttweak-fullscreen-grip")!, { offsetHeight: 22, setPointerCapture() {} });
+		const preview = { currentTime: 0, pause() {}, reverse: t.mock.fn(), cancel: t.mock.fn(), onfinish: () => {} };
+		const container = Object.assign(new Control(), { animate: () => ({ ...preview }), requestFullscreen: t.mock.fn(async () => {}) });
+		Object.assign(document, { getElementById: (id: string) => (id === "player-container-id" ? container : null) });
+		const classes = new Set<string>();
+		const watch = {
+			classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) },
+			animate: () => preview,
+		};
+		Object.assign(bar!, { closest: (selector: string) => (selector === "ytm-watch" ? watch : null) });
+		const preventDefault = t.mock.fn();
+		const stopPropagation = t.mock.fn();
+		async function dispatch(type: string, y: number, pointerType = "touch", x = 184) {
+			for (const listener of getEventListeners(bar!, type)) {
+				await listener({
+					target: grip,
+					isPrimary: true,
+					button: 0,
+					pointerId: 1,
+					pointerType,
+					clientX: x,
+					clientY: y,
+					touches: [{}],
+					cancelable: true,
+					preventDefault,
+					stopPropagation,
+				});
+			}
+		}
+		await dispatch("pointerdown", 266);
+		await dispatch("touchstart", 266);
+		assert.equal(stopPropagation.mock.callCount(), 1);
+		await dispatch("pointermove", 320);
+		assert.equal(preview.currentTime, 54);
+		assert.equal(classes.has("yttweak-pulling"), true);
+		await dispatch("touchmove", 320);
+		assert.equal(preventDefault.mock.callCount(), 1);
+		await dispatch("pointerup", 320);
+		await dispatch("touchend", 320);
+		assert.equal(getEventListeners(bar!, "touchmove").length, 0);
+		assert.equal(preview.reverse.mock.callCount(), 2);
+		preview.onfinish();
+		assert.equal(classes.has("yttweak-pulling"), false);
+		await dispatch("pointerdown", 266);
+		await dispatch("pointermove", 300);
+		window.innerHeight = 1500;
+		await dispatch("pointermove", 2000);
+		assert.equal(preview.currentTime, 1069);
+		window.innerHeight = 1069;
+		await dispatch("pointermove", 264);
+		await dispatch("pointerup", 264);
+		assert.equal(preview.cancel.mock.callCount(), 4);
+		await dispatch("pointerdown", 266);
+		await dispatch("pointermove", 270, "touch", 225);
+		await dispatch("pointermove", 455);
+		await dispatch("pointerup", 455);
+		assert.equal(container.requestFullscreen.mock.callCount(), 0);
+		for (const [muted, pointer, count] of [
+			[true, "touch", 1],
+			[false, "touch", 1],
+			[false, "mouse", 2],
+		] as const) {
+			autoplay = muted;
+			await dispatch("pointerdown", 266, pointer);
+			await dispatch("pointermove", 446, pointer);
+			await dispatch("pointerup", 446, pointer);
+			assert.equal(container.requestFullscreen.mock.callCount(), count);
+			assert.equal(classes.has("yttweak-pulling"), false);
+		}
+		await dispatch("pointerdown", 266);
+		await dispatch("touchstart", 266);
+		assert.equal(getEventListeners(bar!, "touchmove").length, 0);
+		assert.equal(stopPropagation.mock.callCount(), 1);
+	});
+	binding.abort();
+	assert.equal(disconnect.mock.callCount(), 1);
+	assert.equal(target.children.length, 0);
+	assert.equal(videoPlayer.buttonBar, null);
+});
+
+test("mobile panels switch exclusively and release outside-click handlers on dismissal", async (t) => {
+	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	Object.assign(globalThis, { Node: Control });
+	const { closeMobilePanel, toggleMobilePanel } = await import("../src/inject/util/mobilePanels");
+	t.after(() => {
+		closeMobilePanel();
+		Reflect.deleteProperty(globalThis, "Node");
+	});
+	const trigger = document.createElement("button");
+	const panel = document.createElement("div");
+	const close = t.mock.fn();
+	toggleMobilePanel("subtitle", trigger, panel, close);
+	const volume = document.createElement("button");
+	toggleMobilePanel("volume", volume, panel);
+	assert.equal(close.mock.callCount(), 1);
+	assert.equal(trigger.ariaExpanded, "false");
+	assert.equal(panel.hidden, false);
+	closeMobilePanel("speed");
+	assert.equal(volume.ariaExpanded, "true");
+	document.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+	assert.equal(panel.hidden, true);
+	assert.equal(volume.ariaExpanded, "false");
+	toggleMobilePanel("speed", trigger, panel);
+	document.dispatchEvent(new Event("click"));
+	assert.equal(trigger.ariaExpanded, "false");
+	assert.equal(getEventListeners(document, "click").length, 0);
+	assert.equal(getEventListeners(document, "keydown").length, 0);
 });

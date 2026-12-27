@@ -3,7 +3,9 @@
 .yttweak-player-function-buttons {
 	--yttweak-button-width: 42px;
 	--yttweak-button-gap: 3px;
-	display: none;
+	&:not([hidden]) {
+		display: flex;
+	}
 	align-items: center;
 	margin-top: var(--yt-delhi-pill-top-height, 12px);
 	height: var(--yt-delhi-pill-height, 48px);
@@ -15,10 +17,17 @@
 	box-sizing: border-box;
 	gap: var(--yttweak-button-gap);
 
-	span {
+	button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
 		width: var(--yttweak-button-width);
 		height: calc(var(--yt-delhi-pill-height, 48px) - 8px);
-		display: none;
+		&:not([hidden]) {
+			display: flex;
+		}
 		justify-content: center;
 		align-items: center;
 		position: relative;
@@ -108,7 +117,7 @@ body {
 		.yttweak-player-function-buttons {
 			gap: 0;
 
-			span {
+			button {
 				width: 0;
 				min-width: 0;
 				opacity: 0;
@@ -132,36 +141,12 @@ body {
 			&:focus-within:not(.yttweak-touch-controls *),
 			&:has(:focus-visible) {
 				gap: var(--yttweak-button-gap);
-				span {
+				button {
 					width: var(--yttweak-button-width);
 					opacity: 1;
 					transform: scale(1);
 					pointer-events: auto;
 				}
-			}
-		}
-	}
-
-	&.yttweak-player-enable-rotate-button {
-		.yttweak-player-function-buttons {
-			span.yttweak-function-button-rotate {
-				display: flex;
-			}
-		}
-	}
-
-	&.yttweak-player-enable-mirror-button {
-		.yttweak-player-function-buttons {
-			span.yttweak-function-button-mirror {
-				display: flex;
-			}
-		}
-	}
-
-	&.yttweak-player-enable-screenshot-button {
-		.yttweak-player-function-buttons {
-			span.yttweak-function-button-screenshot {
-				display: flex;
 			}
 		}
 	}

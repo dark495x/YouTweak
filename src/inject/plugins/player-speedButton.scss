@@ -36,9 +36,16 @@ div.yttweak-speed-buttons {
 		}
 	}
 
-	span.yttweak-speed-button {
+	button.yttweak-speed-button {
 		width: var(--yttweak-button-width);
-		display: none;
+		background: none;
+		border: 0;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		&:not([hidden]) {
+			display: flex;
+		}
 		justify-content: center;
 		align-items: center;
 		position: relative;
@@ -169,7 +176,7 @@ div.yttweak-speed-buttons {
 	}
 
 	&.yttweak-speed-slider-hide-buttons {
-		span.yttweak-speed-button {
+		button.yttweak-speed-button {
 			visibility: hidden;
 			pointer-events: none;
 		}
@@ -198,7 +205,7 @@ div.yttweak-speed-buttons {
 			transition: gap 180ms ease;
 		}
 
-		span.yttweak-speed-button {
+		button.yttweak-speed-button {
 			width: 0;
 			min-width: 0;
 			opacity: 0;
@@ -219,26 +226,17 @@ div.yttweak-speed-buttons {
 
 		&:hover:not(.yttweak-touch-controls *),
 		&.yttweak-tap-open,
+		&:has(:focus-visible),
 		&.yttweak-speed-slider-active {
 			.yttweak-speed-button-track {
 				gap: var(--yttweak-button-gap);
 			}
 
-			span.yttweak-speed-button {
+			button.yttweak-speed-button {
 				width: var(--yttweak-button-width);
 				opacity: 1;
 				transform: scale(1);
 				pointer-events: auto;
-			}
-		}
-	}
-}
-
-@each $speed in (0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 5, 10) {
-	body[yttweak-enable-speed-button~="#{$speed}"] {
-		div.yttweak-speed-buttons {
-			span.yttweak-speed-button[speed="#{$speed}"] {
-				display: flex;
 			}
 		}
 	}
