@@ -6,15 +6,17 @@ import type { videoPlayer } from "../../shared/player";
 async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number, signal: AbortSignal) {
 	const frames: Onset[] = [];
 	let low = 0,
-		mid = 0,
-		previous = [0, 0, 0];
+		mid = 0;
+	const previous = [0, 0, 0];
+	const energy = [0, 0, 0];
+	let pcm = new Float32Array(0);
 	const decoder = new AudioDecoder({
 		output(audio) {
 			try {
-				const pcm = new Float32Array(audio.numberOfFrames);
+				if (pcm.length < audio.numberOfFrames) pcm = new Float32Array(audio.numberOfFrames);
 				audio.copyTo(pcm, { planeIndex: 0, format: "f32-planar" });
-				for (let j = 0; j + 480 <= pcm.length; j += 480) {
-					const energy = [0, 0, 0];
+				for (let j = 0; j + 480 <= audio.numberOfFrames; j += 480) {
+					energy.fill(0);
 					for (let k = j; k < j + 480; k++) {
 						low += 0.02 * (pcm[k] - low);
 						mid += 0.2 * (pcm[k] - mid);
@@ -22,10 +24,13 @@ async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number, sign
 						energy[1] += (mid - low) ** 2;
 						energy[2] += (pcm[k] - mid) ** 2;
 					}
-					const levels = energy.map((x) => Math.sqrt(x));
-					const flux = levels.reduce((sum, x, b) => sum + Math.max(0, x - previous[b]) * (b === 0 ? 2 : 1), 0);
-					previous = levels;
-					frames.push([audio.timestamp / 1e6 + j / 48000, flux, levels[0]]);
+					let flux = 0;
+					for (let b = 0; b < energy.length; b++) {
+						const level = Math.sqrt(energy[b]);
+						flux += Math.max(0, level - previous[b]) * (b === 0 ? 2 : 1);
+						previous[b] = level;
+					}
+					frames.push([audio.timestamp / 1e6 + j / 48000, flux, previous[0]]);
 				}
 			} finally {
 				audio.close();

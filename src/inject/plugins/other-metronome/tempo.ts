@@ -102,7 +102,7 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 	// Keep the local detector responsive, but let the subdivision vote see
 	// the full live history when a short fill masks one of the layers.
 	const end = frames.at(-1)?.[0];
-	const grid = onsetPulse(live && end !== undefined ? frames.filter((f) => f[0] >= end - 30) : frames, live);
+	const grid = onsetPulse(live && end !== undefined && frames[0][0] < end - 30 ? frames.filter((f) => f[0] >= end - 30) : frames, live);
 	return foldTempo(live && frames.length >= 8 ? subdivisionPulse(frames, grid) ?? grid : grid);
 }
 
@@ -115,29 +115,39 @@ function onsetPulse(frames: Onset[], live: boolean): BeatGrid | null {
 	if (frames.length < 8) return null;
 	const start = frames[0][0];
 	const end = frames.at(-1)![0];
+	if (end - start < 6) return null;
 	const mean = frames.reduce((s, f) => s + f[1], 0) / frames.length;
 	const peaks = frames.filter(([, x], i) => x > mean * (live ? 1.5 : 2.2) && x > frames[i - 1]?.[1] && x >= frames[i + 1]?.[1]);
-	if (end - start < 6) return null;
 	if (peaks.length < 8) return live ? bassPulse(frames) : null;
 	let best: BeatGrid | null = null;
 	let contrast = 0;
 	const scores = new Float64Array(841);
 	const phases = new Float64Array(841);
+	// All candidates reuse the same onset weights and fit in the slowest (60 BPM) grid.
+	const weights = peaks.map(([, x]) => Math.min(x / mean, live ? 6 : 18));
+	const bins = new Float64Array(Math.round(1 / 0.012));
 	for (let k = 240; k <= 840; k++) {
 		const period = 240 / k;
-		const bins = new Float64Array(Math.round(period / 0.012));
-		for (const [t, x] of peaks) {
-			const j = Math.round(((t - start) / period) * bins.length);
-			for (let d = -2; d <= 2; d++)
-				bins[(j + d + bins.length) % bins.length] += (3 - Math.abs(d)) * Math.min(x / mean, live ? 6 : 18);
+		const size = Math.round(period / 0.012);
+		bins.fill(0, 0, size);
+		for (let i = 0; i < peaks.length; i++) {
+			let j = (Math.round(((peaks[i][0] - start) / period) * size) + size - 2) % size;
+			for (let d = -2; d <= 2; d++) {
+				bins[j] += (3 - Math.abs(d)) * weights[i];
+				if (++j === size) j = 0;
+			}
 		}
-		const max = Math.max(...bins);
+		let peak = 0;
+		for (let i = 1; i < size; i++) if (bins[i] > bins[peak]) peak = i;
+		const max = bins[peak];
 		const score = (max * Math.sqrt(period)) / (end - start);
 		scores[k] = score;
-		phases[k] = start + (bins.indexOf(max) * period) / bins.length;
+		phases[k] = start + (peak * period) / size;
 		if (!best || score > best[1]) {
 			best = [k / 4, score, phases[k]];
-			contrast = (max * bins.length) / bins.reduce((sum, v) => sum + v, 0);
+			let sum = 0;
+			for (let i = 0; i < size; i++) sum += bins[i];
+			contrast = (max * size) / sum;
 		}
 	}
 	// A busy but unmetered passage also scores highly. Demand a peak above its own background.

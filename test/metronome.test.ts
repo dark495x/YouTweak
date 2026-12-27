@@ -119,6 +119,21 @@ test("short or silent audio cannot lock the clock", () => {
 	assert.equal(detectTempo(Array.from({ length: 1000 }, (_, i) => [i / 100, 0, 0])), null);
 });
 
+test("phase weights wrap both ends of the shortest and longest beat grids", () => {
+	for (const period of [30, 100]) {
+		for (const phase of [1, period - 1]) {
+			const frames: Onset[] = Array.from({ length: 2400 }, (_, i) => [30 + i / 100, 0, 0]);
+			for (let i = phase; i < frames.length; i += period) frames[i][1] = frames[i][2] = 1;
+			for (const live of [false, true]) {
+				const grid = detectTempo(frames, live);
+				assert.ok(grid);
+				assert.equal(grid[0], 6000 / period);
+				assert.ok(Math.abs(grid[2] - 30 - phase / 100) < 0.006);
+			}
+		}
+	}
+});
+
 test("a regular bass pulse survives dense broadband attacks after a seek", () => {
 	const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => {
 		const phase = (i * 135) % 6000;

@@ -23,8 +23,8 @@ export function mount(
 	const fft = ctx.createAnalyser();
 	fft.fftSize = 2048;
 	fft.smoothingTimeConstant = 0;
-	const bins = new Float32Array(fft.frequencyBinCount);
 	const prev = new Float32Array(300);
+	const bins = new Float32Array(prev.length);
 
 	const frames: Onset[] = [];
 	function sample(time: number) {
@@ -82,6 +82,7 @@ export function mount(
 	}
 
 	function showAutoMeter(signature: string) {
+		if (meter.options[0].textContent === "✧ " + signature) return;
 		meter.options[0].textContent = "✧ " + signature;
 		meter.options[0].setAttribute("aria-label", i18n.metronome_auto + " " + signature);
 	}
@@ -118,9 +119,13 @@ export function mount(
 	};
 
 	function showPending(description: string) {
+		if (label.getAttribute("aria-label") === description) return;
 		label.textContent = "...";
 		label.setAttribute("aria-label", description);
 		status.removeAttribute("title");
+		dots.replaceChildren();
+		arm.style.transform = "";
+		activeDot = undefined;
 	}
 
 	function reset() {
@@ -132,13 +137,12 @@ export function mount(
 		checked = -1;
 		next = locked = bpm = origin = last = pendingTempo = 0;
 		showPending(i18n.metronome_waiting);
-		dots.replaceChildren();
-		arm.style.transform = "";
 	}
 	let buffered = false;
 	let calibration = 0;
 	let beats: number[] | undefined;
 	let activeDot: Element | undefined;
+	let displayedPeriod = 0;
 	function update() {
 		const t = video.currentTime,
 			rate = video.playbackRate;
@@ -147,7 +151,6 @@ export function mount(
 			next = 0;
 			if (video.seeking || t < last || t - last > 0.3) reset();
 			last = t;
-			if (!bpm && label.textContent !== "...") showPending(i18n.metronome_waiting);
 			return;
 		}
 		if (t === last) return;
@@ -155,9 +158,12 @@ export function mount(
 		// The graph renders ahead of playback. Timestamp the centre of the FFT window in media time.
 		const renderTime = t + ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * rate;
 		sample(renderTime - (fft.fftSize * rate) / (2 * ctx.sampleRate));
-		while (frames[0][0] < t - 44) frames.shift();
 		if (t - checked >= (bpm ? 1 : 0.5)) {
 			checked = t;
+			// Only the tempo checks consume the history. Trim it in batches instead of on every audio tick.
+			let expired = 0;
+			while (expired < frames.length && frames[expired][0] < t - 44) expired++;
+			if (expired) frames.splice(0, expired);
 			const segment = segments.find((s) => s.start <= t && t < s.end);
 			const cached = segment?.grid;
 			// A short live sample can miss alternate beats. Allow a longer fit to correct it.
@@ -210,48 +216,51 @@ export function mount(
 			} else if (t - locked > 5) bpm = 0;
 		}
 		if (!bpm) {
-			if (label.getAttribute("aria-label") !== i18n.metronome_listening) {
-				showPending(i18n.metronome_listening);
-				dots.replaceChildren();
-				arm.style.transform = "";
-			}
+			if (t === checked) showPending(i18n.metronome_listening);
 			return;
 		}
 		const basePeriod = 60 / bpm;
 		const period = basePeriod / playbackFactor(bpm, rate, factor);
-		const beat = (t - origin - beatShift(beats, t, basePeriod)) / period;
 		const { count, unit, accents } = meters[signature];
-		const parts = +division.value || unit;
-		const position = (beat - offset) * unit;
-		const active = ((Math.floor(position) % count) + count) % count;
-		const tempo = String(Number(((60 * rate) / period).toFixed(1)));
-		if (label.textContent !== tempo || t === checked) {
-			label.textContent = tempo;
-			label.removeAttribute("aria-label");
+		if (t === checked || period !== displayedPeriod) {
+			displayedPeriod = period;
+			const tempo = String(Number(((60 * rate) / period).toFixed(1)));
+			if (label.textContent !== tempo) {
+				label.textContent = tempo;
+				label.removeAttribute("aria-label");
+			}
 			const ahead = buffered ? Math.floor(segments.reduce((end, s) => Math.max(end, s.end), t) - t) : 0;
-			status.title = rate + "×" + (ahead > 0 ? " · +" + ahead + "″" : "");
+			const title = rate + "×" + (ahead > 0 ? " · +" + ahead + "″" : "");
+			if (status.title !== title) status.title = title;
 		}
-		arm.style.transform = "rotate(" + 32 * Math.cos(Math.PI * beat) + "deg)";
-		if (!dots.childElementCount || dots.dataset.signature !== signature) {
-			dots.dataset.signature = signature;
-			dots.replaceChildren(
-				...Array.from({ length: count }, (_, i) => {
-					const dot = document.createElement("i");
-					if (accents.includes(i)) dot.className = "group";
-					return dot;
-				}),
-			);
+		if (!document.hidden) {
+			const beat = (t - origin - beatShift(beats, t, basePeriod)) / period;
+			const position = Math.floor((beat - offset) * unit);
+			const active = ((position % count) + count) % count;
+			arm.style.transform = "rotate(" + 32 * Math.cos(Math.PI * beat) + "deg)";
+			if (!dots.childElementCount || dots.dataset.signature !== signature) {
+				dots.dataset.signature = signature;
+				dots.replaceChildren(
+					...Array.from({ length: count }, (_, i) => {
+						const dot = document.createElement("i");
+						if (accents.includes(i)) dot.className = "group";
+						return dot;
+					}),
+				);
+			}
+			if (activeDot !== dots.children[active]) {
+				activeDot?.classList.remove("on");
+				activeDot = dots.children[active];
+				activeDot.classList.add("on");
+			}
 		}
-		if (activeDot !== dots.children[active]) {
-			activeDot?.classList.remove("on");
-			activeDot = dots.children[active];
-			activeDot.classList.add("on");
-		}
+		if (!sound || renderTime < next || !volume.valueAsNumber) return;
+		const parts = +division.value || unit;
 		const n = Math.ceil(((renderTime - origin - beatShift(beats, renderTime, basePeriod)) * parts) / period);
 		const target = origin + (n * period) / parts;
 		const whenInVideo = target + beatShift(beats, target, basePeriod);
 		const delay = (whenInVideo - renderTime) / rate;
-		if (sound && +volume.value && delay >= 0 && delay < Math.min(0.065, (period / rate / parts) * 0.8) && renderTime >= next) {
+		if (delay >= 0 && delay < Math.min(0.065, (period / rate / parts) * 0.8)) {
 			next = whenInVideo + (0.35 * period) / parts;
 			const when = ctx.currentTime + delay;
 			const index = ((((n / parts - offset) * unit) % count) + count) % count;
@@ -269,13 +278,21 @@ export function mount(
 		next = 0;
 		checked = -1;
 		panel.hidden = player.classList.contains("ad-showing") || !videoId || videoId !== watchVideoId(location.href);
-		if (!panel.hidden && !video.paused && !video.ended) {
+		if (!panel.hidden && !video.paused && !video.ended && !video.seeking && video.readyState >= 3) {
 			last = video.currentTime;
 			timer = window.setInterval(update, 10);
 		} else if (!bpm) showPending(i18n.metronome_waiting);
 	}
-	for (const event of ["playing", "pause", "ended", "ratechange"]) video.addEventListener(event, followPlayback, { signal });
-	video.addEventListener("seeking", reset, { signal });
+	for (const event of ["playing", "pause", "ended", "ratechange", "waiting", "seeked"])
+		video.addEventListener(event, followPlayback, { signal });
+	video.addEventListener(
+		"seeking",
+		() => {
+			window.clearInterval(timer);
+			reset();
+		},
+		{ signal },
+	);
 	const adObserver = new MutationObserver(() => {
 		if (player.classList.contains("ad-showing") !== panel.hidden) followPlayback();
 	});
