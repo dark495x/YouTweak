@@ -25,11 +25,12 @@
 			</button>
 		</div>
 		<div ref="list" class="list" :inert="saving" :class="{ inactive: !config['other.shortcuts.enable'] }">
-			<table class="data-table" v-if="items.length" :aria-label="$t('other.shortcuts.tableTitle')">
+			<table class="data-table" v-if="visibleItems.length" :aria-label="$t('other.shortcuts.tableTitle')">
 				<thead>
 					<tr>
 						<th scope="col">
-							{{ $t("other.shortcuts.editor.actionLabel") }} <small dir="ltr">{{ enabledCount }} / {{ items.length }}</small>
+							{{ $t("other.shortcuts.editor.actionLabel") }}
+							<small dir="ltr">{{ enabledCount }} / {{ visibleItems.length }}</small>
 						</th>
 						<th scope="col">{{ $t("other.shortcuts.editor.keyLabel") }}</th>
 						<th scope="col">{{ $t("other.shortcuts.list.enabled") }}</th>
@@ -38,7 +39,7 @@
 				</thead>
 				<tbody :inert="!config['other.shortcuts.enable']">
 					<tr
-						v-for="item in items"
+						v-for="item in visibleItems"
 						:key="item.id"
 						:class="{ off: !item.enabled, conflict: item.enabled && duplicateKeys.has(item.key) }"
 						@click="dialog = { item, autoRecord: false }"
@@ -80,11 +81,11 @@
 			</table>
 			<div v-else class="empty">
 				<div aria-hidden="true" dir="ltr">
-					<kbd v-for="entry in SHORTCUT_PRESETS[0].items" :key="entry.key">{{ formatCompactKey(entry.key) }}</kbd>
+					<kbd v-for="entry in presets[0].items" :key="entry.key">{{ formatCompactKey(entry.key) }}</kbd>
 				</div>
 				<strong>{{ $t("other.shortcuts.empty.title") }}</strong>
 				<p>{{ $t("other.shortcuts.empty.description") }}</p>
-				<button type="button" :disabled="!config['other.shortcuts.enable']" @click="applyPreset(SHORTCUT_PRESETS[0])">
+				<button type="button" :disabled="!config['other.shortcuts.enable']" @click="applyPreset(presets[0])">
 					{{ $t("other.shortcuts.empty.quickPreset") }}
 				</button>
 			</div>
@@ -92,7 +93,7 @@
 		<div class="bottom" :inert="saving">
 			<span role="status">{{ feedbackMessage || $t("other.shortcuts.tips.inputSafe") }}</span>
 			<button
-				v-if="items.length"
+				v-if="visibleItems.length"
 				type="button"
 				:disabled="!config['other.shortcuts.enable']"
 				class="clear"
@@ -124,13 +125,7 @@
 			>
 				<p v-if="saveError" role="alert">{{ saveError }}</p>
 				<div class="preset-modal-list" :inert="saving">
-					<button
-						v-for="preset in SHORTCUT_PRESETS"
-						:key="preset.id"
-						type="button"
-						class="preset-modal-card"
-						@click="applyPreset(preset)"
-					>
+					<button v-for="preset in presets" :key="preset.id" type="button" class="preset-modal-card" @click="applyPreset(preset)">
 						<div class="preset-card-head">
 							<span class="preset-card-name">{{ $t(`other.shortcuts.preset.${preset.id}`) }}</span>
 							<span class="preset-card-add">+</span>
@@ -163,7 +158,7 @@ import SettingSwitch from "../../components/SettingSwitch.vue";
 import RuleActions from "../../components/other/RuleActions.vue";
 import ShortcutEditorModal from "../../components/other/ShortcutEditorModal.vue";
 import useConfigStore, { saveSettings, saveErrorKey } from "../../util/config";
-import { shortcutQualities, shortcutUnits, type ShortcutDraft } from "../../util/shortcutDisplay";
+import { showShortcut, shortcutQualities, shortcutUnits, type ShortcutDraft } from "../../util/shortcutDisplay";
 import { SHORTCUT_ACTION_ICONS } from "../../util/shortcutIcons";
 import {
 	SHORTCUT_ACTION_MAP,
@@ -191,7 +186,14 @@ const items = computed<KeyboardShortcutItem[]>(() => {
 	return Array.isArray(config["other.shortcuts.items"]) ? config["other.shortcuts.items"] : [];
 });
 
-const enabledCount = computed(() => items.value.filter((item) => item.enabled).length);
+const visibleItems = computed(() => items.value.filter((item) => showShortcut(item.action)));
+const presets = computed(() =>
+	SHORTCUT_PRESETS.map((preset) => ({
+		...preset,
+		items: preset.items.filter((item) => showShortcut(item.action)),
+	})).filter((preset) => preset.items.length),
+);
+const enabledCount = computed(() => visibleItems.value.filter((item) => item.enabled).length);
 
 const dialog = ref<"presets" | { item?: KeyboardShortcutItem; autoRecord: boolean } | null>(null);
 const editor = computed(() => (dialog.value === "presets" ? null : dialog.value));
@@ -280,7 +282,7 @@ function handleClearAll() {
 	}
 	confirmClearAll.value = false;
 	dialog.value = null;
-	updateItems([]);
+	updateItems(items.value.filter((item) => !showShortcut(item.action)));
 }
 
 function formatCompactKey(key: string) {

@@ -212,7 +212,7 @@
 import Modal from "../Modal.vue";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { shortcutQualities, shortcutUnits, type ShortcutDraft } from "../../util/shortcutDisplay";
+import { showShortcut, shortcutQualities, shortcutUnits, type ShortcutDraft } from "../../util/shortcutDisplay";
 import { SHORTCUT_ACTION_ICONS } from "../../util/shortcutIcons";
 import {
 	SHORTCUT_ACTION_DEFINITIONS,
@@ -274,7 +274,7 @@ const groupedFilteredActions = computed(() => {
 		.map((groupId) => ({
 			id: groupId,
 			actions: SHORTCUT_ACTION_DEFINITIONS.filter((def) => {
-				if (def.group !== groupId) return false;
+				if (def.group !== groupId || !showShortcut(def.id)) return false;
 				if (!keyword) return true;
 				const label = t(`other.shortcuts.actions.${def.id}`).toLowerCase();
 				const groupLabel = t(`other.shortcuts.groups.${def.group}`).toLowerCase();

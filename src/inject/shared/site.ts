@@ -82,9 +82,15 @@ export function supportsPlugin(name: string) {
 export function supportsShortcut(action: ShortcutAction) {
 	if (site.music) return action.startsWith("audio.booster");
 	if (!site.mobile) return true;
-	if (action.startsWith("audio.booster")) return supportsPlugin("player.ui.enableVolumeBooster");
-	if (action.startsWith("view.zoom")) return supportsPlugin("player.ui.enableVideoZoom");
-	if (action === "view.toggleMiniPlayer") return supportsPlugin("player.miniPlayer.enable");
-	if (action === "view.toggleInPageFullscreen") return location.pathname === "/watch";
-	return action !== "view.toggleTheater" && action !== "view.toggleControls";
+	return supportsMobileShortcut(action) && (action !== "view.toggleInPageFullscreen" || location.pathname === "/watch");
+}
+
+export function supportsMobileShortcut(action: ShortcutAction) {
+	return (
+		!action.startsWith("audio.booster") &&
+		!action.startsWith("view.zoom") &&
+		action !== "view.toggleMiniPlayer" &&
+		action !== "view.toggleTheater" &&
+		action !== "view.toggleControls"
+	);
 }

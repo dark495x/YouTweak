@@ -1758,6 +1758,17 @@ test("time-only display mounts just the tag and reads the player once per notifi
 
 test("disabled mobile controls skip probing and let unsupported key bindings pass through", async (t) => {
 	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { supportsMobileShortcut } = await import("../src/inject/shared/site");
+	for (const action of [
+		"view.toggleTheater",
+		"view.toggleControls",
+		"view.toggleMiniPlayer",
+		"view.zoomIn",
+		"audio.boosterToggle",
+	] as const)
+		assert.equal(supportsMobileShortcut(action), false, action);
+	for (const action of ["view.toggleInPageFullscreen", "view.screenshot", "speed.up", "audio.volumeUp"] as const)
+		assert.equal(supportsMobileShortcut(action), true, action);
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
 	const previous = config.config;
