@@ -1557,3 +1557,137 @@ test("mobile panels switch exclusively and release outside-click handlers on dis
 	assert.equal(getEventListeners(document, "click").length, 0);
 	assert.equal(getEventListeners(document, "keydown").length, 0);
 });
+
+test("disabled mobile controls skip probing and let unsupported key bindings pass through", async (t) => {
+	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	const player = Object.assign(new Control(), { isConnected: true });
+	Object.assign(videoPlayer, { player, videoStream: Object.assign(video, { isConnected: true }), buttonBar: new Control() });
+	const binding = new AbortController();
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.player = videoPlayer.videoStream = videoPlayer.buttonBar = null;
+	});
+	const actions = [
+		"view.toggleTheater",
+		"view.zoomIn",
+		"view.toggleMiniPlayer",
+		"audio.volumeUp",
+		"audio.setVolume",
+		"audio.boosterToggle",
+		"playback.toggleLoop",
+	] as const;
+	config.config = {
+		...previous,
+		"mobile.volume": false,
+		"other.shortcuts.enable": true,
+		"other.shortcuts.items": actions.map((action, i) => ({ id: String(i), action, key: "Key" + "QWERTYU"[i], enabled: true })),
+	};
+	const mobile = (await import("../src/inject/plugins/player-mobileVolume")).default["mobile.volume"];
+	const shortcuts = (await import("../src/inject/plugins/other-shortcuts")).default["other.shortcuts.enable"];
+	const create = t.mock.method(document, "createElement");
+	await mobile.initPlayer(binding.signal);
+	assert.equal(create.mock.callCount(), 0);
+	assert.equal(getEventListeners(video, "volumechange").length, 0);
+	shortcuts.enable!();
+	assert.equal(getEventListeners(window, "focusin").length, 0);
+	for (const key of "QWERTYU") {
+		const event = Object.assign(new Event("keydown", { cancelable: true }), {
+			key: key.toLowerCase(),
+			code: "Key" + key,
+			repeat: true,
+		});
+		window.dispatchEvent(event);
+		assert.equal(event.defaultPrevented, key === "U", key);
+	}
+	config.config["other.shortcuts.items"] = (["playback.prevVideo", "playback.nextVideo"] as const).map((action, index) => ({
+		id: action,
+		enabled: true,
+		key: index ? "KeyN" : "KeyP",
+		action,
+	}));
+	shortcuts.enable!();
+	function navigate(key: string) {
+		const event = Object.assign(new Event("keydown", { cancelable: true }), { code: "Key" + key, key: key.toLowerCase() });
+		window.dispatchEvent(event);
+		return event.defaultPrevented;
+	}
+	assert.equal(navigate("P"), false);
+	assert.equal(navigate("N"), false);
+	const previousVideo = t.mock.fn();
+	const nextVideo = t.mock.fn();
+	Object.assign(player, { previousVideo, nextVideo });
+	assert.equal(navigate("P"), true);
+	assert.equal(navigate("N"), true);
+	assert.equal(previousVideo.mock.callCount(), 1);
+	assert.equal(nextVideo.mock.callCount(), 1);
+	// Mouse-focused buttons must not swallow configured shortcuts. Tab activation stays native.
+	location.hostname = "www.youtube.com";
+	Object.assign(globalThis, { HTMLElement: Control });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "HTMLElement");
+	});
+	config.config["other.shortcuts.items"] = ["Space", "Enter", "Ctrl+Enter"].map((key) => ({
+		id: key,
+		enabled: true,
+		key,
+		action: "playback.toggleLoop" as const,
+	}));
+	shortcuts.enable!();
+	const button = Object.assign(new Control(), { tagName: "BUTTON", matches: () => true });
+	function keydown(code: string, ctrlKey = false) {
+		const event = Object.assign(new Event("keydown", { cancelable: true }), {
+			code,
+			key: code === "Space" ? " " : code,
+			ctrlKey,
+			repeat: true,
+			composedPath: () => [button],
+		});
+		window.dispatchEvent(event);
+		return event.defaultPrevented;
+	}
+	assert.equal(keydown("Space"), true);
+	assert.equal(keydown("Enter"), true);
+	window.dispatchEvent(Object.assign(new Event("focusin"), { composedPath: () => [button] }));
+	assert.equal(keydown("Space"), false);
+	assert.equal(keydown("Enter"), false);
+	assert.equal(keydown("Enter", true), true);
+	window.dispatchEvent(new Event("pointerdown"));
+	assert.equal(keydown("Enter"), false);
+	window.dispatchEvent(new Event("focusout"));
+	assert.equal(keydown("Space"), true);
+	for (const [tagName, role, shortcutOnSpace] of [
+		["A", null, true],
+		["AREA", null, true],
+		["DIV", "link", true],
+		["A", "button", false],
+		["A", "menuitem", false],
+		["SUMMARY", null, false],
+		["DIV", "button", false],
+		["DIV", "tab", false],
+		["DIV", "menuitemradio", false],
+		["DIV", "menuitem", false],
+	] as const) {
+		const target = role ? "[role=" + role + "]" : tagName.toLowerCase() + (tagName === "SUMMARY" ? "" : "[href]");
+		Object.assign(button, {
+			tagName,
+			getAttribute: (name: string) => (name === "role" ? role : null),
+			matches: (selector: string) => selector.includes(":focus-visible") && selector.includes(target),
+		});
+		window.dispatchEvent(Object.assign(new Event("focusin"), { composedPath: () => [button] }));
+		assert.equal(keydown("Space"), shortcutOnSpace, target);
+		assert.equal(keydown("Enter"), false, target);
+		assert.equal(keydown("Enter", true), true, target);
+	}
+	Object.assign(button, { tagName: "A", getAttribute: () => null, matches: () => false });
+	window.dispatchEvent(Object.assign(new Event("focusin"), { composedPath: () => [button] }));
+	assert.equal(keydown("Space"), true);
+	assert.equal(keydown("Enter"), true);
+	shortcuts.disable!();
+	assert.equal(getEventListeners(window, "keydown").length, 0);
+	assert.equal(getEventListeners(window, "focusin").length, 0);
+	assert.equal(getEventListeners(window, "focusout").length, 0);
+});

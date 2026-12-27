@@ -1,9 +1,12 @@
+import { mobileCommentPanel } from "../shared/comments";
+import { site, supportsPlugin, supportsShortcut } from "../shared/site";
 import { i18n } from "../i18n";
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "../config";
 import { metadata, shortsPlayer, activePlayer as videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { secToMMDD, touchPlayer } from "../util/helper";
+import { getPlayerVolume, setMuted, setPlayerVolume } from "../util/playerVolume";
 import { getMusicBooster } from "../util/musicPlayer";
 import {
 	SHORTCUT_QUALITY_OPTIONS,
@@ -52,7 +55,7 @@ const REPEATABLE_ACTIONS = new Set<ShortcutAction>([
 
 const PAGE_ACTIONS = new Set<ShortcutAction>(["page.copyUrl", "page.copyUrlWithTime", "page.toggleComments", "page.openThumbnail"]);
 
-let listenersBound = false;
+let listeners: AbortController | undefined;
 let shortcutMap = new Map<string, KeyboardShortcutItem>();
 let previousSpeedBeforeToggle: number | null = null;
 let activeHold: {
@@ -165,15 +168,34 @@ function hideOsd() {
 	}, 180);
 }
 
+let keyboardControl: Element | null = null;
+
+function rememberKeyboardControl(target: EventTarget | null) {
+	keyboardControl =
+		target instanceof Element &&
+		target.matches(
+			":focus-visible:is(button, a[href], area[href], summary, [role=button], [role=link], [role=tab], " +
+				"[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=checkbox], [role=radio], " +
+				"[role=switch], [role=option], [role=treeitem])",
+		)
+			? target
+			: null;
+}
+
 function isEditableTarget(event: KeyboardEvent) {
 	if (event.isComposing || event.keyCode === 229) return true;
 	const path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
 	for (const node of path) {
 		if (!(node instanceof Element)) continue;
 		const tag = node.tagName;
+		const role = node.getAttribute("role");
+		if (node === keyboardControl && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+			// Links activate on Enter. An anchor acting as a button or menu item also needs Space.
+			const isLink = role ? role === "link" : tag === "A" || tag === "AREA";
+			if (event.key === "Enter" || (event.key === " " && !isLink)) return true;
+		}
 		if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
 		if (node instanceof HTMLElement && node.isContentEditable) return true;
-		const role = node.getAttribute("role");
 		if (role === "textbox" || role === "searchbox" || role === "combobox") return true;
 	}
 	return false;
@@ -185,7 +207,7 @@ function hasActivePlayer() {
 
 function detectVideoFps() {
 	const video = videoPlayer.videoStream;
-	const videoId = new URL(location.href).searchParams.get("v");
+	const videoId = watchVideoId(location.href);
 	const formats = [
 		...(metadata.video?.videoDetails?.videoId === videoId ? metadata.video?.streamingData?.adaptiveFormats || [] : []),
 		...(metadata.video?.videoDetails?.videoId === videoId ? metadata.video?.streamingData?.formats || [] : []),
@@ -237,24 +259,6 @@ function stepVideoFrame(direction: 1 | -1) {
 	const nextTime = Math.min(Math.max(video.currentTime + direction * frameStep, 0), duration);
 	video.currentTime = nextTime;
 	showOsd(direction > 0 ? "+1f" : "-1f");
-}
-
-function setPlayerVolume(targetVolume: number) {
-	const player = videoPlayer.player;
-	const video = videoPlayer.videoStream;
-	if (!player || !video) return;
-
-	const clamped = Math.round(Math.min(Math.max(targetVolume, 0), 100));
-	if (clamped > 0 && player.isMuted?.()) {
-		player.unMute?.();
-	}
-	if (typeof player.setVolume === "function") {
-		player.setVolume(clamped);
-	} else {
-		video.volume = clamped / 100;
-		if (clamped > 0) video.muted = false;
-	}
-	showOsd(`${clamped}%`, { tag: i18n.volume });
 }
 
 function applyQuality(targetQuality: string) {
@@ -320,12 +324,11 @@ async function copyText(text: string) {
 }
 
 async function copyCurrentVideoUrl(withTimestamp: boolean) {
-	const url = new URL(location.href);
-	const videoId = url.pathname === "/watch" ? url.searchParams.get("v") : watchVideoId(location.href);
+	const videoId = watchVideoId(location.href);
 	if (withTimestamp && videoPlayer.player?.id === "shorts-player" && videoPlayer.player.getVideoData?.()?.video_id !== videoId) return;
 	let targetUrl = location.href;
 
-	if (videoId && (url.pathname === "/watch" || withTimestamp)) {
+	if (videoId && (location.pathname === "/watch" || withTimestamp)) {
 		const cleanUrl = new URL("https://www.youtube.com/watch");
 		cleanUrl.searchParams.set("v", videoId);
 		if (withTimestamp && videoPlayer.videoStream) {
@@ -346,6 +349,11 @@ async function copyCurrentVideoUrl(withTimestamp: boolean) {
 }
 
 function toggleCommentsScroll() {
+	if (site.mobile) {
+		const close = document.querySelector<HTMLElement>(mobileCommentPanel + " ytw-scrim button");
+		(close ?? document.querySelector<HTMLElement>("comments-entry-point-teaser-view-model"))?.click();
+		return;
+	}
 	if (videoPlayer.player?.id === "shorts-player") {
 		const close = document.querySelector<HTMLButtonElement>(
 			'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] #visibility-button button',
@@ -378,8 +386,7 @@ function toggleCommentsScroll() {
 }
 
 function openVideoThumbnail() {
-	const url = new URL(location.href);
-	const videoId = url.searchParams.get("v") || videoPlayer.player?.getVideoData?.()?.video_id;
+	const videoId = watchVideoId(location.href) || videoPlayer.player?.getVideoData?.()?.video_id;
 	if (!videoId) return;
 
 	const response = [videoPlayer.player?.getPlayerResponse?.(), metadata.video].find(
@@ -523,6 +530,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent,
 			if (!player) return;
 			if (player.id === "shorts-player")
 				return document.querySelector<HTMLButtonElement>("ytd-shorts #navigation-button-up button")?.click();
+			if (site.mobile) return player.previousVideo?.();
 			const prevBtn = player.querySelector<HTMLElement>(".ytp-prev-button");
 			if (prevBtn && getComputedStyle(prevBtn).display !== "none") prevBtn.click();
 			else player.previousVideo?.();
@@ -532,6 +540,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent,
 			if (!player) return;
 			if (player.id === "shorts-player")
 				return document.querySelector<HTMLButtonElement>("ytd-shorts #navigation-button-down button")?.click();
+			if (site.mobile) return player.nextVideo?.();
 			const nextBtn = player.querySelector<HTMLElement>(".ytp-next-button");
 			if (nextBtn && getComputedStyle(nextBtn).display !== "none") nextBtn.click();
 			else player.nextVideo?.();
@@ -540,32 +549,22 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent,
 
 		case "audio.toggleMute": {
 			if (!player || !video) return;
-			const muted = typeof player.isMuted === "function" ? player.isMuted() : video.muted;
-			if (muted) {
-				player.unMute ? player.unMute() : (video.muted = false);
-				const volume = Math.round(typeof player.getVolume === "function" ? player.getVolume() : video.volume * 100);
-				showOsd(`${volume}%`, { tag: i18n.volume });
-			} else {
-				player.mute ? player.mute() : (video.muted = true);
-				showOsd(i18n.mute, { tag: i18n.volume });
-			}
+			const muted = !(player.isMuted?.() ?? video.muted);
+			setMuted(player, video, muted);
+			showOsd(muted ? i18n.mute : getPlayerVolume(player, video) + "%", { tag: i18n.volume });
 			return;
 		}
-		case "audio.volumeUp": {
+		case "audio.volumeUp":
+		case "audio.volumeDown":
+		case "audio.setVolume": {
 			if (!player || !video) return;
-			const current = typeof player.getVolume === "function" ? player.getVolume() : video.volume * 100;
-			setPlayerVolume(current + Number(value ?? 5));
+			const target =
+				item.action === "audio.setVolume"
+					? Number(value ?? 100)
+					: getPlayerVolume(player, video) + (item.action === "audio.volumeUp" ? 1 : -1) * Number(value ?? 5);
+			showOsd(setPlayerVolume(player, video, target) + "%", { tag: i18n.volume });
 			return;
 		}
-		case "audio.volumeDown": {
-			if (!player || !video) return;
-			const current = typeof player.getVolume === "function" ? player.getVolume() : video.volume * 100;
-			setPlayerVolume(current - Number(value ?? 5));
-			return;
-		}
-		case "audio.setVolume":
-			setPlayerVolume(Number(value ?? 100));
-			return;
 		case "audio.boosterToggle":
 		case "audio.boosterUp":
 		case "audio.boosterDown":
@@ -582,7 +581,9 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent,
 		}
 		case "view.toggleFullscreen": {
 			if (!player) return;
-			const fullscreenButton = player.querySelector<HTMLButtonElement>(".ytp-fullscreen-button");
+			const fullscreenButton = site.mobile
+				? document.querySelector<HTMLButtonElement>("player-fullscreen-controls button")
+				: player.querySelector<HTMLButtonElement>(".ytp-fullscreen-button");
 			if (fullscreenButton) {
 				fullscreenButton.click();
 			} else if (document.fullscreenElement) {
@@ -650,7 +651,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent,
 		}
 		case "view.resetTransform": {
 			resetVideoRotationAndMirror();
-			if (!shortsPlayer.player) resetVideoZoom();
+			if (!shortsPlayer.player && supportsPlugin("player.ui.enableVideoZoom")) resetVideoZoom();
 			showOsd(i18n.reset);
 			return;
 		}
@@ -716,11 +717,22 @@ function handleKeyDown(event: KeyboardEvent) {
 	if (!shortcutKey) return;
 
 	const matched = shortcutMap.get(shortcutKey);
-	if (!matched) return;
-
+	if (!matched || !supportsShortcut(matched.action)) return;
+	if (
+		site.mobile &&
+		(matched.action === "audio.volumeUp" || matched.action === "audio.volumeDown" || matched.action === "audio.setVolume") &&
+		!document.getElementById("yttweak-volume-slider")
+	)
+		return;
+	if (matched.action === "view.togglePip" && !document.pictureInPictureEnabled) return;
+	if (
+		site.mobile &&
+		((matched.action === "playback.prevVideo" && !videoPlayer.player?.previousVideo) ||
+			(matched.action === "playback.nextVideo" && !videoPlayer.player?.nextVideo))
+	)
+		return;
 	let adjustBooster = adjustVolumeBooster;
-	if (location.hostname === "music.youtube.com") {
-		if (!Object.hasOwn(BOOSTER_ACTIONS, matched.action)) return;
+	if (site.music) {
 		const musicBooster = getMusicBooster();
 		if (!musicBooster) return;
 		adjustBooster = musicBooster;
@@ -745,33 +757,51 @@ function handleKeyUp(event: KeyboardEvent) {
 }
 
 function bindListeners() {
-	if (listenersBound) return;
-	listenersBound = true;
+	listeners?.abort();
+	keyboardControl = null;
+	rebuildShortcutMap();
+	if (!shortcutMap.size) return;
+	listeners = new AbortController();
+	const { signal } = listeners;
+	const capture = { signal, capture: true };
 
-	window.addEventListener("keydown", handleKeyDown, true);
-	window.addEventListener("keyup", handleKeyUp, true);
-	window.addEventListener("blur", () => releaseActiveHold(true));
-	document.addEventListener("visibilitychange", () => {
-		if (document.hidden) releaseActiveHold(true);
-	});
-	document.addEventListener("yt-navigate-start", () => {
-		releaseActiveHold(true);
-		previousSpeedBeforeToggle = null;
-		videoPlayer.player?.classList.remove(HIDE_CONTROLS_CLASS);
-	});
+	// A click on the toolbar can keep focus on the previous button. Only an
+	// actual focus change ends keyboard activation, and keydown is too late to
+	// distinguish mouse focus using :focus-visible.
+	if (shortcutMap.has("Space") || shortcutMap.has("Enter")) {
+		rememberKeyboardControl(document.activeElement);
+		window.addEventListener("focusin", (event) => rememberKeyboardControl(event.composedPath()[0]), capture);
+		window.addEventListener("focusout", () => (keyboardControl = null), capture);
+	}
+	window.addEventListener("keydown", handleKeyDown, capture);
+	window.addEventListener("keyup", handleKeyUp, capture);
+	window.addEventListener("blur", () => releaseActiveHold(true), { signal });
+	document.addEventListener(
+		"visibilitychange",
+		() => {
+			if (document.hidden) releaseActiveHold(true);
+		},
+		{ signal },
+	);
+	document.addEventListener(
+		"yt-navigate-start",
+		() => {
+			releaseActiveHold(true);
+			previousSpeedBeforeToggle = null;
+			videoPlayer.player?.classList.remove(HIDE_CONTROLS_CLASS);
+		},
+		{ signal },
+	);
 }
 
 export default {
 	"other.shortcuts.enable": {
-		setup() {
-			rebuildShortcutMap();
-			bindListeners();
-		},
-		enable() {
-			rebuildShortcutMap();
-			bindListeners();
-		},
+		enable: bindListeners,
 		disable() {
+			listeners?.abort();
+			listeners = undefined;
+			keyboardControl = null;
+			shortcutMap.clear();
 			releaseActiveHold(true);
 			videoPlayer.player?.classList.remove(HIDE_CONTROLS_CLASS);
 			hideOsd();
@@ -782,14 +812,9 @@ export default {
 			videoPlayer.player?.classList.remove(HIDE_CONTROLS_CLASS);
 		},
 		configUpdate(oldConfig, newConfig) {
-			if (
-				oldConfig?.["other.shortcuts.enable"] !== newConfig?.["other.shortcuts.enable"] ||
-				JSON.stringify(oldConfig?.["other.shortcuts.items"]) !== JSON.stringify(newConfig?.["other.shortcuts.items"])
-			) {
-				releaseActiveHold(true);
-				rebuildShortcutMap();
-			}
-			return false;
+			if (oldConfig["other.shortcuts.items"] === newConfig["other.shortcuts.items"]) return false;
+			releaseActiveHold(true);
+			return true;
 		},
 	},
 } as Record<string, Plugin>;
