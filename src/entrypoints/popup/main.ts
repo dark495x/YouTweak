@@ -4,6 +4,7 @@ import { createPinia } from "pinia";
 import App from "./App.vue";
 import "./style/global.scss";
 import "./style/elements.scss";
+import { params } from "./util/popup";
 import { initI18n } from "./util/i18n";
 
 declare global {
@@ -23,6 +24,18 @@ window.__APP_INFO__ = {
 };
 document.title = __APP_BRANDING__.displayName;
 document.documentElement.classList.toggle("apple-branding", __APP_BRANDING__.isSafari);
+
+// Give Safari an intrinsic popover size before async locale and settings loading.
+// An iPad popover may initially be only a few pixels wide, so do not sniff innerWidth.
+if (
+	__APP_BRANDING__.isSafari &&
+	import.meta.env.MODE !== "demo" &&
+	(params.get("action") || "popup") === "popup" &&
+	!params.has("sourceWindow") &&
+	window === window.top
+) {
+	document.body.classList.add(/iPhone|iPod/i.test(navigator.userAgent) ? "iphone-popup" : "safari-popup");
+}
 
 // Chrome dismisses an open picker before click, then label activation would reopen it.
 if (CSS.supports("appearance: base-select") && CSS.supports("selector(select:open)")) {

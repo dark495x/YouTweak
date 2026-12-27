@@ -81,7 +81,14 @@ body {
 	height: 600px;
 	font-family: system-ui, Roboto, Arial, sans-serif;
 
-	// macOS Safari can keep the initial 64px viewport height after opening the toolbar popover.
+	&.iphone-popup {
+		--popup-bar-bottom: 14px;
+		width: 100%;
+		height: var(--settings-height);
+		overflow: hidden;
+	}
+
+	// Safari sizes the Mac and iPad toolbar popovers from their contents.
 	&.safari-popup {
 		--settings-height: 600px;
 		height: var(--settings-height);

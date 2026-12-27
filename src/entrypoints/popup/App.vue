@@ -88,7 +88,7 @@ import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
 import { computed, ref, provide, defineAsyncComponent, onBeforeUnmount, watch } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
-import { isAppleMobile, isExtensionIncognito } from "@/util/telemetry";
+import { isExtensionIncognito } from "@/util/telemetry";
 
 const { version } = window.__APP_INFO__;
 const demo = import.meta.env.MODE === "demo";
@@ -100,6 +100,26 @@ const { t } = useI18n();
 const ready = ref(demo);
 const header = ref<HTMLElement>();
 const layout = ref<{ $el: HTMLElement; detailTitle: string; back: () => void }>();
+
+// Safari moves the native sheet and updates its web viewport on different frames.
+if (document.body.classList.contains("iphone-popup")) {
+	const sheet = document.body;
+	let settled: number;
+	function resizing() {
+		sheet.classList.add("sheet-resizing");
+		window.clearTimeout(settled);
+		settled = window.setTimeout(() => sheet.classList.remove("sheet-resizing"), 320);
+	}
+	const observer = new ResizeObserver(resizing);
+	observer.observe(sheet);
+	window.visualViewport?.addEventListener("resize", resizing);
+	onBeforeUnmount(() => {
+		window.visualViewport?.removeEventListener("resize", resizing);
+		observer.disconnect();
+		window.clearTimeout(settled);
+		sheet.classList.remove("sheet-resizing");
+	});
+}
 
 // The inner panel transitions only run when switching between mounted details.
 watch(
@@ -344,10 +364,7 @@ if (!demo && action === "popup") {
 	})();
 }
 
-const appleMobile = isAppleMobile();
-if (branding.isSafari && !appleMobile && !demo && action === "popup" && !params.has("sourceWindow") && window === window.top) {
-	document.body.classList.add("safari-popup");
-} else if (!isPopup || appleMobile) {
+if (!isPopup && !document.body.matches(".safari-popup, .iphone-popup")) {
 	document.body.style.width = "initial";
 	document.body.style.height = "initial";
 }
@@ -432,7 +449,7 @@ header {
 	@media (max-width: 560px) {
 		#app > &:where(:has(> .tabs)) {
 			$height: 56px;
-			$bottom: calc($inset + env(safe-area-inset-bottom));
+			$bottom: var(--popup-bar-bottom, calc($inset + env(safe-area-inset-bottom)));
 			top: auto;
 			bottom: $bottom;
 			height: $height;
@@ -440,13 +457,34 @@ header {
 			border-bottom: 0;
 			box-shadow: 0 -2px 12px var(--settings-shadow-soft);
 
+			.iphone-popup & {
+				transform: translateZ(0);
+				@media (prefers-reduced-motion: no-preference) {
+					transition: opacity 120ms ease-out;
+				}
+			}
+
+			.sheet-resizing & {
+				visibility: hidden;
+				opacity: 0;
+				transition: none;
+			}
+
 			& ~ .popup-content > .panel-sidebar,
 			& ~ #page-insights > nav,
 			& ~ #general-about {
 				border-bottom: $bottom solid transparent;
 				background-origin: border-box;
 				padding-bottom: $height + 14px;
-				scroll-padding-bottom: $height;
+				scroll-padding-bottom: $height + 14px;
+
+				.iphone-popup & {
+					$edge: calc(100% - $height - $bottom);
+					// Keep scrolling colors behind the glass, clear of the capsule's curved ends.
+					mask:
+						linear-gradient(black calc($edge - 18px), transparent $edge),
+						linear-gradient(transparent, #0009 30% 70%, transparent) center bottom $bottom / calc(100% - 104px) $height no-repeat;
+				}
 			}
 			& ~ #page-insights:has(> .empty) {
 				padding-bottom: calc($height + $bottom);
@@ -455,25 +493,38 @@ header {
 				bottom: calc($height + $bottom + 10px);
 			}
 		}
-	}
 
-	@media (max-width: 560px) and (not (prefers-reduced-transparency: reduce)) and (not (forced-colors: active)) {
 		@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
 			#app > & {
-				inset-inline: 8px;
+				inset-inline: 10px;
 				width: auto;
 				border: 0;
 				border-radius: 32px;
-				background: linear-gradient(155deg, #ffffffa8, #ffffff50 50%, #ffffff80);
+				background: linear-gradient(155deg, #ffffffbd, #f8f6ff70 52%, #ffffff99);
 				// Keep one live filter on the bar. Static highlights give the rim depth.
-				-webkit-backdrop-filter: blur(11px) saturate(160%);
-				backdrop-filter: blur(11px) saturate(160%);
+				-webkit-backdrop-filter: blur(15px) saturate(165%);
+				backdrop-filter: blur(15px) saturate(165%);
 				box-shadow:
 					inset 1px 1px 1px #fff,
 					inset -1px -1px 1px #ffffffbd,
 					inset 0 -3px 6px rgb(71 63 105 / 8%),
 					0 1px 3px rgb(40 32 78 / 9%),
 					0 5px 14px rgb(40 32 78 / 9%);
+
+				.iphone-popup &:has(> .tabs) {
+					inset-inline: clamp(14px, 5vw, 26px);
+					background: var(--tab-glass, rgb(255 255 255 / 54%));
+					box-shadow:
+						inset 0 0 0 1px rgb(255 255 255 / 90%),
+						0 2px 4px rgb(34 24 65 / 5%),
+						0 6px 18px rgb(34 24 65 / 10%);
+
+					.tabs .item.active > span {
+						background: rgb(141 55 255 / 11%);
+						box-shadow: none;
+						color: #7925d5;
+					}
+				}
 
 				.tabs {
 					border-radius: inherit;
@@ -503,6 +554,13 @@ header {
 							transform: scale(0.95);
 						}
 					}
+				}
+
+				@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+					--tab-glass: var(--settings-surface);
+					background: var(--settings-surface);
+					-webkit-backdrop-filter: none;
+					backdrop-filter: none;
 				}
 
 				// Scroll behind the glass, but keep text out of the gap above it.
