@@ -3,7 +3,7 @@
 		<SettingsPreview :class="{ 'mobile-preview': tab === 'mobile' }">
 			<HomePreview :mobile="tab === 'mobile'" :count="count" />
 		</SettingsPreview>
-		<SettingsTabs v-model="tab" :items="tabs" :label="$t('other.index.title')" sliding v-slot="{ item }">
+		<SettingsTabs v-if="!mobileSettings" v-model="tab" :items="tabs" :label="$t('other.index.title')" sliding v-slot="{ item }">
 			{{ item === "mobile" ? $t("other.enhancements.mobileDevices") : "PC" }}
 		</SettingsTabs>
 		<SettingsPanels :index="tabs.indexOf(tab)">
@@ -36,6 +36,7 @@ import SettingsPreview from "../../components/SettingsPreview.vue";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import SettingsPanels from "../../components/SettingsPanels.vue";
 import RangeInput from "../../components/RangeInput.vue";
+import { mobileSettings } from "../../util/popup";
 import { computed, ref } from "vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import HomePreview from "../../components/HomePreview.vue";
@@ -44,7 +45,11 @@ import { usePanel } from "../../util/navigation";
 
 const config = useConfigStore();
 const tabs = ["index", "mobile"] as const;
-const tab = usePanel("other.index", tabs);
+const selected = usePanel("other.index", tabs);
+const tab = computed({
+	get: () => (mobileSettings.value ? "mobile" : selected.value),
+	set: (value) => (selected.value = value),
+});
 const enabledKey = computed(() => `${tab.value}.videoPerRow.enable` as const);
 const countKey = computed(() => `${tab.value}.videoPerRow.count` as const);
 const pending = ref<number>();

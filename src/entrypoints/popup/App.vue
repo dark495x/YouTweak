@@ -38,7 +38,10 @@
 				</button>
 			</div>
 			<div class="actions">
-				<small class="version" dir="ltr">v{{ version }}</small>
+				<button v-if="mobileSite" type="button" class="settings-scope" @click="showAllSettings = !showAllSettings">
+					{{ $t(showAllSettings ? "compactSettings" : "showAllSettings") }}
+				</button>
+				<small v-else class="version" dir="ltr">v{{ version }}</small>
 				<template v-if="demo">
 					<span class="demo-label">Demo</span>
 					<a v-if="standaloneDemo" class="install-link" :href="branding.website" target="_blank" rel="noopener noreferrer">
@@ -63,7 +66,7 @@
 		<transition name="slide-fade" mode="out-in">
 			<InsightsLayout v-if="tab === 'insights'" :key="sourceRevision" />
 			<GeneralLayout v-else-if="tab === 'general'" :key="'general.' + sourceRevision" />
-			<PanelLayout v-else :key="tab + sourceRevision" :tab="tab" :panels="panels[tab]" />
+			<PanelLayout v-else :key="tab + sourceRevision" :tab="tab" :panels="visiblePanels" />
 		</transition>
 	</template>
 	<installed v-else-if="action === 'installed'"></installed>
@@ -74,11 +77,11 @@
 import { useFeedback, toastKey } from "./util/feedback";
 import useConfigStore, { initConfig, saveErrorKey } from "./util/config";
 import { useI18n } from "vue-i18n";
-import { branding, getActiveTab, params, sourceRevision, watchVideoId } from "./util/popup";
+import { branding, getActiveTab, mobileSettings, mobileSite, params, showAllSettings, sourceRevision, watchVideoId } from "./util/popup";
 import { canOpenSettingsWindow } from "@/util/settingsWindow";
 import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
-import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
+import { computed, ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
 import { isAppleMobile, isExtensionIncognito } from "@/util/telemetry";
 
@@ -92,7 +95,20 @@ const { t } = useI18n();
 const ready = ref(demo);
 provide(toastKey, show);
 const InsightsLayout = defineAsyncComponent(() => import("./pages/insights/InsightsLayout.vue"));
-const activeTab = getActiveTab();
+let latestSource: ReturnType<typeof getActiveTab>;
+function readSource() {
+	const next = getActiveTab();
+	latestSource = next;
+	void next
+		.catch(() => undefined)
+		.then((source) => {
+			if (latestSource !== next) return;
+			mobileSite.value = !!source?.url?.startsWith("https://m.youtube.com/");
+			if (!mobileSite.value) showAllSettings.value = false;
+		});
+	return next;
+}
+const activeTab = readSource();
 if (!demo) {
 	const popupOpenedAt = Date.now();
 	cleanupLanguageVersionsCache();
@@ -152,6 +168,12 @@ if (initialTab === "subtitle" || (movedPanel && (initialTab === "player" || init
 	params.set("tab", "player");
 	params.set("panel", movedPanel ?? initialPanel ?? "tabs.subtitle.settings");
 }
+const visiblePanels = computed(() => {
+	const list = tab.value === "insights" || tab.value === "general" ? [] : panels[tab.value];
+	return mobileSettings.value
+		? list.filter((panel) => panel.title !== "player.miniPlayer.title" && panel.title !== "other.rollback.title")
+		: list;
+});
 function tabClick(key: Tab) {
 	tab.value = key;
 	localStorage.setItem("tab", key);
@@ -216,6 +238,18 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 	const current = browser.windows.getCurrent().catch(() => null);
 	let settingsWindowId: number | undefined;
 	let lastSource = activeTab;
+	function onActivated(info: { windowId: number }) {
+		if (info.windowId === Number(params.get("sourceWindow"))) readSource();
+	}
+	function onUpdated(_id: number, change: { url?: string }, source: { windowId: number; active: boolean }) {
+		if (change.url && source.active && source.windowId === Number(params.get("sourceWindow"))) readSource();
+	}
+	browser.tabs.onActivated.addListener(onActivated);
+	browser.tabs.onUpdated.addListener(onUpdated);
+	onBeforeUnmount(() => {
+		browser.tabs.onActivated.removeListener(onActivated);
+		browser.tabs.onUpdated.removeListener(onUpdated);
+	});
 	void current.then((win) => {
 		if (win?.type !== "popup" || win.id == null) return;
 		settingsWindowId = win.id;
@@ -241,7 +275,7 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 			if (!win || message.id !== win.id) return;
 			params.set("sourceWindow", String(message.sourceWindow));
 			const previous = lastSource;
-			const next = getActiveTab();
+			const next = readSource();
 			lastSource = next;
 			if (message.tab && Object.hasOwn(tabs, message.tab) && message.panel) {
 				navigateSettings({ tab: message.tab, panel: message.panel, target: message.target });
@@ -279,7 +313,7 @@ if (!demo && action === "popup") {
 		if (!isExtensionIncognito()) {
 			void browser.runtime.sendMessage({ type: "telemetry:popupOpened", incognito: false }).catch(() => {});
 		}
-		await initConfig(config, (error) => show(t(saveErrorKey(error))));
+		await Promise.all([initConfig(config, (error) => show(t(saveErrorKey(error)))), activeTab.catch(() => undefined)]);
 		ready.value = true;
 	})();
 }
@@ -392,6 +426,23 @@ header {
 			padding-inline-end: 8px;
 			gap: 6px;
 			flex-shrink: 0;
+
+			.settings-scope {
+				color: var(--settings-badge);
+				background: var(--settings-badge-bg);
+				padding: 5px 9px;
+				border: none;
+				border-radius: 8px;
+				max-width: min(28vw, 180px);
+				line-height: 1.2;
+				font-size: 12px;
+				font-weight: 600;
+				cursor: pointer;
+				overflow-wrap: anywhere;
+				&:hover {
+					background: var(--settings-highlight-bg);
+				}
+			}
 
 			.version {
 				font-size: 10px;

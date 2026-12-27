@@ -42,6 +42,8 @@
 		"allYouTubePages": "সব YouTube পৃষ্ঠা রিলোড করুন"
 	},
 	"installExtension": "এই এক্সটেনশনটি ইনস্টল করুন",
+	"showAllSettings": "সব সেটিংস",
+	"compactSettings": "সংক্ষিপ্ত ভিউ",
 	"openWindow": "নতুন উইন্ডোতে খুলুন",
 	"openWindowFailed": "সেটিংস উইন্ডো খোলা যায়নি। আবার চেষ্টা করুন।",
 	"tabs": {

@@ -42,6 +42,8 @@
 		"allYouTubePages": "Перезагрузить все страницы YouTube"
 	},
 	"installExtension": "Установить расширение",
+	"showAllSettings": "Все настройки",
+	"compactSettings": "Краткий вид",
 	"openWindow": "Открыть в новом окне",
 	"openWindowFailed": "Не удалось открыть окно настроек. Попробуйте ещё раз.",
 	"tabs": {

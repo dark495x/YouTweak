@@ -42,6 +42,8 @@
 		"allYouTubePages": "إعادة تحميل جميع صفحات YouTube"
 	},
 	"installExtension": "تثبيت هذه الإضافة",
+	"showAllSettings": "كل الإعدادات",
+	"compactSettings": "عرض مبسّط",
 	"openWindow": "فتح في نافذة جديدة",
 	"openWindowFailed": "تعذّر فتح نافذة الإعدادات. يُرجى إعادة المحاولة.",
 	"tabs": {

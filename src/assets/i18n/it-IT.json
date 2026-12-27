@@ -42,6 +42,8 @@
 		"allYouTubePages": "Ricarica tutte le pagine di YouTube"
 	},
 	"installExtension": "Installa l’estensione",
+	"showAllSettings": "Tutte le opzioni",
+	"compactSettings": "Vista compatta",
 	"openWindow": "Apri in una nuova finestra",
 	"openWindowFailed": "Impossibile aprire la finestra delle impostazioni. Riprova.",
 	"tabs": {

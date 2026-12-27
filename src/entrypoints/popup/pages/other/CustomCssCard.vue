@@ -6,7 +6,9 @@
 				label-key="other.customCss.checkbox.enable"
 				help="other-custom-css-inject"
 			/>
-			<label class="form-item"><input type="checkbox" v-model="config['other.customCss.music']" />YouTube Music</label>
+			<label v-if="!mobileSettings" class="form-item"
+				><input type="checkbox" v-model="config['other.customCss.music']" />YouTube Music</label
+			>
 			<kbd>{{ saveShortcut }}</kbd>
 			<button
 				type="button"
@@ -47,6 +49,7 @@ const draft = shallowRef<CssDraft | null>(null);
 const saving = shallowRef<CssDraft | null>(null);
 </script>
 <script setup lang="ts">
+import { mobileSettings } from "../../util/popup";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import { computed, inject, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";

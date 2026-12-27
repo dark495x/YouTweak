@@ -42,6 +42,8 @@
 		"allYouTubePages": "刷新全部 YouTube 页面"
 	},
 	"installExtension": "安装此扩展",
+	"showAllSettings": "显示全部设置",
+	"compactSettings": "精简设置",
 	"openWindow": "在新窗口打开",
 	"openWindowFailed": "无法打开设置窗口，请重试。",
 	"tabs": {

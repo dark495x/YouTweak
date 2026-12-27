@@ -48,7 +48,7 @@
 				/>
 			</div>
 		</section>
-		<section>
+		<section v-if="!mobileSettings">
 			<h2>YouTube Music</h2>
 			<div class="card">
 				<SettingSwitch v-model="config['comment.hideMusic']" label-key="comment.context.checkbox.hideMusic" />
@@ -57,6 +57,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { mobileSettings } from "../../util/popup";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import { ref } from "vue";
 import { relativeTime } from "../../util/i18n";

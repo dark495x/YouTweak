@@ -42,6 +42,8 @@
 		"allYouTubePages": "โหลดหน้า YouTube ทั้งหมดใหม่"
 	},
 	"installExtension": "ติดตั้งส่วนขยายนี้",
+	"showAllSettings": "การตั้งค่าทั้งหมด",
+	"compactSettings": "มุมมองย่อ",
 	"openWindow": "เปิดในหน้าต่างใหม่",
 	"openWindowFailed": "เปิดหน้าต่างการตั้งค่าไม่ได้ โปรดลองอีกครั้ง",
 	"tabs": {

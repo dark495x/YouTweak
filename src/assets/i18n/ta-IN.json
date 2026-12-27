@@ -42,6 +42,8 @@
 		"allYouTubePages": "அனைத்து YouTube பக்கங்களையும் மீண்டும் ஏற்றவும்"
 	},
 	"installExtension": "இந்த நீட்டிப்பை நிறுவு",
+	"showAllSettings": "எல்லா அமைப்புகளும்",
+	"compactSettings": "சுருக்கக் காட்சி",
 	"openWindow": "புதிய சாளரத்தில் திற",
 	"openWindowFailed": "அமைப்புச் சாளரத்தைத் திறக்க முடியவில்லை. மீண்டும் முயலவும்.",
 	"tabs": {

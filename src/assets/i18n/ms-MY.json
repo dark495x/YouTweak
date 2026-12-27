@@ -42,6 +42,8 @@
 		"allYouTubePages": "Muat semula semua halaman YouTube"
 	},
 	"installExtension": "Pasang sambungan ini",
+	"showAllSettings": "Semua tetapan",
+	"compactSettings": "Paparan ringkas",
 	"openWindow": "Buka dalam tetingkap baharu",
 	"openWindowFailed": "Tetingkap tetapan tidak dapat dibuka. Cuba lagi.",
 	"tabs": {

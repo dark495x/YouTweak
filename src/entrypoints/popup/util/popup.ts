@@ -1,4 +1,5 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { canAdjustVolume } from "@/util/canAdjustVolume";
 import appleLogo from "@/assets/img/logo_apple.svg";
 import logo from "@/assets/img/logo.svg";
 
@@ -13,6 +14,12 @@ export const branding = {
 };
 export const params = new URLSearchParams(location.search);
 export const sourceRevision = ref(0);
+export const mobileSite = ref(false);
+export const showAllSettings = ref(false);
+export const mobileSettings = computed(() => mobileSite.value && !showAllSettings.value);
+export const volumeAvailable = ref<boolean>();
+void Promise.resolve(canAdjustVolume()).then((available) => (volumeAvailable.value = available));
+
 // Unapplied edits live only for this settings window and never cross YouTube origins.
 export const experimentEdits = new Map<string, Record<string, boolean | null>>();
 

@@ -42,6 +42,8 @@
 		"allYouTubePages": "అన్ని YouTube పేజీలను రీలోడ్ చేయండి"
 	},
 	"installExtension": "ఈ పొడిగింపును ఇన్‌స్టాల్ చేయండి",
+	"showAllSettings": "అన్ని సెట్టింగ్‌లు",
+	"compactSettings": "సంక్షిప్త వీక్షణ",
 	"openWindow": "కొత్త విండోలో తెరవండి",
 	"openWindowFailed": "సెట్టింగ్‌ల విండో తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
 	"tabs": {

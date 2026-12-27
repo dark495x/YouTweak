@@ -42,6 +42,8 @@
 		"allYouTubePages": "重新整理所有 YouTube 頁面"
 	},
 	"installExtension": "安裝此擴充功能",
+	"showAllSettings": "顯示全部設定",
+	"compactSettings": "精簡設定",
 	"openWindow": "在新視窗開啟",
 	"openWindowFailed": "無法開啟設定視窗，請再試一次。",
 	"tabs": {

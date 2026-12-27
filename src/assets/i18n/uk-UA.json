@@ -42,6 +42,8 @@
 		"allYouTubePages": "Перезавантажити всі сторінки YouTube"
 	},
 	"installExtension": "Установити розширення",
+	"showAllSettings": "Усі налаштування",
+	"compactSettings": "Стислий вигляд",
 	"openWindow": "Відкрити в новому вікні",
 	"openWindowFailed": "Не вдалося відкрити вікно налаштувань. Спробуйте ще раз.",
 	"tabs": {

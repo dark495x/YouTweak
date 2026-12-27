@@ -42,6 +42,8 @@
 		"allYouTubePages": "Recargar todas las páginas de YouTube"
 	},
 	"installExtension": "Instalar esta extensión",
+	"showAllSettings": "Todos los ajustes",
+	"compactSettings": "Vista compacta",
 	"openWindow": "Abrir en una ventana nueva",
 	"openWindowFailed": "No se pudo abrir la ventana de ajustes. Vuelve a intentarlo.",
 	"tabs": {

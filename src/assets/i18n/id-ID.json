@@ -42,6 +42,8 @@
 		"allYouTubePages": "Muat ulang semua halaman YouTube"
 	},
 	"installExtension": "Pasang ekstensi ini",
+	"showAllSettings": "Semua setelan",
+	"compactSettings": "Tampilan ringkas",
 	"openWindow": "Buka di jendela baru",
 	"openWindowFailed": "Jendela setelan tidak dapat dibuka. Coba lagi.",
 	"tabs": {

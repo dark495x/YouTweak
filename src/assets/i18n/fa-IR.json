@@ -42,6 +42,8 @@
 		"allYouTubePages": "بارگذاری دوباره همه صفحه‌های YouTube"
 	},
 	"installExtension": "نصب این افزونه",
+	"showAllSettings": "همهٔ تنظیمات",
+	"compactSettings": "نمای ساده",
 	"openWindow": "باز کردن در پنجره جدید",
 	"openWindowFailed": "پنجرهٔ تنظیمات باز نشد. دوباره تلاش کنید.",
 	"tabs": {
