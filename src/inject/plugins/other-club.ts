@@ -99,12 +99,12 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		bass = 0,
 		average = 0;
 
+	let motion: Animation | undefined;
 	const clearMotion = () => {
-		video.classList.remove("yttweak-club-active");
-		video.style.removeProperty("--club-zoom");
-		video.style.removeProperty("--club-roll");
-		video.style.removeProperty("--club-drift");
+		motion?.cancel();
+		motion = undefined;
 	};
+	reduced.addEventListener("change", clearMotion, { signal });
 
 	const stop = () => {
 		cancelAnimationFrame(frame);
@@ -178,7 +178,6 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		}
 		const energy = Math.min(1, average * 2 + bass);
 		if (!reduced.matches && settings["other.widgets.club.motion"]) {
-			video.classList.toggle("yttweak-club-active", true);
 			// Let the camera coast between kicks while the zoom responds immediately.
 			sway += (Math.sqrt(energy) - sway) * (1 - Math.exp(-dt * 4));
 			const roll = (4.4 * Math.sin(t * 1.85) + 1.6 * Math.sin(t * 3.7 + 0.8)) * sway;
@@ -186,12 +185,20 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 			const y = 1.9 * Math.sin(t * 2.65 + 0.5) * sway;
 			// Cover the corners of the moving frame, including portrait videos.
 			const margin = Math.abs(Math.sin((roll * Math.PI) / 180)) * Math.max(aspect, 1 / aspect);
-			video.style.setProperty("--club-zoom", String(1 + margin * 1.06 + sway * 0.06 + bass * 0.1));
-			video.style.setProperty("--club-roll", roll + "deg");
-			video.style.setProperty("--club-drift", x + "% " + y + "%");
-		} else if (video.classList.contains("yttweak-club-active")) {
-			clearMotion();
-		}
+			const pose = {
+				scale: 1 + margin * 1.06 + sway * 0.06 + bass * 0.1,
+				rotate: roll + "deg",
+				translate: x + "% " + y + "%",
+			};
+			// Changing the video's style attribute every frame is expensive on the watch page.
+			// Keep one paused effect so the audio sample alone determines the pose.
+			if (motion) (motion.effect as KeyframeEffect).setKeyframes([pose, pose]);
+			else {
+				motion = video.animate([pose, pose], { duration: 1000, fill: "both" });
+				motion.pause();
+				motion.currentTime = 500;
+			}
+		} else if (motion) clearMotion();
 		const glow = settings["other.widgets.club.glow"];
 		canvas.classList.toggle("glow", glow);
 		const spots = settings["other.widgets.club.spots"] && !reduced.matches;
@@ -277,6 +284,7 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		if (video.paused || video.readyState < 3 || document.hidden) {
 			cancelAnimationFrame(frame);
 			frame = 0;
+			clearMotion();
 			return;
 		}
 		if (frame) return;

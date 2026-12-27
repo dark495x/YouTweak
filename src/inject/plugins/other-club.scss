@@ -20,11 +20,3 @@
 		display: none;
 	}
 }
-
-@media (prefers-reduced-motion: no-preference) {
-	video.video-stream.yttweak-club-active {
-		translate: var(--club-drift);
-		scale: var(--club-zoom);
-		rotate: var(--club-roll);
-	}
-}
