@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "すべて",
+		"music": "音楽",
+		"gaming": "ゲーム",
+		"mixes": "ミックス",
+		"home": "ホーム",
+		"subscriptions": "登録チャンネル",
+		"you": "マイページ",
 		"title": "プレビュー",
 		"expand": "展開",
 		"collapse": "折りたたむ",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "1 行の動画数",
+			"mobileVideoPerRowHint": "実際の上限は画面の幅によって決まります。",
 			"checkbox": {
-				"videoPerRow": "ホームのおすすめ動画の1行あたりの数を固定する"
+				"videoPerRow": "ホームのおすすめ動画の1行あたりの数を固定する",
+				"mobileVideoPerRow": "ホームのおすすめ動画の1行あたりの上限を設定する"
 			}
 		},
 		"antiAD": {

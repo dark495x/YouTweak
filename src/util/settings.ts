@@ -128,6 +128,7 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 				Array.isArray(value) && value.every((code) => typeof code === "string" && /^[a-z]{2,3}([_-][a-z0-9]{2,8})*\*?$/i.test(code))
 			);
 		case "index.videoPerRow.count":
+		case "mobile.videoPerRow.count":
 			return integerInRange(value, 1, 15);
 		case "other.playerNetworkSpeed.mode":
 			return value === "off" || value === "controls" || value === "both";

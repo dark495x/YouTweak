@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "全部",
+		"music": "音乐",
+		"gaming": "游戏",
+		"mixes": "合辑",
+		"home": "首页",
+		"subscriptions": "订阅",
+		"you": "我",
 		"title": "效果预览",
 		"expand": "展开",
 		"collapse": "收起",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "每行数量",
+			"mobileVideoPerRowHint": "具体上限由屏幕宽度决定",
 			"checkbox": {
-				"videoPerRow": "锁定首页推荐视频每行数量"
+				"videoPerRow": "锁定首页推荐视频每行数量",
+				"mobileVideoPerRow": "设置首页每行视频数量上限"
 			}
 		},
 		"antiAD": {

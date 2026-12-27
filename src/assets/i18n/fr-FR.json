@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Tous",
+		"music": "Musique",
+		"gaming": "Jeux vidéo",
+		"mixes": "Mix",
+		"home": "Accueil",
+		"subscriptions": "Abonnements",
+		"you": "Vous",
 		"title": "Aperçu",
 		"expand": "Développer",
 		"collapse": "Réduire",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Vidéos par ligne",
+			"mobileVideoPerRowHint": "La limite réelle dépend de la largeur de l’écran.",
 			"checkbox": {
-				"videoPerRow": "Fixer le nombre des vidéos par ligne"
+				"videoPerRow": "Fixer le nombre des vidéos par ligne",
+				"mobileVideoPerRow": "Limiter le nombre de vidéos par ligne"
 			}
 		},
 		"antiAD": {

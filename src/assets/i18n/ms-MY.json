@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Semua",
+		"music": "Muzik",
+		"gaming": "Permainan",
+		"mixes": "Campuran",
+		"home": "Laman utama",
+		"subscriptions": "Langganan",
+		"you": "Anda",
 		"title": "Pratonton",
 		"expand": "Kembangkan",
 		"collapse": "Runtuhkan",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Video setiap baris",
+			"mobileVideoPerRowHint": "Had sebenar bergantung pada lebar skrin.",
 			"checkbox": {
-				"videoPerRow": "Kunci bilangan video per baris"
+				"videoPerRow": "Kunci bilangan video per baris",
+				"mobileVideoPerRow": "Hadkan bilangan video setiap baris"
 			}
 		},
 		"antiAD": {

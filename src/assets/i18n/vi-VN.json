@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Tất cả",
+		"music": "Âm nhạc",
+		"gaming": "Trò chơi",
+		"mixes": "Danh sách kết hợp",
+		"home": "Trang chủ",
+		"subscriptions": "Kênh đăng ký",
+		"you": "Bạn",
 		"title": "Xem trước",
 		"expand": "Mở rộng",
 		"collapse": "Thu gọn",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Video mỗi hàng",
+			"mobileVideoPerRowHint": "Giới hạn thực tế phụ thuộc vào chiều rộng màn hình.",
 			"checkbox": {
-				"videoPerRow": "Khóa số video mỗi hàng"
+				"videoPerRow": "Khóa số video mỗi hàng",
+				"mobileVideoPerRow": "Giới hạn số video trên mỗi hàng"
 			}
 		},
 		"antiAD": {

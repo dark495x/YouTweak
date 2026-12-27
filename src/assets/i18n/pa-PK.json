@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "سارے",
+		"music": "موسیقی",
+		"gaming": "گیماں",
+		"mixes": "مکس",
+		"home": "ہوم",
+		"subscriptions": "سبسکرپشناں",
+		"you": "تسی",
 		"title": "جھلک",
 		"expand": "کھولو",
 		"collapse": "سمیٹو",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "ہر قطار وچ ویڈیو",
+			"mobileVideoPerRowHint": "اصل حد سکرین دی چوڑائی اُتے منحصر اے۔",
 			"checkbox": {
-				"videoPerRow": "ہر قطار وچ ویڈیوز دی گنتی لاک کرو"
+				"videoPerRow": "ہر قطار وچ ویڈیوز دی گنتی لاک کرو",
+				"mobileVideoPerRow": "ہر قطار وچ ویڈیوز دی ودھ توں ودھ گنتی مقرر کرو"
 			}
 		},
 		"antiAD": {

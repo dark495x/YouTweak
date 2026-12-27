@@ -161,13 +161,12 @@ import SettingsPreview from "../../components/SettingsPreview.vue";
 import { ref } from "vue";
 import YouTubePreview from "../../components/YouTubePreview.vue";
 import PineappleIcon from "../../components/PineappleIcon.vue";
-import { branding } from "../../util/popup";
+import { branding, shortsLogo as logo } from "../../util/popup";
 import VideoThumbnail from "../../components/VideoThumbnail.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 const config = useConfigStore();
 const playback = ref(false);
-const logo = "M14.5 1.8a4.2 4.2 0 0 1 4 7.4L16.8 10a4.2 4.2 0 0 1 .5 7.7l-8 4.5a4.2 4.2 0 0 1-4-7.4L7 14a4.2 4.2 0 0 1-.5-7.7Z";
 const scenes = ["title", "lake", "sunset", "lake", "sunset", "title", "sunset", "title", "lake"] as const;
 const controls = [
 	{ key: "index", label: "enableIndex", anchor: "other-shorts-home-search" },

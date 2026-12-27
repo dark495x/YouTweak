@@ -1,38 +1,58 @@
 <template>
-	<YouTubePreview>
+	<YouTubePreview :mobile="mobile">
 		<component
 			:is="$slots.default ? TransitionGroup : 'div'"
 			:tag="$slots.default ? 'div' : undefined"
 			class="feed"
-			:style="{ '--columns': count }"
+			:class="{ locked: mobile && config['mobile.videoPerRow.enable'] }"
+			:style="{ '--yttweak-columns': count }"
 		>
 			<aside v-if="advert" key="sponsor"><slot /></aside>
-			<article v-for="i in count * Math.ceil(count * 0.72)" :key="i">
+			<article v-for="(video, i) in cards" :key="i">
 				<div class="cover">
-					<VideoThumbnail :scene="scenes[(i - 1) % scenes.length]" />
-					<small>{{ durations[(i - 1) % durations.length] }}</small>
+					<VideoThumbnail :scene="video.text" />
+					<small>{{ video.duration }}</small>
 				</div>
 				<div class="metadata">
-					<i></i>
-					<div></div>
+					<i>{{ mobile ? video.channel[0] : "" }}</i>
+					<template v-if="mobile">
+						<div class="details">
+							<VideoPreviewTitle :text="video.text" :translated="config['translate.enable.videoListTitle']" />
+							<small>
+								{{ video.channel }} · {{ $t("translate.watch.views", { count: compactNumbers.format(video.views) }) }} ·
+								{{ relativeTime.format(-video.months, "month") }}
+							</small>
+						</div>
+						<span>⋮</span>
+					</template>
+					<div v-else class="lines"></div>
 				</div>
 			</article>
 		</component>
 	</YouTubePreview>
 </template>
 <script setup lang="ts">
-import { TransitionGroup } from "vue";
+import { computed, TransitionGroup } from "vue";
+import { previewVideos } from "../pages/translate/preview";
+import VideoPreviewTitle from "../pages/translate/VideoPreviewTitle.vue";
+import { compactNumbers, relativeTime } from "../util/i18n";
+import useConfigStore from "../util/config";
 import YouTubePreview from "./YouTubePreview.vue";
 import VideoThumbnail from "./VideoThumbnail.vue";
-defineProps<{ count: number; advert?: boolean }>();
-const scenes = ["title", "lake", "sunset"] as const;
-const durations = ["4:18", "12:06", "8:32", "21:09", "5:44", "16:25", "9:11"];
+const props = defineProps<{ count: number; advert?: boolean; mobile?: boolean }>();
+const config = useConfigStore();
+const cards = computed(() => {
+	const length = props.mobile ? 4 : props.count * Math.ceil(props.count * 0.72);
+	return Array.from({ length }, (_, i) => previewVideos[i % previewVideos.length]);
+});
 </script>
 <style scoped lang="scss">
+@use "../../../assets/mobile-grid";
+
 .feed {
 	display: grid;
-	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-	gap: clamp(3px, calc(36px / var(--columns)), 10px);
+	grid-template-columns: repeat(var(--yttweak-columns), minmax(0, 1fr));
+	gap: clamp(3px, calc(36px / var(--yttweak-columns)), 10px);
 	aside {
 		grid-column: 2;
 		grid-row: 1;
@@ -98,7 +118,7 @@ const durations = ["4:18", "12:06", "8:32", "21:09", "5:44", "16:25", "9:11"];
 			border-radius: 50%;
 			background: var(--avatar);
 		}
-		div {
+		.lines {
 			flex: 1;
 			&::before,
 			&::after {
@@ -119,6 +139,49 @@ const durations = ["4:18", "12:06", "8:32", "21:09", "5:44", "16:25", "9:11"];
 	@container (width < 84px) {
 		.cover small {
 			display: none;
+		}
+	}
+	.mobile & {
+		grid-template-columns: 1fr;
+		gap: 1.5em 0;
+		&.locked {
+			@include mobile-grid.layout(article);
+		}
+		.cover {
+			border-radius: 0;
+			small {
+				font-size: 0.75em;
+				font-weight: 600;
+			}
+		}
+		.metadata {
+			gap: 0.5em;
+			margin: 0.5em 0.75em 0;
+			i {
+				display: grid;
+				place-items: center;
+				flex: none;
+				width: 2.25em;
+				color: white;
+				font-weight: 600;
+			}
+			.details {
+				flex: 1;
+				min-width: 0;
+				small {
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					overflow: hidden;
+					font-size: 0.75em;
+					line-height: 1.5;
+					color: #606060;
+				}
+			}
+			span {
+				font-size: 1.2em;
+				font-weight: bold;
+			}
 		}
 	}
 }

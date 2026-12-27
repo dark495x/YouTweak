@@ -1,41 +1,68 @@
 <template>
 	<div id="other-home" class="grouped-settings">
-		<SettingsPreview>
-			<HomePreview :count="count" />
+		<SettingsPreview :class="{ 'mobile-preview': tab === 'mobile' }">
+			<HomePreview :mobile="tab === 'mobile'" :count="count" />
 		</SettingsPreview>
-		<section>
-			<div class="card">
-				<SettingSwitch
-					v-model="config['index.videoPerRow.enable']"
-					label-key="other.index.checkbox.videoPerRow"
-					help="other-home-video-per-row"
-				/>
-				<RangeInput
-					id="home-count"
-					:label="$t('other.index.title')"
-					:min="1"
-					:max="15"
-					:value="count"
-					:disabled="!config['index.videoPerRow.enable']"
-					@input="pending = $event"
-					@change="save"
-				/>
-			</div>
-		</section>
+		<SettingsTabs v-model="tab" :items="tabs" :label="$t('other.index.title')" sliding v-slot="{ item }">
+			{{ item === "mobile" ? $t("other.enhancements.mobileDevices") : "PC" }}
+		</SettingsTabs>
+		<SettingsPanels :index="tabs.indexOf(tab)">
+			<section :key="tab">
+				<div class="card">
+					<SettingSwitch
+						v-model="config[enabledKey]"
+						:label-key="tab === 'mobile' ? 'other.index.checkbox.mobileVideoPerRow' : 'other.index.checkbox.videoPerRow'"
+						:described-by="tab === 'mobile' ? 'mobile-video-per-row-hint' : undefined"
+						help="other-home-video-per-row"
+					/>
+					<RangeInput
+						:id="countKey"
+						:label="$t('other.index.title')"
+						:min="1"
+						:max="15"
+						:value="count"
+						:disabled="!config[enabledKey]"
+						@input="pending = $event"
+						@change="save"
+					/>
+				</div>
+				<p v-if="tab === 'mobile'" id="mobile-video-per-row-hint">{{ $t("other.index.mobileVideoPerRowHint") }}</p>
+			</section>
+		</SettingsPanels>
 	</div>
 </template>
 <script setup lang="ts">
 import SettingsPreview from "../../components/SettingsPreview.vue";
+import SettingsTabs from "../../components/SettingsTabs.vue";
+import SettingsPanels from "../../components/SettingsPanels.vue";
 import RangeInput from "../../components/RangeInput.vue";
 import { computed, ref } from "vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import HomePreview from "../../components/HomePreview.vue";
 import useConfigStore from "../../util/config";
+import { usePanel } from "../../util/navigation";
+
 const config = useConfigStore();
+const tabs = ["index", "mobile"] as const;
+const tab = usePanel("other.index", tabs);
+const enabledKey = computed(() => `${tab.value}.videoPerRow.enable` as const);
+const countKey = computed(() => `${tab.value}.videoPerRow.count` as const);
 const pending = ref<number>();
-const count = computed(() => pending.value ?? Math.min(15, Math.max(1, Math.round(config["index.videoPerRow.count"]) || 4)));
+const count = computed(() => pending.value ?? config[countKey.value]);
 function save(next: number) {
 	pending.value = undefined;
-	config["index.videoPerRow.count"] = next as (typeof config)["index.videoPerRow.count"];
+	config[countKey.value] = next as (typeof config)["index.videoPerRow.count"];
 }
 </script>
+<style scoped lang="scss">
+#other-home {
+	.settings-tabs {
+		margin: 0;
+	}
+	.mobile-preview :deep(.preview-stage) {
+		height: min(304px, calc(var(--settings-height) - 264px));
+		min-height: var(--preview-height);
+		background: var(--settings-control);
+	}
+}
+</style>

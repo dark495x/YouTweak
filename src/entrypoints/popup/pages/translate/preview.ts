@@ -2,6 +2,12 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import useConfigStore from "../../util/config";
 
+export const previewVideos = [
+	{ text: "title", duration: "4:18", channel: "Slow Trails", views: 220000, months: 9 },
+	{ text: "lake", duration: "12:06", channel: "Golden Hour", views: 83000, months: 3 },
+	{ text: "sunset", duration: "1:30:00", channel: "Nightfall Radio", views: 1560000, months: 1 },
+] as const;
+
 const examples = {
 	en: {
 		title: "Sunset by the lake",

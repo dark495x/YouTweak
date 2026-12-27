@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Tümü",
+		"music": "Müzik",
+		"gaming": "Oyun",
+		"mixes": "Mix'ler",
+		"home": "Ana sayfa",
+		"subscriptions": "Abonelikler",
+		"you": "Siz",
 		"title": "Önizleme",
 		"expand": "Genişlet",
 		"collapse": "Daralt",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Satırdaki video sayısı",
+			"mobileVideoPerRowHint": "Gerçek sınır ekran genişliğine bağlıdır.",
 			"checkbox": {
-				"videoPerRow": "Her satırdaki video sayısını kilitle"
+				"videoPerRow": "Her satırdaki video sayısını kilitle",
+				"mobileVideoPerRow": "Satır başına video sayısını sınırla"
 			}
 		},
 		"antiAD": {

@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "All",
+		"music": "Music",
+		"gaming": "Gaming",
+		"mixes": "Mixes",
+		"home": "Home",
+		"subscriptions": "Subscriptions",
+		"you": "You",
 		"title": "Preview",
 		"expand": "Expand",
 		"collapse": "Collapse",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Videos per row",
+			"mobileVideoPerRowHint": "The actual limit depends on the screen width.",
 			"checkbox": {
-				"videoPerRow": "Lock number of videos per row"
+				"videoPerRow": "Lock number of videos per row",
+				"mobileVideoPerRow": "Set a maximum number of videos per row"
 			}
 		},
 		"antiAD": {

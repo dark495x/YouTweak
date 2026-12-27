@@ -19,6 +19,7 @@ export enum VideoQuality {
 export const speedOptions = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 5, 10] as const;
 type MiniPlayerSize = `${number}x${number}`;
 type MiniPlayerPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
+type VideosPerRow = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 export type PlayerHideButtonMode = "auto" | "hide" | "show";
 export type PlayerButtonCollapseMode = "never" | "always" | "auto";
 export type PlayerNetworkSpeedMode = "off" | "controls" | "both";
@@ -120,7 +121,9 @@ export type Config = Record<WidgetButton, boolean> & {
 	"translate.enable.videoSummary": boolean;
 
 	"index.videoPerRow.enable": boolean;
-	"index.videoPerRow.count": 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+	"index.videoPerRow.count": VideosPerRow;
+	"mobile.videoPerRow.enable": boolean;
+	"mobile.videoPerRow.count": VideosPerRow;
 	"other.playerNetworkSpeed.mode": PlayerNetworkSpeedMode;
 	"other.playerNetworkSpeed.unit": PlayerNetworkSpeedUnit;
 	"other.playerNetworkSpeed.trackPageTraffic": boolean;
@@ -261,6 +264,8 @@ const config: Config = {
 
 	"index.videoPerRow.enable": false,
 	"index.videoPerRow.count": 4,
+	"mobile.videoPerRow.enable": false,
+	"mobile.videoPerRow.count": 2,
 	"other.playerNetworkSpeed.mode": "off",
 	"other.playerNetworkSpeed.unit": "mb",
 	"other.playerNetworkSpeed.trackPageTraffic": false,

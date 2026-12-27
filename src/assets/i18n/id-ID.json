@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Semua",
+		"music": "Musik",
+		"gaming": "Game",
+		"mixes": "Mix",
+		"home": "Beranda",
+		"subscriptions": "Subscription",
+		"you": "Anda",
 		"title": "Pratinjau",
 		"expand": "Perluas",
 		"collapse": "Ciutkan",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Video per baris",
+			"mobileVideoPerRowHint": "Batas sebenarnya bergantung pada lebar layar.",
 			"checkbox": {
-				"videoPerRow": "Kunci jumlah video per baris"
+				"videoPerRow": "Kunci jumlah video per baris",
+				"mobileVideoPerRow": "Batasi jumlah video per baris"
 			}
 		},
 		"antiAD": {

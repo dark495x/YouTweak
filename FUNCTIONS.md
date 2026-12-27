@@ -912,9 +912,9 @@ These features are used to adjust YouTube page layout, comment display, ad distr
 
 ### Lock the Number of Recommended Videos per Row on the Home Page
 
-Default: `Off; 4 per row` | Version: `v1.0.0 (2025-05-19)`
+Off by default | Version: `v1.0.0 (2025-05-19)`
 
-After enabling this, you can fix how many recommended videos are shown per row on the YouTube home page.
+Desktop and mobile each have their own switch and row count. Leave the switch off to keep YouTube’s native layout on that site.
 
 Suitable use cases:
 
@@ -924,8 +924,9 @@ Suitable use cases:
 
 Configurable options:
 
-- Switch: controls whether the number per row is locked.
-- Count: Drag the slider to select 1 to 15 videos per row. The preview above shows how closely the cards fit together.
+- **PC** uses a fixed number of videos per row, initially 4.
+- On **Mobile devices**, choose the maximum number of videos per row on `m.youtube.com`. The initial limit is 2. Narrow screens can show fewer videos.
+- Drag the slider to choose a value from 1 to 15 and preview the layout.
 
 Notes:
 

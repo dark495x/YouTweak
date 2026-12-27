@@ -2,7 +2,7 @@
 	<div class="grouped-settings">
 		<SettingsPreview>
 			<div class="list-preview">
-				<article v-for="video in videos" :key="video.text">
+				<article v-for="video in previewVideos" :key="video.text">
 					<div class="thumbnail">
 						<VideoThumbnail :scene="video.text" />
 						<strong>{{ video.duration }}</strong>
@@ -40,12 +40,8 @@ import VideoThumbnail from "../../components/VideoThumbnail.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 import VideoPreviewTitle from "./VideoPreviewTitle.vue";
+import { previewVideos } from "./preview";
 const config = useConfigStore();
-const videos = [
-	{ text: "title", duration: "4:18", channel: "Slow Trails", views: 220000, months: 9 },
-	{ text: "lake", duration: "12:06", channel: "Golden Hour", views: 83000, months: 3 },
-	{ text: "sunset", duration: "1:30:00", channel: "Nightfall Radio", views: 1560000, months: 1 },
-] as const;
 </script>
 <style scoped lang="scss">
 .list-preview {

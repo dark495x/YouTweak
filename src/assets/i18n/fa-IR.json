@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "همه",
+		"music": "موسیقی",
+		"gaming": "بازی",
+		"mixes": "ترکیب‌ها",
+		"home": "خانه",
+		"subscriptions": "اشتراک‌ها",
+		"you": "شما",
 		"title": "پیش‌نمایش",
 		"expand": "باز کردن",
 		"collapse": "جمع کردن",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "ویدیو در هر ردیف",
+			"mobileVideoPerRowHint": "حداکثر تعداد واقعی به عرض صفحه‌نمایش بستگی دارد.",
 			"checkbox": {
-				"videoPerRow": "قفل کردن تعداد ویدیو در هر ردیف"
+				"videoPerRow": "قفل کردن تعداد ویدیو در هر ردیف",
+				"mobileVideoPerRow": "تعیین حداکثر تعداد ویدیو در هر ردیف"
 			}
 		},
 		"antiAD": {

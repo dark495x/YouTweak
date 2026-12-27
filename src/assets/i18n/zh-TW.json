@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "全部",
+		"music": "音樂",
+		"gaming": "遊戲",
+		"mixes": "合輯",
+		"home": "首頁",
+		"subscriptions": "訂閱內容",
+		"you": "個人中心",
 		"title": "效果預覽",
 		"expand": "展開",
 		"collapse": "收合",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "每列數量",
+			"mobileVideoPerRowHint": "實際上限取決於螢幕寬度",
 			"checkbox": {
-				"videoPerRow": "鎖定首頁上每行推薦影片的數量"
+				"videoPerRow": "鎖定首頁上每行推薦影片的數量",
+				"mobileVideoPerRow": "設定首頁每列影片數量上限"
 			}
 		},
 		"antiAD": {

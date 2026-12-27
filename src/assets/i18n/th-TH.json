@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "ทั้งหมด",
+		"music": "เพลง",
+		"gaming": "เกม",
+		"mixes": "มิกซ์",
+		"home": "หน้าแรก",
+		"subscriptions": "การติดตาม",
+		"you": "คุณ",
 		"title": "ตัวอย่าง",
 		"expand": "ขยาย",
 		"collapse": "ย่อ",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "วิดีโอต่อแถว",
+			"mobileVideoPerRowHint": "จำนวนสูงสุดที่แสดงได้ขึ้นอยู่กับความกว้างของหน้าจอ",
 			"checkbox": {
-				"videoPerRow": "ล็อกจำนวนวิดีโอต่อแถว"
+				"videoPerRow": "ล็อกจำนวนวิดีโอต่อแถว",
+				"mobileVideoPerRow": "กำหนดจำนวนวิดีโอสูงสุดต่อแถว"
 			}
 		},
 		"antiAD": {

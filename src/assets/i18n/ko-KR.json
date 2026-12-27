@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "전체",
+		"music": "음악",
+		"gaming": "게임",
+		"mixes": "믹스",
+		"home": "홈",
+		"subscriptions": "구독",
+		"you": "내 페이지",
 		"title": "미리보기",
 		"expand": "펼치기",
 		"collapse": "접기",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "행당 동영상 수",
+			"mobileVideoPerRowHint": "실제 최대 개수는 화면 너비에 따라 달라집니다.",
 			"checkbox": {
-				"videoPerRow": "홈 추천 영상의 행당 개수 고정"
+				"videoPerRow": "홈 추천 영상의 행당 개수 고정",
+				"mobileVideoPerRow": "홈 추천 동영상의 행당 최대 개수 설정"
 			}
 		},
 		"antiAD": {

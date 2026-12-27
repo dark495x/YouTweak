@@ -69,6 +69,13 @@
 		}
 	},
 	"preview": {
+		"all": "Alle",
+		"music": "Musik",
+		"gaming": "Gaming",
+		"mixes": "Mixe",
+		"home": "Startseite",
+		"subscriptions": "Abos",
+		"you": "Mein YouTube",
 		"title": "Vorschau",
 		"expand": "Einblenden",
 		"collapse": "Ausblenden",
@@ -350,8 +357,10 @@
 	"other": {
 		"index": {
 			"title": "Videos pro Zeile",
+			"mobileVideoPerRowHint": "Die tatsächliche Höchstzahl hängt von der Bildschirmbreite ab.",
 			"checkbox": {
-				"videoPerRow": "Anzahl Videos pro Reihe sperren"
+				"videoPerRow": "Anzahl Videos pro Reihe sperren",
+				"mobileVideoPerRow": "Maximale Anzahl der Videos pro Reihe festlegen"
 			}
 		},
 		"antiAD": {

@@ -1,0 +1,13 @@
+@use "../../assets/mobile-grid";
+
+body.yttweak-lock-pre-row {
+	ytd-rich-grid-renderer {
+		--ytd-rich-grid-items-per-row: var(--yttweak-columns) !important;
+	}
+	ytm-browse .rich-grid-renderer-contents {
+		@include mobile-grid.layout(ytm-rich-item-renderer);
+		> :not(ytm-rich-item-renderer) {
+			grid-column: 1 / -1;
+		}
+	}
+}

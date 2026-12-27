@@ -1,0 +1,11 @@
+// Both the mobile feed and its scaled preview lay out cards in CSS pixels.
+@mixin layout($item) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(max(min(174px, 100%), calc(100% / var(--yttweak-columns) - 0.1px)), 1fr));
+	> #{$item} {
+		box-sizing: border-box;
+		width: auto !important;
+		min-width: 0;
+		margin-inline: 4px !important;
+	}
+}

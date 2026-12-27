@@ -1,27 +1,22 @@
 import config from "../config";
-
+import { site } from "../shared/site";
 import type { Plugin } from "../types";
 
+const prefix = site.mobile ? "mobile.videoPerRow" : "index.videoPerRow";
+const countKey = `${prefix}.count` as const;
+
 export default {
-	"index.videoPerRow.enable": {
+	[`${prefix}.enable`]: {
 		enable() {
 			document.body.classList.add("yttweak-lock-pre-row");
-			let style = document.getElementById("yttweak-style-video-per-row");
-
-			if (!style) {
-				style = document.createElement("style");
-				style.id = "yttweak-style-video-per-row";
-				document.head.appendChild(style);
-			}
-
-			style.innerText = `ytd-rich-grid-renderer{ --ytd-rich-grid-items-per-row: ${config.get("index.videoPerRow.count")} !important }`;
+			document.body.style.setProperty("--yttweak-columns", String(config.get(countKey)));
 		},
 		disable() {
 			document.body.classList.remove("yttweak-lock-pre-row");
-			document.getElementById("yttweak-style-video-per-row")?.remove();
+			document.body.style.removeProperty("--yttweak-columns");
 		},
 		configUpdate(oldConfig, newConfig) {
-			return oldConfig["index.videoPerRow.count"] !== newConfig["index.videoPerRow.count"];
+			return oldConfig[countKey] !== newConfig[countKey];
 		},
 	},
 } as Record<string, Plugin>;

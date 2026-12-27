@@ -2,6 +2,9 @@ import { ref } from "vue";
 import appleLogo from "@/assets/img/logo_apple.svg";
 import logo from "@/assets/img/logo.svg";
 
+export const shortsLogo =
+	"M14.5 1.8a4.2 4.2 0 0 1 4 7.4L16.8 10a4.2 4.2 0 0 1 .5 7.7l-8 4.5a4.2 4.2 0 0 1-4-7.4L7 14a4.2 4.2 0 0 1-.5-7.7Z";
+
 export const branding = {
 	...__APP_BRANDING__,
 	website: __APP_BRANDING__.isSafari ? "https://pineapple.youtweak.org" : "https://youtweak.org",

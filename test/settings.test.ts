@@ -133,6 +133,17 @@ test("settings imports only touch supplied fields, including legacy selections",
 	);
 });
 
+test("an existing desktop home grid leaves the mobile feed native until explicitly enabled", () => {
+	const desktop = { "index.videoPerRow.enable": true, "index.videoPerRow.count": 6 };
+	const settings = mergeSettings(desktop);
+	assert.equal(settings["index.videoPerRow.enable"], true);
+	assert.equal(settings["index.videoPerRow.count"], 6);
+	assert.equal(settings["mobile.videoPerRow.enable"], false);
+	assert.equal(settings["mobile.videoPerRow.count"], 2);
+	const both = { ...desktop, "mobile.videoPerRow.enable": true, "mobile.videoPerRow.count": 3 };
+	assert.deepEqual(parseSettings(both, true), both);
+});
+
 test("malformed fields block the entire import but do not break loading other saved settings", () => {
 	for (const bad of [
 		{ "player.ui.speedButtons": "1,2" },
@@ -146,6 +157,9 @@ test("malformed fields block the entire import but do not break loading other sa
 		{ "player.settings.subtitleTarget": "en:translate" },
 		{ "player.settings.subtitleCustom": 1 },
 		{ "index.videoPerRow.count": 16 },
+		{ "mobile.videoPerRow.count": 0 },
+		{ "mobile.videoPerRow.count": 2.5 },
+		{ "mobile.videoPerRow.enable": "true" },
 		{ "comment.neverTranslateLanguages": [false] },
 		{ "other.customCss.value": 123 },
 		{ "other.shortcuts.items": [{}] },
