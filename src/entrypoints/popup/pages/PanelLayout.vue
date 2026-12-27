@@ -61,9 +61,9 @@ const main = ref<HTMLElement>();
 const sidebar = ref<HTMLElement>();
 const selected = usePanel(props.tab, ["", ...props.panels.map((panel) => panel.title)], !narrow.value);
 const current = computed(() => props.panels.find((panel) => panel.title === selected.value) ?? props.panels[0]);
-const menu = computed(() => narrow.value && !selected.value);
+const menu = computed(() => narrow.value && (!selected.value || current.value.title !== selected.value));
 defineExpose({
-	detailTitle: computed(() => selected.value && current.value.title),
+	detailTitle: computed(() => (menu.value ? "" : selected.value && current.value.title)),
 	back() {
 		selected.value = "";
 	},

@@ -214,11 +214,15 @@ if (initialTab === "subtitle" || (movedPanel && (initialTab === "player" || init
 	params.set("tab", "player");
 	params.set("panel", movedPanel ?? initialPanel ?? "tabs.subtitle.settings");
 }
+const phone =
+	/iPhone|iPod/i.test(navigator.userAgent) ||
+	(/Android/i.test(navigator.userAgent) && !/Tablet/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600);
 const visiblePanels = computed(() => {
 	const list = tab.value === "insights" || tab.value === "general" ? [] : panels[tab.value];
-	return mobileSettings.value
-		? list.filter((panel) => panel.title !== "player.miniPlayer.title" && panel.title !== "other.rollback.title")
-		: list;
+	return list.filter(({ title }) => {
+		if (title === "other.shortcuts.title") return !phone || !narrow.value;
+		return !mobileSettings.value || (title !== "player.miniPlayer.title" && title !== "other.rollback.title");
+	});
 });
 function tabClick(key: Tab) {
 	tab.value = key;
@@ -485,7 +489,8 @@ header {
 					// Keep scrolling colors behind the glass, clear of the capsule's curved ends.
 					mask:
 						linear-gradient(black calc($edge - 18px), transparent $edge),
-						linear-gradient(transparent, #0009 30% 70%, transparent) center bottom $bottom / calc(100% - 104px) $height no-repeat;
+						linear-gradient(transparent, #0009 30% 70%, transparent) center bottom $bottom / calc(100% - 104px) $height
+							no-repeat;
 				}
 			}
 			& ~ #page-insights:has(> .empty) {
