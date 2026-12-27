@@ -1,3 +1,5 @@
+import { watchVideoId } from "../../util/watchVideoId";
+import { site } from "../shared/site";
 import { anonymousFlags, experimentFlags, readOverrides, type ExperimentFlags } from "../experimentFlags";
 import { sidebarStorageKey } from "../util/classicGuide";
 import wirelessRedstone from "../wirelessRedstone";
@@ -36,7 +38,7 @@ export default function initExperiments() {
 	};
 	wirelessRedstone.handlers.getAnonymousExperimentFlags = async (refresh, reply) => {
 		const cacheKey = "YTTweak-AnonymousFlags";
-		const video = new URL(location.href).searchParams.get("v");
+		const video = watchVideoId(location.href);
 		const url = new URL(location.pathname === "/watch" && video ? "/watch" : "/", location.origin);
 		if (url.pathname === "/watch" && video) url.searchParams.set("v", video);
 		for (const param of ["hl", "gl"]) {
@@ -96,7 +98,7 @@ export default function initExperiments() {
 	const overrides = loadOverrides();
 	let classicGuide = false;
 	try {
-		classicGuide = location.hostname === "www.youtube.com" && localStorage.getItem(sidebarStorageKey) === "1";
+		classicGuide = site.desktop && localStorage.getItem(sidebarStorageKey) === "1";
 	} catch {
 		// Site storage may be unavailable.
 	}

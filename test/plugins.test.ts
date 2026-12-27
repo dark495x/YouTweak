@@ -86,6 +86,10 @@ test("watch player follows replaced streams, controls and cached roots without d
 	const first = {
 		querySelector: (selector: string) => (selector === ".video-stream" ? current : left),
 		getVideoData: () => ({ video_id: id }),
+		getWatchNextResponse() {
+			if (id === "CCCCCCCCCCC") throw new Error("recommendations unavailable");
+			return null;
+		},
 	};
 	let root: typeof first | null = first;
 	const page = Object.assign(new EventTarget(), { querySelector: () => root });

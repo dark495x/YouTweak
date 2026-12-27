@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { classicGuide, sidebarStorageKey, type GuideData } from "../util/classicGuide";
 import { showReloadNotice } from "../util/reloadNotice";
 import config from "../config";
@@ -134,7 +135,7 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 
 // The synchronous bootstrap runs before extension storage is available.
 function syncSidebarSetting(enabled: boolean) {
-	if (location.hostname !== "www.youtube.com" || window !== window.top) return false;
+	if (!site.desktop || window !== window.top) return false;
 	if ((localStorage.getItem(sidebarStorageKey) === "1") === enabled) return false;
 	if (enabled) localStorage.setItem(sidebarStorageKey, "1");
 	else localStorage.removeItem(sidebarStorageKey);

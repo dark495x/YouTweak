@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+test("mobile watch and Shorts follow only the active video, even when the same player and URL source are reused", async (t) => {
+	let id = "AAAAAAAAAAA";
+	let ad = false;
+	let responseId = id;
+	let unavailable = false;
+	let video = Object.assign(new EventTarget(), { src: "blob:shared", readyState: 4 });
+	const player = {
+		querySelector: (selector: string) => (selector === ".video-stream" ? video : null),
+		getVideoData() {
+			if (!id) throw new Error("player data not ready");
+			return { video_id: id };
+		},
+		getPlayerResponse() {
+			if (unavailable) throw new Error("response not ready");
+			return { videoDetails: { videoId: responseId } };
+		},
+		getWatchNextResponse() {
+			if (id === "CCCCCCCCCCC") throw new Error("watch next not ready");
+			return { currentVideoEndpoint: { watchEndpoint: { videoId: "AAAAAAAAAAA" } } };
+		},
+		classList: { contains: (name: string) => ad && name === "ad-showing" },
+	};
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://m.youtube.com/"),
+		window: globalThis,
+		top: globalThis,
+		document: Object.assign(new EventTarget(), {
+			querySelector: (selector: string) => (selector === "#player-container-id #movie_player" ? player : null),
+		}),
+		HTMLMediaElement: { HAVE_FUTURE_DATA: 3 },
+		MutationObserver: class {
+			observe() {}
+			disconnect() {}
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const { trackWatchPlayer } = await import("../src/inject/shared/watchPlayer");
+	const { metadata, videoPlayer } = await import("../src/inject/shared/player");
+	const signals: AbortSignal[] = [];
+	const changes: string[] = [];
+	const reset = t.mock.fn();
+	document.addEventListener("yttweak-mobile-video-change", reset);
+	const sync = trackWatchPlayer({
+		probe: {
+			initPlayer(signal) {
+				assert.equal(metadata.video?.videoDetails.videoId, ad ? undefined : id);
+				signals.push(signal);
+			},
+			videoSrcChange() {
+				changes.push(metadata.video?.videoDetails.videoId);
+			},
+		},
+	});
+	assert.equal(signals.length, 0);
+	location.href = "https://m.youtube.com/watch?v=AAAAAAAAAAA";
+	id = "";
+	assert.doesNotThrow(sync);
+	assert.equal(signals.length, 0);
+	ad = true;
+	id = "ADADADADADA";
+	sync();
+	assert.equal(signals.length, 1);
+	assert.equal(metadata.video, null);
+	assert.equal(changes.length, 0);
+	ad = false;
+	id = "AAAAAAAAAAA";
+	sync();
+	sync();
+	assert.equal(signals.length, 1);
+	assert.equal(videoPlayer.controls, null);
+	location.href = "https://m.youtube.com/shorts/BBBBBBBBBBB";
+	sync();
+	assert.ok(signals[0].aborted);
+	assert.equal(videoPlayer.player, null);
+	id = "BBBBBBBBBBB";
+	// getVideoData has advanced, but the response still belongs to the previous page.
+	sync();
+	assert.equal(signals.length, 1);
+	assert.equal(metadata.video, null);
+	responseId = id;
+	unavailable = true;
+	assert.doesNotThrow(sync);
+	assert.equal(videoPlayer.player, null);
+	unavailable = false;
+	sync();
+	sync();
+	assert.equal(signals.length, 2);
+	assert.equal(metadata.videoNext, null);
+	assert.deepEqual(changes, ["AAAAAAAAAAA", "BBBBBBBBBBB"]);
+	location.href = "https://m.youtube.com/watch?v=BBBBBBBBBBB";
+	sync();
+	assert.ok(signals[1].aborted);
+	reset.mock.resetCalls();
+	ad = true;
+	id = "ADADADADADA";
+	video.src = "blob:ad";
+	sync();
+	sync();
+	assert.equal(signals[2].aborted, false);
+	assert.equal(videoPlayer.player, player);
+	assert.equal(reset.mock.callCount(), 0);
+	assert.equal(changes.length, 3);
+	ad = false;
+	id = "BBBBBBBBBBB";
+	video.src = "blob:shared";
+	sync();
+	assert.equal(signals.length, 3);
+	assert.equal(changes.at(-1), id);
+	location.search = "?v=CCCCCCCCCCC";
+	ad = true;
+	sync();
+	sync();
+	assert.equal(reset.mock.callCount(), 1);
+	assert.equal(metadata.video, null);
+	assert.equal(changes.length, 3);
+	ad = false;
+	assert.equal(signals[2].aborted, false);
+	id = responseId = "CCCCCCCCCCC";
+	sync();
+	assert.equal(changes.at(-1), id);
+	assert.equal(signals.length, 3);
+	assert.equal(metadata.videoNext, null);
+	ad = true;
+	video = Object.assign(new EventTarget(), { src: "blob:new", readyState: 4 });
+	sync();
+	assert.equal(videoPlayer.videoStream, video);
+	assert.equal(changes.length, 4);
+	ad = false;
+	sync();
+	assert.equal(reset.mock.callCount(), 1);
+	assert.equal(changes.at(-1), id);
+	assert.equal(signals.length, 4);
+	location.href = "https://m.youtube.com/results?search_query=travel";
+	sync();
+	assert.ok(signals[3].aborted);
+	assert.equal(reset.mock.callCount(), 2);
+	assert.equal(videoPlayer.videoStream, null);
+	assert.equal(metadata.video, null);
+});
+
+test("mobile comments track each section once and fall back to unwrapped Shorts panels", async (t) => {
+	const section = {};
+	const panel = { querySelector: (name: string) => (name === "ytm-comment-renderer" ? {} : null) };
+	const wrapped = { querySelector: () => section };
+	const empty = { querySelector: () => null };
+	const tags = new Map<string, object[]>([
+		["ytm-comments-section-renderer", [section]],
+		["ytm-engagement-panel", [wrapped, empty, panel]],
+	]);
+	Object.assign(globalThis, {
+		location: new URL("https://m.youtube.com/shorts/AAAAAAAAAAA"),
+		document: { getElementsByTagName: (tag: string) => tags.get(tag) },
+	});
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "document");
+		Reflect.deleteProperty(globalThis, "location");
+	});
+	const { commentRoot } = await import("../src/inject/shared/comments");
+	assert.ok(typeof commentRoot === "function");
+	assert.deepEqual([...commentRoot()], [section, panel]);
+	tags.set("ytm-engagement-panel", []);
+	assert.deepEqual([...commentRoot()], [section]);
+});

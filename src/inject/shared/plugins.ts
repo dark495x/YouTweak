@@ -1,6 +1,13 @@
+import { site } from "./site";
 import type { Config } from "../../defaultConfig";
 import logger from "../../logger";
 import type { Plugin } from "../types";
+
+export const watchMetadataSelector = site.music
+	? "ytmusic-player-bar .content-info-wrapper, ytmusic-player-page ytmusic-player-controls .content-info-wrapper"
+	: site.mobile
+		? "ytm-slim-video-metadata-section-renderer, ytm-structured-description-content-renderer, yt-shorts-video-title-view-model"
+		: "ytd-watch-metadata";
 
 export function updatePlugins(plugins: Record<string, Plugin>, previous: Config, next: Config) {
 	let reload = false;
@@ -24,12 +31,18 @@ export function updatePlugins(plugins: Record<string, Plugin>, previous: Config,
 // YouTube caches whole subtrees on SPA navigation. A parent observer alone misses ancestor replacement.
 export function trackPluginElements(
 	plugins: Record<string, Plugin>,
-	selector: string,
+	selector: string | (() => Set<HTMLElement>),
 	hook: "initComments" | "initWatchMetadata" | "initGuide",
 ) {
 	const attached = new Map<HTMLElement, MutationObserver>();
-	return () => {
-		const current = new Set(document.querySelectorAll<HTMLElement>(selector));
+	const attributeFilter = hook === "initComments" ? ["href"] : site.music && hook === "initWatchMetadata" ? ["class"] : undefined;
+	return (enabled = true) => {
+		if (!enabled) {
+			for (const observer of attached.values()) observer.disconnect();
+			attached.clear();
+			return;
+		}
+		const current = typeof selector === "string" ? new Set(document.querySelectorAll<HTMLElement>(selector)) : selector();
 		for (const [element, observer] of attached) {
 			if (current.has(element)) continue;
 			observer.disconnect();
@@ -53,7 +66,7 @@ export function trackPluginElements(
 				subtree: true,
 				childList: true,
 				characterData: true,
-				...(hook === "initComments" ? { attributeFilter: ["href"] } : {}),
+				attributeFilter,
 			});
 			for (const [name, plugin] of Object.entries(plugins)) {
 				try {

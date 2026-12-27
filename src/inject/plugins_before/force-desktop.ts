@@ -1,10 +1,11 @@
+import { site } from "../shared/site";
 import wirelessRedstone from "../wirelessRedstone";
 
 const storageKey = "YTTweak-plugin-ForceDesktop";
 let checked = false;
 
 export default function initForceDesktop() {
-	if (window !== window.top || location.host !== "m.youtube.com" || localStorage.getItem(storageKey) !== "1") return;
+	if (window !== window.top || !site.mobile || localStorage.getItem(storageKey) !== "1") return;
 
 	// www cannot clear m's cache. Confirm it once the main-world bridge is ready.
 	queueMicrotask(() => {
@@ -15,7 +16,7 @@ export default function initForceDesktop() {
 }
 
 export function applyForceDesktop(enabled: boolean) {
-	if (checked || window !== window.top || location.host !== "m.youtube.com") return;
+	if (checked || window !== window.top || !site.mobile) return;
 	checked = true;
 	if (!enabled) {
 		localStorage.removeItem(storageKey);

@@ -1,7 +1,7 @@
 import { watchVideoId } from "../../util/watchVideoId";
 import logger from "../../logger";
 import wirelessRedstone from "../wirelessRedstone";
-import { activePlayer, metadata, playbackStats, shortsPlayer, videoPlayer } from "../shared/player";
+import { activePlayer, metadata, playbackStats, videoPlayer } from "../shared/player";
 import { clearSubtitleCache, exportSubtitles } from "./insightsSubtitles";
 import { getInsightsLanguageVersion } from "./insightsLanguageVersions";
 import { youtubeiAPIv1 } from "./youtubei";
@@ -54,7 +54,7 @@ export function initWatchInsights() {
 		}
 
 		if (location.pathname.startsWith("/shorts/")) {
-			const video = shortsPlayer.player?.getPlayerResponse?.();
+			const video = activePlayer.player?.getPlayerResponse?.();
 			const matches = video?.videoDetails?.videoId === videoId;
 			reply({
 				video: matches ? video : null,

@@ -1,3 +1,6 @@
+import { commentRoot } from "./shared/comments";
+import { watchVideoId } from "../util/watchVideoId";
+import { site, supportsPlugin } from "./shared/site";
 import { syncPitch } from "./util/pitch";
 import { syncMusicPlayer } from "./util/musicPlayer";
 import { initMusicInsights } from "./util/musicInsights";
@@ -11,7 +14,7 @@ import { syncShorts } from "./util/shorts";
 import fetchHooker from "./fetchHooker";
 import { activePlayer, metadata, shortsPlayer, videoPlayer } from "./shared/player";
 import { trackWatchPlayer } from "./shared/watchPlayer";
-import { trackPluginElements, updatePlugins } from "./shared/plugins";
+import { trackPluginElements, updatePlugins, watchMetadataSelector } from "./shared/plugins";
 import type { Plugin } from "./types";
 import xmlHttpRequestHooker from "./xmlHttpRequestHooker";
 import { showReloadNotice } from "./util/reloadNotice";
@@ -30,30 +33,14 @@ declare global {
 	}
 }
 
-const music = location.hostname === "music.youtube.com";
+const music = site.music;
 const plugins: Record<string, Plugin> = {};
 for (const module of Object.values(import.meta.glob<{ default: Record<string, Plugin> }>("./plugins/*.{js,ts}", { eager: true }))) {
 	for (const [name, plugin] of Object.entries(module.default)) {
+		if (!supportsPlugin(name)) continue;
 		if (Object.hasOwn(plugins, name)) throw new Error("Duplicate plugin: " + name);
 		plugins[name] = plugin;
 	}
-}
-
-if (music) {
-	const supported = new Set([
-		"comment.nickname",
-		"comment.autoShowMore",
-		"comment.autoTranslate",
-		"comment.blockedUsers",
-		"other.filters.enable",
-		"other.filters.items",
-		"other.shortcuts.enable",
-		"other.customCss.music",
-		"translate.enable.videoTitle",
-		"translate.enable.videoListTitle",
-		"translate.enable.lyrics",
-	]);
-	for (const key of Object.keys(plugins)) if (!supported.has(key)) delete plugins[key];
 }
 
 const pluginsDocumentStart = Object.values(
@@ -63,6 +50,7 @@ const pluginsDocumentStart = Object.values(
 const YouTweakApp = {
 	async init() {
 		await this.waitBody();
+		if (site.mobile) document.body.classList.add("yttweak-mobile");
 		try {
 			await config.init();
 		} catch (error) {
@@ -115,20 +103,33 @@ const YouTweakApp = {
 			if (!data.settings) return;
 
 			if (updatePlugins(plugins, data.settings.oldValue, data.settings.newValue)) showReloadNotice("reloadOnToggle");
+			if (music && document.hidden) syncMusicPlayer();
 		};
 	},
 	initElementCatcher() {
 		const syncWatch = music ? null : trackWatchPlayer(plugins);
-		const syncComments = trackPluginElements(plugins, music ? "ytmusic-comments" : "ytd-comments", "initComments");
+		const syncComments = trackPluginElements(plugins, commentRoot, "initComments");
 		const syncGuide =
-			!music && config.get("rollback.sidebar")
+			site.desktop && config.get("rollback.sidebar")
 				? trackPluginElements(plugins, "ytd-guide-renderer, ytd-mini-guide-renderer", "initGuide")
 				: null;
-		const syncMetadata = music ? null : trackPluginElements(plugins, "ytd-watch-metadata", "initWatchMetadata");
-		setInterval(() => {
-			syncComments();
+		const syncMetadata = trackPluginElements(plugins, watchMetadataSelector, "initWatchMetadata");
+		function syncPlayback() {
+			if (music) return syncMusicPlayer();
+			const shorts = site.desktop && location.pathname.startsWith("/shorts/");
+			if (shorts || shortsPlayer.player) syncShorts(shorts);
+			syncWatch?.();
+			syncPitch(activePlayer.player, activePlayer.videoStream, metadata.video);
+		}
+		let nextComments = 0;
+		function refresh() {
+			syncPlayback();
+			syncMetadata(!music || config.get("translate.enable.videoTitle"));
+			if (!site.mobile || performance.now() >= nextComments) {
+				syncComments();
+				nextComments = performance.now() + 1000;
+			}
 			if (music) {
-				syncMusicPlayer();
 				const page = document.querySelector<
 					HTMLElement & {
 						polymerController?: { tabs?: { tabRenderer?: { content?: { sectionListRenderer?: { targetId?: string } } } }[] };
@@ -144,14 +145,31 @@ const YouTweakApp = {
 				});
 				return;
 			}
-			const shorts = location.hostname === "www.youtube.com" && location.pathname.startsWith("/shorts/");
-			if (shorts || shortsPlayer.player) syncShorts(shorts);
-			syncWatch?.();
-			syncPitch(activePlayer.player, activePlayer.videoStream, metadata.video);
-
 			syncGuide?.();
-			syncMetadata?.();
-		}, 300);
+		}
+		// A background track can change after navigation, even on the same video element.
+		function onMediaChange(event: Event) {
+			if (document.hidden && event.target instanceof HTMLVideoElement && event.target.closest("#movie_player, #shorts-player"))
+				syncPlayback();
+		}
+		for (const type of ["loadedmetadata", "canplay", "playing", "ratechange"]) document.addEventListener(type, onMediaChange, true);
+		let timer: number | undefined;
+		function syncVisibility() {
+			window.clearInterval(timer);
+			if (document.hidden) {
+				if (music) syncMetadata(false);
+				return syncPlayback();
+			}
+			nextComments = 0;
+			refresh();
+			timer = window.setInterval(refresh, 300);
+		}
+		document.addEventListener("visibilitychange", syncVisibility);
+		document.addEventListener("yt-navigate-finish", () => {
+			nextComments = 0;
+			if (document.hidden) syncPlayback();
+		});
+		syncVisibility();
 	},
 };
 
@@ -171,7 +189,7 @@ export default async function mainWorld() {
 		window.__YT_TWEAK__ = { WORLD: "main", plugins };
 		return;
 	}
-	if (["www.youtube.com", "m.youtube.com"].includes(location.host)) {
+	if (site.desktop || site.mobile) {
 		for (const init of pluginsDocumentStart) init();
 
 		const fetchAtDocumentStart = !!localStorage.getItem("YTTweak-EnableFetchHooker");
@@ -197,9 +215,9 @@ export default async function mainWorld() {
 				match: "/youtubei/v1/player",
 				mutator: false,
 				handler(data: any) {
-					const url = new URL(window.location.href);
-					if (url.pathname === "/watch" && typeof data?.videoDetails === "object") {
-						if (url.searchParams.get("v") === data.videoDetails.videoId) {
+					const id = watchVideoId(location.href);
+					if (id && location.pathname === "/watch" && typeof data?.videoDetails === "object") {
+						if (id === data.videoDetails.videoId) {
 							metadata.video = data;
 							logger.debug("Get video metadata:", data);
 						}
@@ -210,9 +228,9 @@ export default async function mainWorld() {
 				match: "/youtubei/v1/next",
 				mutator: false,
 				handler(data: any) {
-					const url = new URL(window.location.href);
-					if (url.pathname === "/watch" && typeof data?.currentVideoEndpoint === "object") {
-						if (url.searchParams.get("v") === data.currentVideoEndpoint?.watchEndpoint?.videoId) {
+					const id = watchVideoId(location.href);
+					if (id && location.pathname === "/watch" && typeof data?.currentVideoEndpoint === "object") {
+						if (id === data.currentVideoEndpoint?.watchEndpoint?.videoId) {
 							metadata.videoNext = data;
 							logger.debug("Get video next metadata:", data);
 						}
