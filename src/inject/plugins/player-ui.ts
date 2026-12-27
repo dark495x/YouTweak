@@ -72,7 +72,10 @@ function updateVideoProgress() {
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
 	if (showProgress) {
-		progressPercent.style.setProperty("--yttweak-progress-ratio", String(duration > 0 ? Math.min(currentTime / duration, 1) : 0));
+		// Both transforms share one sample. Don't continuously animate between timer ticks.
+		const ratio = String(duration > 0 ? Math.min(currentTime / duration, 1) : 0);
+		if (progressPercent.style.getPropertyValue("--yttweak-progress-ratio") !== ratio)
+			progressPercent.style.setProperty("--yttweak-progress-ratio", ratio);
 	}
 	if (!showTime) return;
 	const text = player.querySelector(".ytp-live")

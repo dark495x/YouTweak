@@ -66,17 +66,12 @@ body.yttweak-hide-ce_element {
 			background: linear-gradient(to right, #f03 80%, #ff2791 100%);
 			transform-origin: right center;
 			transform: scaleX(var(--yttweak-progress-ratio));
-			transition: inherit;
 		}
 	}
 }
 body.yttweak-player-progress-enable {
 	#movie_player.ytp-autohide .yttweak-player-progress {
 		opacity: 1 !important;
-
-		.yttweak-player-progress-percent {
-			transition: transform 0.3s linear;
-		}
 	}
 
 	#movie_player:has(.ytp-live) .yttweak-player-progress {

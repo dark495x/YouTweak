@@ -1656,6 +1656,41 @@ test("mobile reattachment keeps page bytes and quality is only applied once on s
 	assert.equal(clear.mock.callCount(), 2);
 });
 
+test("progress shares a bounded ratio between the gradient and round cap without rewriting paused frames", async (t) => {
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	const { registerVideoProgressTimer } = await import("../src/inject/plugins/player-ui");
+	let time = 30;
+	const player = Object.assign(new Control(), { isConnected: true, getDuration: () => 120, getCurrentTime: () => time });
+	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	config.config = { ...previous, "player.ui.progress.enable": true, "player.ui.progress.enableTag": false };
+	try {
+		registerVideoProgressTimer();
+		const bar = player.querySelector(".yttweak-player-progress-percent")!;
+		let value = "";
+		Object.assign(bar.style, { getPropertyValue: () => value });
+		const write = t.mock.method(bar.style, "setProperty", (_key: string, next: string) => {
+			value = next;
+		});
+		registerVideoProgressTimer();
+		assert.equal(value, "0.25");
+		registerVideoProgressTimer();
+		assert.equal(write.mock.callCount(), 1);
+		time = 130;
+		registerVideoProgressTimer();
+		assert.equal(value, "1");
+		time = -1;
+		registerVideoProgressTimer();
+		assert.equal(value, "0");
+	} finally {
+		videoPlayer.player = null;
+		registerVideoProgressTimer();
+		config.config = previous;
+	}
+});
+
 test("time-only display mounts just the tag and reads the player once per notification", async (t) => {
 	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
