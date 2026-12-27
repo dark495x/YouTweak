@@ -308,3 +308,114 @@ test("mobile volume changes only the video, respects mute during restore and kee
 	assert.equal(saved.get(mobileVolumeKey), "75");
 	music.abort();
 });
+
+test("continue watching only accepts the matching late confirmation while paused", async (t) => {
+	let notify!: () => void;
+	const host = {};
+	const observed = new Map<unknown, MutationObserverInit>();
+	const click = t.mock.fn();
+	class ConfirmButton {
+		disabled = false;
+		hidden = false;
+		click = click;
+		constructor(public textContent: string) {}
+		closest(selector: string) {
+			return selector.includes("hidden") ? (this.hidden ? this : null) : this;
+		}
+	}
+	const buttons = [new ConfirmButton("Unrelated confirmation")];
+	const scan = t.mock.fn((selector: string) => {
+		assert.doesNotMatch(selector, /ytm-app/);
+		assert.match(selector, /bottom-sheet-container/);
+		return [host];
+	});
+	const timers = new Map<number, () => void>();
+	const delays: number[] = [];
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://m.youtube.com/watch?v=AAAAAAAAAAA"),
+		window: Object.assign(new EventTarget(), {
+			setTimeout(callback: () => void, ms: number) {
+				assert.equal(timers.size, 0);
+				delays.push(ms);
+				timers.set(1, () => {
+					timers.delete(1);
+					callback();
+				});
+				return 1;
+			},
+			clearTimeout: (id: number) => timers.delete(id),
+		}),
+		HTMLButtonElement: ConfirmButton,
+		document: { querySelectorAll: scan, getElementsByClassName: () => buttons },
+		MutationObserver: class {
+			constructor(fn: typeof notify) {
+				notify = fn;
+			}
+			observe(target: unknown, options: MutationObserverInit) {
+				observed.set(target, options);
+			}
+			disconnect() {
+				observed.clear();
+			}
+		},
+	};
+	Object.assign(globalThis, globals);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: plugins } = await import("../src/inject/plugins/player-nonstop");
+	const plugin = plugins["player.settings.nonStop"];
+	const video = Object.assign(new EventTarget(), { paused: true });
+	videoPlayer.videoStream = video as HTMLVideoElement;
+	const control = new AbortController();
+	t.after(() => {
+		control.abort();
+		videoPlayer.videoStream = null;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	plugin.initPlayer!(control.signal);
+	plugin.enable!();
+	assert.deepEqual([...observed.keys()], [host]);
+	assert.deepEqual(observed.get(host)?.attributeFilter, ["disabled", "hidden", "aria-hidden"]);
+	const prompt = new ConfirmButton("");
+	buttons.push(prompt);
+	notify();
+	assert.equal(click.mock.callCount(), 0);
+	prompt.disabled = true;
+	prompt.textContent = "Video paused. Continue watching?";
+	notify();
+	assert.equal(click.mock.callCount(), 0);
+	prompt.disabled = false;
+	prompt.hidden = true;
+	notify();
+	assert.equal(click.mock.callCount(), 0);
+	prompt.hidden = false;
+	notify();
+	assert.equal(scan.mock.callCount(), 1);
+	assert.equal(click.mock.callCount(), 1);
+	assert.equal(observed.size, 0);
+	assert.equal(timers.size, 0);
+	buttons.pop();
+	delays.length = 0;
+	plugin.enable!();
+	for (let i = 0; i < 5; i++) timers.get(1)!();
+	assert.deepEqual(delays, [1500, 3000, 6000, 12000, 15000, 15000]);
+	buttons.push(prompt);
+	timers.get(1)!();
+	assert.equal(timers.size, 0);
+	assert.equal(click.mock.callCount(), 2);
+	buttons.pop();
+	plugin.enable!();
+	assert.equal(timers.size, 1);
+	assert.equal(delays.at(-1), 1500);
+	video.dispatchEvent(new Event("play"));
+	assert.equal(timers.size, 0);
+	assert.equal(observed.size, 0);
+	plugin.enable!();
+	plugin.disable!();
+	assert.equal(timers.size, 0);
+	assert.equal(observed.size, 0);
+	plugin.enable!();
+	control.abort();
+	assert.equal(timers.size, 0);
+	assert.equal(observed.size, 0);
+});
