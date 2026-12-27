@@ -58,7 +58,7 @@ private enum AppDebugLog {
 }
 
 private enum L10n {
-    private static let supportedLanguages = [
+    static let supportedLanguages = [
         "ar-SA",
         "bn-BD",
         "de-DE",
@@ -87,7 +87,6 @@ private enum L10n {
     ]
 
     static let defaultLanguageCode = preferredLanguageCode()
-    static let languageOptions = supportedLanguages.map { (code: $0, title: $0) }
 
     private static let fallbackLanguage = "zh-CN"
     private static let bundledStrings = Dictionary(
@@ -169,6 +168,9 @@ struct YouTweakExtensionApp: App {
         WindowGroup {
             YouTweakHomeView()
         }
+        #if os(macOS)
+        .windowStyle(.hiddenTitleBar)
+        #endif
     }
 }
 
@@ -204,325 +206,442 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 #endif
 
+private extension Color {
+    init(rgb: UInt32) {
+        self.init(.sRGB, red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 0xff) / 255, blue: Double(rgb & 0xff) / 255)
+    }
+}
+
+private extension ColorScheme {
+    var ink: Color { Color(rgb: self == .dark ? 0xf5f4fa : 0x211d39) }
+    var detail: Color { Color(rgb: self == .dark ? 0xa4a7ba : 0x676b7c) }
+    var metadata: Color { Color(rgb: self == .dark ? 0x767a8f : 0x8b8fa3) }
+    var shortcut: Color { Color(rgb: self == .dark ? 0xc8c4dc : 0x4a4366) }
+    var accent: Color { Color(rgb: self == .dark ? 0xc48bff : 0x8d37ff) }
+    var accentFill: Color { self == .dark ? Color(rgb: 0xb978ff).opacity(0.16) : Color(rgb: 0xf4eaff) }
+    var success: Color { Color(rgb: self == .dark ? 0x34d399 : 0x16764f) }
+    var successFill: Color { self == .dark ? success.opacity(0.15) : Color(rgb: 0xe4f7ee) }
+}
+
+private struct HomeBackground: View {
+    @Environment(\.colorScheme) private var theme
+
+    var body: some View {
+        let dark = theme == .dark
+        ZStack {
+            Color(rgb: dark ? 0x111019 : 0xfff8fa)
+            EllipticalGradient(
+                colors: [Color(rgb: dark ? 0xff4d8d : 0xfde2e8), .clear],
+                center: UnitPoint(x: 0.08, y: 0.12), endRadiusFraction: 0.78
+            )
+            .opacity(dark ? 0.13 : 1)
+            EllipticalGradient(
+                colors: [Color(rgb: dark ? 0x8d57ff : 0xe7e2ff), .clear],
+                center: UnitPoint(x: 0.92, y: 0.12), endRadiusFraction: 0.82
+            )
+            .opacity(dark ? 0.16 : 1)
+            EllipticalGradient(
+                colors: [Color(rgb: dark ? 0xb94089 : 0xffe8de), .clear],
+                center: UnitPoint(x: 0.06, y: 0.92), endRadiusFraction: 0.82
+            )
+            .opacity(dark ? 0.12 : 1)
+            EllipticalGradient(
+                colors: [Color(rgb: dark ? 0x7966ff : 0xdce5ff), .clear],
+                center: UnitPoint(x: 0.94, y: 0.90), endRadiusFraction: 0.86
+            )
+            .opacity(dark ? 0.15 : 1)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+private struct PanelBackground: View {
+    let primary: Bool
+    @Environment(\.colorScheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let dark = theme == .dark
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let tint = dark ? Color(rgb: primary ? 0x1e1b2c : 0x191625) : .white
+        let opacity = dark ? (primary ? 0.82 : 0.62) : (primary ? 0.86 : 0.72)
+        let edge = dark
+            ? [Color.white.opacity(0.14), .white.opacity(0.07)]
+            : [Color.white.opacity(0.95), theme.ink.opacity(primary ? 0.08 : 0.055)]
+        shape.fill(.ultraThinMaterial)
+            .overlay(shape.fill(tint.opacity(reduceTransparency ? 1 : opacity)))
+            .overlay(shape.strokeBorder(LinearGradient(colors: edge, startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            .shadow(
+                color: dark ? .black.opacity(primary ? 0.24 : 0.14) : theme.ink.opacity(primary ? 0.08 : 0.055),
+                radius: primary ? 18 : 12, y: primary ? 8 : 4
+            )
+    }
+}
+
 private struct YouTweakHomeView: View {
-    @State private var statusText: String?
-    @State private var isOpeningSafari = false
+    @Environment(\.colorScheme) private var theme
     #if DEBUG
-    @State private var selectedLanguageCode = L10n.defaultLanguageCode
+    @State private var languageCode = L10n.defaultLanguageCode
+    #else
+    private let languageCode = L10n.defaultLanguageCode
     #endif
 
     var body: some View {
-        content
-            .onAppear {
-                #if os(iOS)
-                AppDebugLog.write("iOS home view appeared.")
-                #endif
-            }
-            #if DEBUG
-            .overlay(alignment: .topTrailing) {
-                DebugLanguagePicker(selectedLanguageCode: $selectedLanguageCode)
-                    .padding(12)
-            }
+        GeometryReader { geometry in
+            #if os(macOS)
+            let split = true
+            let roomy = false
+            let compact = false
+            let width: CGFloat = 716
+            #else
+            let size = geometry.size
+            let portrait = size.width >= 600 && size.height >= size.width
+            let split = size.width >= 760 && size.width > size.height
+            let roomy = portrait || (split && size.height >= 600)
+            let compact = size.height < 500
+            let width = split ? min(size.width * 0.84, 860)
+                : portrait ? min(size.width * 0.66, 580) : max(0, min(size.width - 40, 580))
             #endif
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        #if os(macOS)
-        MacInstallView(
-            statusText: statusText,
-            isOpeningSafari: isOpeningSafari,
-            languageCode: activeLanguageCode,
-            openSafariExtensionSettings: openSafariExtensionSettings
-        )
-        #else
-        IOSInstallView(
-            languageCode: activeLanguageCode
-        )
-        #endif
-    }
-
-    private var activeLanguageCode: String? {
+            ScrollView(.vertical, showsIndicators: false) {
+                Group {
+                    if split {
+                        HStack(spacing: roomy ? 32 : 24) {
+                            VStack(spacing: compact ? 20 : 48) {
+                                BrandHeader(languageCode: languageCode, roomy: roomy)
+                                BuildInfoFooterView()
+                            }
+                            .frame(width: (width - (roomy ? 32 : 24)) * 0.37)
+                            actions(roomy: roomy, compact: compact)
+                        }
+                    } else {
+                        VStack(spacing: roomy ? 42 : 28) {
+                            BrandHeader(languageCode: languageCode, roomy: roomy)
+                            actions(roomy: roomy, compact: compact)
+                            BuildInfoFooterView()
+                        }
+                    }
+                }
+                .frame(width: width)
+                .padding(.vertical, compact ? 10 : 20)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
+            #if os(iOS)
+            .scrollBounceBehavior(.basedOnSize)
+            #endif
+        }
         #if DEBUG
-        selectedLanguageCode
-        #else
-        nil
-        #endif
-    }
-
-    private func openSafariExtensionSettings() {
-        if isOpeningSafari {
-            AppDebugLog.write("Ignored enable extension tap because a settings open request is already running.")
-            return
+        .safeAreaInset(edge: .top, spacing: 0) {
+            DebugLanguagePicker(languageCode: $languageCode)
         }
-
-        isOpeningSafari = true
-        statusText = nil
-
+        #endif
+        .foregroundStyle(theme.ink)
+        .background(HomeBackground())
         #if os(macOS)
-        SFSafariApplication.showPreferencesForExtension(withIdentifier: safariExtensionIdentifier) { error in
-            DispatchQueue.main.async {
-                isOpeningSafari = false
-
-                if let error {
-                    NSLog("Failed to open Safari extension preferences: %@", error.localizedDescription)
-                    statusText = L10n.format(
-                        "status.openSafariPreferencesFailed",
-                        language: activeLanguageCode,
-                        error.localizedDescription
-                    )
-                } else {
-                    NSApplication.shared.terminate(nil)
-                }
-            }
-        }
-        #else
-        AppDebugLog.write("iOS enable extension button tapped.")
-        let settingsURLs = [
-            "App-prefs:SAFARI&path=WEB_EXTENSIONS",
-            "prefs:root=SAFARI&path=WEB_EXTENSIONS",
-            UIApplication.openSettingsURLString,
-        ]
-        openFirstAvailableURL(settingsURLs, index: 0, label: "iOS Safari extension settings") { _ in
-            isOpeningSafari = false
-            statusText = L10n.t("status.openIOSSettings", language: activeLanguageCode)
-        }
+        .ignoresSafeArea()
+        .frame(idealWidth: 780, idealHeight: 470)
+        .background(WindowConfigurator())
         #endif
+        .environment(\.layoutDirection, .leftToRight)
     }
 
-    #if os(iOS)
-    private func openFirstAvailableURL(
-        _ urlStrings: [String],
-        index: Int,
-        label: String,
-        completion: @escaping (Bool) -> Void
-    ) {
-        guard index < urlStrings.count else {
-            AppDebugLog.write("Opening \(label) failed for all candidate URLs.")
-            completion(false)
-            return
+    private func actions(roomy: Bool, compact: Bool) -> some View {
+        VStack(spacing: roomy ? 24 : (compact ? 12 : 16)) {
+            #if os(iOS)
+            SetupSteps(languageCode: languageCode, roomy: roomy)
+            #else
+            SafariSettingsView(languageCode: languageCode)
+            #endif
+            FooterLinksView(languageCode: languageCode, roomy: roomy)
         }
-
-        guard let url = URL(string: urlStrings[index]) else {
-            AppDebugLog.write("Skipping invalid \(label) URL: \(urlStrings[index])")
-            openFirstAvailableURL(urlStrings, index: index + 1, label: label, completion: completion)
-            return
-        }
-
-        AppDebugLog.write("Opening \(label) URL: \(url.absoluteString)")
-        UIApplication.shared.open(url, options: [:]) { success in
-            DispatchQueue.main.async {
-                AppDebugLog.write("Opening \(label) URL completed: \(success ? "success" : "failed")")
-                if success {
-                    completion(true)
-                } else {
-                    openFirstAvailableURL(urlStrings, index: index + 1, label: label, completion: completion)
-                }
-            }
-        }
+        .frame(maxWidth: .infinity)
     }
-    #endif
 }
 
 #if DEBUG
 private struct DebugLanguagePicker: View {
-    @Binding var selectedLanguageCode: String
+    @Binding var languageCode: String
+    @Environment(\.colorScheme) private var theme
 
     var body: some View {
-        Picker("Language", selection: $selectedLanguageCode) {
-            ForEach(L10n.languageOptions, id: \.code) { language in
-                Text(language.title)
-                    .tag(language.code)
+        Picker("Language", selection: $languageCode) {
+            ForEach(L10n.supportedLanguages, id: \.self) { language in
+                Text(verbatim: language).tag(language)
             }
         }
         .labelsHidden()
         .pickerStyle(.menu)
         .controlSize(.small)
-        .frame(width: 104)
-        .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color.white.opacity(0.92))
-        )
-        .accessibilityLabel("Language")
+        .lineLimit(1)
+        .fixedSize()
+        .frame(minWidth: 110)
+        .tint(theme.accent)
+        .padding(4)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
     }
 }
 #endif
 
-#if os(macOS)
-private struct MacInstallView: View {
-    let statusText: String?
-    let isOpeningSafari: Bool
-    let languageCode: String?
-    let openSafariExtensionSettings: () -> Void
+private struct BrandHeader: View {
+    let languageCode: String
+    let roomy: Bool
+    @Environment(\.colorScheme) private var theme
 
     var body: some View {
-        HStack(spacing: 38) {
-            ExtensionIconView(size: 132, cornerRadius: 24)
-
-            VStack(alignment: .leading, spacing: 18) {
-                Text("YouTweak")
-                    .font(.system(size: 30, weight: .semibold))
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L10n.t("mac.instruction.enable", language: languageCode))
-                    Text(L10n.t("mac.instruction.authorize", language: languageCode))
-                    Text(L10n.t("mac.instruction.help", language: languageCode))
+        let dark = theme == .dark
+        #if os(macOS)
+        let iconSize: CGFloat = 88
+        let titleSize: CGFloat = 34
+        #else
+        let iconSize: CGFloat = roomy ? 112 : 80
+        let titleSize: CGFloat = roomy ? 36 : 28
+        #endif
+        let tile = RoundedRectangle(cornerRadius: roomy ? 26 : 20, style: .continuous)
+        VStack(spacing: 0) {
+            ExtensionIconView(size: iconSize * 0.84, cornerRadius: 14)
+                .frame(width: iconSize, height: iconSize)
+                .background(tile.fill(Color(rgb: dark ? 0x292639 : 0xffffff)))
+                .overlay(tile.strokeBorder(dark ? .white.opacity(0.16) : theme.ink.opacity(0.08), lineWidth: 1))
+                .shadow(color: dark ? .black.opacity(0.28) : theme.ink.opacity(0.085), radius: 4, y: 3)
+                .background {
+                    RadialGradient(
+                        colors: [Color(rgb: 0xff4d8d), Color(rgb: 0xa84dff).opacity(0.53), .clear],
+                        center: .center, startRadius: iconSize * 0.26, endRadius: iconSize * 1.24
+                    )
+                    .opacity(dark ? 0.20 : 0.18)
+                    .frame(width: iconSize * 2.5, height: iconSize * 2.5)
                 }
-                .font(.system(size: 15))
-                .foregroundStyle(Color(red: 0.42, green: 0.42, blue: 0.42))
-                .lineSpacing(4)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
+                .padding(.bottom, 20)
 
-                Button(L10n.t("button.enableExtension", language: languageCode)) {
-                    openSafariExtensionSettings()
-                }
-                .buttonStyle(InstallButtonStyle())
-                .disabled(isOpeningSafari)
-                .frame(width: 320)
-                .padding(.top, 4)
-
-                UnderlinedTextButton(L10n.t("button.openExtensionSettings", language: languageCode)) {
-                    openSafariExtensionSettings()
-                }
-                .disabled(isOpeningSafari)
-
-                if let statusText {
-                    Text(statusText)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 0)
-
-                FooterLinksView(languageCode: languageCode)
-
-                BuildInfoFooterView()
+            HStack(spacing: 0) {
+                Text(verbatim: "You").tracking(-0.5)
+                Text(verbatim: "Tweak").tracking(-0.5)
+                    .foregroundStyle(LinearGradient(
+                        colors: [Color(rgb: 0xff4d8d), Color(rgb: dark ? 0xbf7cff : 0xa84dff)],
+                        startPoint: .leading, endPoint: .trailing
+                    ))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.system(size: titleSize, weight: .bold, design: .rounded))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("YouTweak")
+            .accessibilityAddTraits(.isHeader)
+
+            Text(L10n.t("home.subtitle", language: languageCode))
+                .font(.system(size: roomy ? 16 : 15))
+                .foregroundStyle(theme.detail)
+                .padding(.top, 7)
         }
-        .padding(.horizontal, 52)
-        .padding(.vertical, 42)
-        .frame(width: 760, height: 420)
-        .background(Color.white)
-        .background(WindowConfigurator())
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
-#endif
 
 #if os(iOS)
-private struct IOSInstallView: View {
-    let languageCode: String?
+private struct SetupSteps: View {
+    let languageCode: String
+    let roomy: Bool
+    @Environment(\.colorScheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var inset: CGFloat { roomy ? 22 : 16 }
 
     var body: some View {
-        GeometryReader { geometry in
-            let availableWidth = geometry.size.width - geometry.safeAreaInsets.leading - geometry.safeAreaInsets.trailing
-            let availableHeight = geometry.size.height - geometry.safeAreaInsets.top - geometry.safeAreaInsets.bottom
-            let isWideLayout = availableWidth >= 680
-            let edgePadding = min(max(availableWidth * 0.045, 24), 52)
-            let verticalPadding = min(max(availableHeight * 0.06, 28), 56)
-            let iconSize = min(max(min(availableWidth, availableHeight) * 0.18, 128), 160)
-            let wideTextWidth = min(max(availableWidth * 0.25, 360), 430)
-            let wideColumnSpacing = min(max(availableWidth * 0.028, 28), 42)
+        VStack(spacing: 0) {
+            step(1, icon: "puzzlepiece.extension.fill", key: "enable", anchor: "safari-enable")
+            Rectangle()
+                .fill(theme == .dark ? .white.opacity(0.09) : theme.ink.opacity(0.08))
+                .frame(height: 1)
+                .padding(.leading, inset + 40 + 12)
+                .padding(.trailing, inset)
+            step(2, icon: "slider.horizontal.3", key: "authorize", anchor: "safari-setting")
+        }
+        .padding(.vertical, roomy ? 6 : 0)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(PanelBackground(primary: true))
+    }
 
-            ZStack {
-                Color.white
-                    .ignoresSafeArea()
-
-                if isWideLayout {
-                    HStack(alignment: .center, spacing: wideColumnSpacing) {
-                        ExtensionIconView(size: iconSize, cornerRadius: 24)
-
-                        installContent
-                            .frame(width: wideTextWidth, alignment: .leading)
+    private func step(_ number: Int, icon: String, key: String, anchor: String) -> some View {
+        Button {
+            UIApplication.shared.open(documentationURL("help/ios.md#\(anchor)", language: languageCode))
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 40, height: 40)
+                    .background(theme.accentFill, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .accessibilityHidden(true)
+                    .overlay(alignment: .bottomTrailing) {
+                        Text(verbatim: String(number))
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(width: 16, height: 16)
+                            .background(Color(rgb: 0x8035df), in: Circle())
+                            .offset(x: 3, y: 3)
                     }
-                    .fixedSize(horizontal: true, vertical: true)
-                    .position(
-                        x: geometry.size.width / 2,
-                        y: geometry.size.height / 2
-                    )
-                } else {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        Group {
-                            VStack(alignment: .leading, spacing: 28) {
-                                ExtensionIconView(size: iconSize, cornerRadius: 24)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                                installContent
-                            }
-                        }
-                        .padding(.horizontal, edgePadding)
-                        .padding(.vertical, verticalPadding)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: availableHeight, alignment: .center)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.t("ios.title.\(key)", language: languageCode))
+                        .font(.headline)
+                        .foregroundStyle(theme.ink)
+                    Text(L10n.t("ios.instruction.\(key)", language: languageCode))
+                        .font(.subheadline)
+                        .lineSpacing(3)
+                        .foregroundStyle(theme.detail)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 26, height: 26)
+                        .background(theme.accent.opacity(0.08), in: Circle())
+                        .accessibilityHidden(true)
                 }
             }
+            .padding(.horizontal, inset)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(StepButtonStyle())
+        .accessibilityAddTraits(.isLink)
+    }
+}
+
+private struct StepButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(theme.accent.opacity(configuration.isPressed ? 0.08 : 0))
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+#elseif os(macOS)
+private struct WindowConfigurator: NSViewRepresentable {
+    final class WindowAnchor: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            DispatchQueue.main.async { [weak self] in
+                self?.configureWindow()
+            }
+        }
+
+        private func configureWindow() {
+            guard let window else { return }
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.titlebarSeparatorStyle = .none
+            window.styleMask.insert(.fullSizeContentView)
+            window.styleMask.remove(.resizable)
+            window.isMovableByWindowBackground = true
+            let size = NSSize(width: 780, height: 470)
+            window.minSize = size
+            window.maxSize = size
+            window.setFrame(NSRect(origin: window.frame.origin, size: size), display: true)
+            window.center()
         }
     }
 
-    private var installContent: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("YouTweak")
-                .font(.system(size: 30, weight: .semibold))
+    func makeNSView(context: Context) -> NSView { WindowAnchor() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
 
-            VStack(alignment: .leading, spacing: 8) {
-                instructionText("ios.instruction.enable")
-                instructionText("ios.instruction.authorize")
-                instructionText("ios.instruction.help")
-            }
-            .font(.system(size: 15))
-            .foregroundStyle(Color(red: 0.42, green: 0.42, blue: 0.42))
-            .lineSpacing(4)
-            .multilineTextAlignment(.leading)
+private struct SafariSettingsView: View {
+    let languageCode: String
+    @Environment(\.colorScheme) private var theme
+    @State private var statusText: String?
+    @State private var isOpeningSafari = false
+    @State private var isEnabled: Bool?
+    @State private var request = 0
 
-            Button(L10n.t("button.enableExtension", language: languageCode)) {
-                openIOSHelp(anchor: "safari-enable")
+    private func refreshStatus(attempt: Int = 0) {
+        isEnabled = nil
+        request += 1
+        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: safariExtensionIdentifier) { [request] state, error in
+            guard request == self.request else { return }
+            if let state, error == nil {
+                isEnabled = state.isEnabled
+            } else if attempt < 2 {
+                // Safari may still be registering the extension on first launch or after an update.
+                DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.35 : 0.85)) {
+                    guard request == self.request else { return }
+                    refreshStatus(attempt: attempt + 1)
+                }
+            } else {
+                AppDebugLog.write("Safari extension state unavailable: \(String(describing: error))")
             }
-            .buttonStyle(InstallButtonStyle())
-            .frame(maxWidth: .infinity)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Text(isEnabled == true ? "YouTweak · Safari" : L10n.t("mac.instruction.enable", language: languageCode))
+                    .font(.system(size: 17, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let isEnabled {
+                    HStack(spacing: 6) {
+                        Circle().frame(width: 6, height: 6)
+                        Text(L10n.t(isEnabled ? "mac.status.enabled" : "mac.status.disabled", language: languageCode))
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(isEnabled ? theme.success : theme.accent)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(isEnabled ? theme.successFill : theme.accentFill, in: Capsule())
+                    .fixedSize()
+                }
+            }
+            Text(L10n.t(isEnabled == true ? "mac.instruction.enabled" : "mac.instruction.authorize", language: languageCode))
+                .font(.system(size: 13))
+                .foregroundStyle(theme.detail)
+                .lineSpacing(3)
+
+            Button {
+                isOpeningSafari = true
+                statusText = nil
+                SFSafariApplication.showPreferencesForExtension(withIdentifier: safariExtensionIdentifier) { error in
+                    DispatchQueue.main.async {
+                        isOpeningSafari = false
+                        if let error {
+                            statusText = L10n.format("status.openSafariPreferencesFailed", language: languageCode, error.localizedDescription)
+                        } else {
+                            NSApplication.shared.terminate(nil)
+                        }
+                    }
+                }
+            } label: {
+                Label(L10n.t("button.openExtensionSettings", language: languageCode), systemImage: "safari")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(theme == .dark ? theme.accent : Color(rgb: 0x7135b5))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(HomeButtonStyle(kind: .settings))
+            .disabled(isOpeningSafari)
             .padding(.top, 4)
 
-            UnderlinedTextButton(L10n.t("button.openExtensionSettings", language: languageCode)) {
-                openIOSHelp(anchor: "safari-setting")
+            if let statusText {
+                Text(statusText)
+                    .foregroundStyle(.red)
             }
-
-            FooterLinksView(languageCode: languageCode)
-                .padding(.top, 16)
-
-            BuildInfoFooterView()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func instructionText(_ key: String) -> some View {
-        Text(L10n.t(key, language: languageCode))
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func openIOSHelp(anchor: String) {
-        let normalizedLanguageCode = languageCode ?? L10n.defaultLanguageCode
-        let docsPath: String
-
-        if normalizedLanguageCode.hasPrefix("zh") {
-            docsPath = "docs/zh-cn/help/ios.md"
-        } else if normalizedLanguageCode.hasPrefix("ja") {
-            docsPath = "docs/ja/help/ios.md"
-        } else {
-            docsPath = "docs/en/help/ios.md"
-        }
-
-        if let url = URL(string: "https://github.com/xlch88/YouTweak/blob/main/\(docsPath)#\(anchor)") {
-            AppDebugLog.write("iOS help link tapped: \(url.absoluteString)")
-            UIApplication.shared.open(url, options: [:]) { success in
-                AppDebugLog.write("Opening iOS help link completed: \(success ? "success" : "failed")")
-            }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(22)
+        .background(PanelBackground(primary: true))
+        .onAppear { refreshStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshStatus()
         }
     }
 }
@@ -560,7 +679,7 @@ private struct ExtensionIconView: View {
 
     private var fallbackIcon: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(Color(red: 0.91, green: 0.29, blue: 0.55))
+            .fill(Color(rgb: 0xff4d8d))
     }
 
     #if os(macOS)
@@ -689,188 +808,148 @@ private enum ExtensionIconSource {
     }
 }
 
-#if os(macOS)
-private struct WindowConfigurator: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async {
-            configure(window: view.window)
-        }
-        return view
+private func documentationURL(_ path: String, language: String) -> URL {
+    let directory: String
+    if language.hasPrefix("zh") {
+        directory = "docs/zh-cn/"
+    } else if language.hasPrefix("ja") {
+        directory = "docs/ja/"
+    } else if path.hasPrefix("help/") {
+        directory = "docs/en/"
+    } else {
+        directory = ""
     }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        DispatchQueue.main.async {
-            configure(window: nsView.window)
-        }
-    }
-
-    private func configure(window: NSWindow?) {
-        guard let window else { return }
-
-        let contentSize = NSSize(width: 760, height: 420)
-        window.title = "YouTweak"
-        window.contentMinSize = contentSize
-        window.contentMaxSize = contentSize
-        window.setContentSize(contentSize)
-        window.center()
-    }
+    return URL(string: "\(githubRepositoryURL.absoluteString)/blob/main/\(directory)\(path)")!
 }
-#endif
 
-private struct InstallButtonStyle: ButtonStyle {
+private struct HomeButtonStyle: ButtonStyle {
+    enum Kind { case settings, shortcut, version }
+
+    let kind: Kind
+    @Environment(\.colorScheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+
     func makeBody(configuration: Configuration) -> some View {
+        let active = hovered || configuration.isPressed
+        let tile = RoundedRectangle(cornerRadius: 12, style: .continuous)
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(Color(red: 0.12, green: 0.12, blue: 0.12))
-            .frame(maxWidth: .infinity, minHeight: 36)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(red: 0.98, green: 0.985, blue: 0.99))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .stroke(Color(red: 0.86, green: 0.86, blue: 0.86), lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.72 : 1)
-    }
-}
-
-private struct UnderlinedTextButton: View {
-    let title: String
-    let action: () -> Void
-
-    init(_ title: String, action: @escaping () -> Void) {
-        self.title = title
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 14, weight: .semibold))
-                .underline()
-                .foregroundStyle(Color(red: 0.38, green: 0.38, blue: 0.38))
-        }
-        .buttonStyle(.plain)
+            .foregroundStyle(active ? theme.accent : (kind == .version ? theme.detail : theme.shortcut))
+            .background {
+                if kind == .settings {
+                    tile.fill(theme.accentFill)
+                        .overlay(tile.fill(theme.accent.opacity(configuration.isPressed ? 0.12 : (hovered ? 0.06 : 0))))
+                        .overlay(tile.strokeBorder(theme.accent.opacity(0.16), lineWidth: 1))
+                } else if kind == .shortcut {
+                    let resting = theme == .dark ? Color.white.opacity(0.05) : theme.ink.opacity(0.032)
+                    let highlighted = theme == .dark ? Color(rgb: 0xb978ff).opacity(0.18) : theme.accentFill
+                    tile.fill(active ? highlighted : resting)
+                }
+            }
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.14), value: hovered)
+            .animation(.easeOut(duration: 0.10), value: configuration.isPressed)
+            #if os(macOS)
+            .onHover { inside in
+                guard hovered != inside else { return }
+                hovered = inside
+                if inside {
+                    NSCursor.pointingHand.push()
+                } else {
+                    NSCursor.pop()
+                }
+            }
+            .onDisappear {
+                if hovered {
+                    hovered = false
+                    NSCursor.pop()
+                }
+            }
+            #endif
     }
 }
 
 private struct FooterLinksView: View {
-    let languageCode: String?
-
-    private var separatorColor: Color {
-        #if os(iOS)
-        Color(red: 0.52, green: 0.52, blue: 0.52)
-        #else
-        Color(red: 0.72, green: 0.72, blue: 0.72)
-        #endif
-    }
+    let languageCode: String
+    let roomy: Bool
+    @ScaledMetric(relativeTo: .footnote) private var labelSize: CGFloat = 13
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 9) {
-                FooterLink(L10n.t("footer.github", language: languageCode), url: "https://github.com/xlch88/YouTweak")
-                Circle()
-                    .fill(separatorColor)
-                    .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.reportIssue", language: languageCode), url: "https://github.com/xlch88/YouTweak/issues")
-                Circle()
-                    .fill(separatorColor)
-                    .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.functions", language: languageCode), url: localizedGitHubDocsURL(filename: "FUNCTIONS.md"))
-            }
-            HStack(spacing: 9) {
-                FooterLink(L10n.t("footer.changelog", language: languageCode), url: localizedGitHubDocsURL(filename: "CHANGELOG.md"))
-                Circle()
-                    .fill(separatorColor)
-                    .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.website", language: languageCode), url: "https://pineapple.youtweak.org")
-                Circle()
-                    .fill(separatorColor)
-                    .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.privacy", language: languageCode), url: "https://pineapple.youtweak.org/privacy")
-            }
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+            link("functions", icon: "book", to: documentationURL("FUNCTIONS.md", language: languageCode))
+            link("changelog", icon: "clock.arrow.circlepath", to: documentationURL("CHANGELOG.md", language: languageCode))
+            link("reportIssue", icon: "bubble.left", to: githubRepositoryURL.appendingPathComponent("issues"))
+            link("github", icon: "chevron.left.forwardslash.chevron.right", to: githubRepositoryURL)
+            link("website", icon: "globe", to: URL(string: "https://pineapple.youtweak.org")!)
+            link("privacy", icon: "hand.raised", to: URL(string: "https://pineapple.youtweak.org/privacy")!)
         }
-        .font(.system(size: 14))
-        .fixedSize(horizontal: false, vertical: true)
+        .padding(roomy ? 20 : 12)
+        .background(PanelBackground(primary: false))
     }
 
-    private func localizedGitHubDocsURL(filename: String) -> String {
-        let normalizedLanguageCode = languageCode ?? L10n.defaultLanguageCode
-        let docsPath: String
-
-        if normalizedLanguageCode.hasPrefix("zh") {
-            docsPath = "docs/zh-cn/\(filename)"
-        } else if normalizedLanguageCode.hasPrefix("ja") {
-            docsPath = "docs/ja/\(filename)"
-        } else {
-            docsPath = filename
+    private func link(_ key: String, icon: String, to url: URL) -> some View {
+        let title = L10n.t("footer.\(key)", language: languageCode)
+        let size = min(labelSize, 14) + (roomy ? 1 : 0)
+        let slotHeight: CGFloat = roomy ? 32 : 29
+        return Button {
+            #if os(macOS)
+            openInSafari(url, label: title)
+            #else
+            UIApplication.shared.open(url)
+            #endif
+        } label: {
+            VStack(spacing: 0) {
+                Image(systemName: icon)
+                    .font(.system(size: roomy ? 20 : 18, weight: .medium))
+                    .frame(height: slotHeight)
+                    // Balance the taller symbol against the label without moving the text baseline.
+                    .offset(y: 3)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.system(size: size, weight: .medium))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.82)
+                    .allowsTightening(true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(height: slotHeight)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .padding(.vertical, roomy ? 14 : 12)
+            .contentShape(Rectangle())
         }
-
-        return "https://github.com/xlch88/YouTweak/blob/main/\(docsPath)"
+        .buttonStyle(HomeButtonStyle(kind: .shortcut))
+        .accessibilityAddTraits(.isLink)
     }
 }
 
 private struct BuildInfoFooterView: View {
-    private var title: String {
-        "YouTweak V\(appVersion) (\(buildNumber))\nBuild at \(appBuildDate) · \(appCommitID)"
-    }
+    @Environment(\.colorScheme) private var theme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         Button {
             #if os(macOS)
             openInSafari(appCommitURL, label: "build info link")
             #else
-            AppDebugLog.write("Build info link tapped: \(appCommitURL.absoluteString)")
-            UIApplication.shared.open(appCommitURL, options: [:]) { success in
-                AppDebugLog.write("Opening build info link completed: \(success ? "success" : "failed")")
-            }
+            UIApplication.shared.open(appCommitURL)
             #endif
         } label: {
-            Text(title)
-                .font(.system(size: 14))
-                .foregroundStyle(Color(red: 0.46, green: 0.46, blue: 0.46))
-                .multilineTextAlignment(.leading)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-private struct FooterLink: View {
-    let title: String
-    let url: String
-
-    init(_ title: String, url: String) {
-        self.title = title
-        self.url = url
-    }
-
-    var body: some View {
-        Button {
-            if let url = URL(string: url) {
-                #if os(macOS)
-                openInSafari(url, label: "footer link \(title)")
-                #else
-                AppDebugLog.write("Footer link tapped: \(title) -> \(url.absoluteString)")
-                UIApplication.shared.open(url, options: [:]) { success in
-                    AppDebugLog.write("Opening footer link completed: \(success ? "success" : "failed")")
-                }
-                #endif
-            } else {
-                #if os(iOS)
-                AppDebugLog.write("Invalid footer link URL: \(url)")
-                #endif
+            VStack(spacing: 5) {
+                Text(verbatim: "v\(appVersion) (\(buildNumber)) · \(appCommitID)")
+                    .font(.system(size: 12, weight: .medium))
+                Text(verbatim: appBuildDate)
+                    .font(.system(size: 11))
+                    .foregroundStyle(contrast == .increased ? theme.detail : theme.metadata.opacity(0.75))
             }
-        } label: {
-            Text(title)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .font(.system(size: 14))
-        .foregroundStyle(Color(red: 0.0, green: 0.48, blue: 1.0))
+        .buttonStyle(HomeButtonStyle(kind: .version))
+        .accessibilityAddTraits(.isLink)
     }
 }

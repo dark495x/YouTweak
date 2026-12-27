@@ -1,18 +1,20 @@
 {
 	"status.openSafariPreferencesFailed": "Не удалось открыть настройки расширения Safari: %@",
-	"status.openIOSSettings": "Включите расширение Safari в Настройках, затем разрешите youtube.com при запросе после открытия YouTube.",
-	"mac.instruction.enable": "После первой установки нажмите кнопку, чтобы включить это расширение.",
+	"mac.status.enabled": "Включено",
+	"mac.status.disabled": "Выключено",
+	"mac.instruction.enabled": "Откройте youtube.com в Safari и разрешите доступ, если появится запрос.",
+	"mac.instruction.enable": "Включить расширение YouTweak",
 	"mac.instruction.authorize": "Затем откройте youtube.com и разрешите домен youtube.com, когда Safari запросит доступ.",
-	"mac.instruction.help": "Если есть вопросы, прочитайте описание функций или сообщите о проблеме.",
-	"ios.instruction.enable": "После первой установки нажмите кнопку выше, чтобы включить это расширение.",
-	"ios.instruction.authorize": "Затем откройте youtube.com и разрешите\nдомен youtube.com, когда Safari запросит доступ.",
-	"ios.instruction.help": "Если есть вопросы, нажмите здесь, чтобы посмотреть видеоинструкцию.",
-	"button.enableExtension": "Включить расширение YouTweak",
 	"button.openExtensionSettings": "Открыть настройки расширения YouTweak",
+	"home.subtitle": "Больше возможностей YouTube в Safari",
+	"ios.title.enable": "Включение расширения",
+	"ios.instruction.enable": "Включите YouTweak в меню «Управление расширениями» в Safari.",
+	"ios.title.authorize": "Доступ и настройки",
+	"ios.instruction.authorize": "Откройте youtube.com, нажмите YouTweak и разрешите доступ по запросу.",
 	"footer.github": "GitHub",
 	"footer.reportIssue": "Сообщить о проблеме",
 	"footer.functions": "Функции",
 	"footer.changelog": "Журнал изменений",
 	"footer.website": "Сайт",
-	"footer.privacy": "Конфиденциальность"
+	"footer.privacy": "Приватность"
 }
