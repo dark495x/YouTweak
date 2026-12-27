@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Update-Benachrichtigungen deaktivieren"
 			},
+			"storeNotice": "Version {version} wurde angekündigt. Sie ist möglicherweise noch nicht im Store verfügbar.",
 			"tips": [
 				"Eine neue Version {version} ist verfügbar",
 				"Die Erweiterung wird automatisch aktualisiert, nachdem du alle YouTube-Tabs geschlossen hast.",

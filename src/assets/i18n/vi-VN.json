@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Tắt thông báo cập nhật"
 			},
+			"storeNotice": "Phiên bản {version} đã được công bố nhưng có thể chưa có trên cửa hàng.",
 			"tips": [
 				"Có phiên bản mới {version}",
 				"Tiện ích sẽ tự động cập nhật sau khi bạn đóng tất cả tab YouTube.",

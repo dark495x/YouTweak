@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Matikan pemberitahuan kemas kini"
 			},
+			"storeNotice": "Versi {version} telah diumumkan. Versi ini mungkin belum tersedia di kedai.",
 			"tips": [
 				"Versi baharu {version} tersedia",
 				"Sambungan akan dikemas kini secara automatik selepas anda menutup semua tab YouTube.",

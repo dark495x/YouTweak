@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Nonaktifkan notifikasi pembaruan"
 			},
+			"storeNotice": "Versi {version} telah diumumkan. Versi ini mungkin belum tersedia di toko.",
 			"tips": [
 				"Versi baru {version} tersedia",
 				"Ekstensi akan otomatis memperbarui setelah Anda menutup semua tab YouTube.",

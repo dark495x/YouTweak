@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Disattiva le notifiche di aggiornamento"
 			},
+			"storeNotice": "È stata annunciata la versione {version}. Potrebbe non essere ancora disponibile nello store.",
 			"tips": [
 				"È disponibile una nuova versione {version}",
 				"L'estensione si aggiornerà automaticamente dopo che avrai chiuso tutte le schede di YouTube.",

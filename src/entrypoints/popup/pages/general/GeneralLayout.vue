@@ -9,7 +9,7 @@
 			</div>
 			<time dir="ltr" :datetime="APP_INFO.build">Built at {{ APP_INFO.build }}</time>
 			<button
-				v-if="demo || !waitUpdate"
+				v-if="canCheckUpdate && !waitUpdate"
 				class="check"
 				type="button"
 				:aria-busy="checking"
@@ -19,10 +19,16 @@
 				<svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 14a9 9 0 0 1-15 5l-3-3m0 6v-6h6" /></svg>
 				{{ $t(cooldownMessage || "general.check") }}
 			</button>
-			<div v-else class="update">
-				<b>{{ $t("general.update.tips.0", { version: waitUpdate }) }}</b><br />{{ $t("general.update.tips.1") }}
-				<button @click="showChangelog('pending')">{{ $t("general.update.buttons.log") }}</button>
-				<button @click="updateNow">{{ $t("general.update.buttons.update") }}</button>
+			<div v-else-if="updateVersion" class="update" role="status">
+				<template v-if="waitUpdate">
+					<b>{{ $t("general.update.tips.0", { version: waitUpdate }) }}</b><br />{{ $t("general.update.tips.1") }}
+				</template>
+				<template v-else>{{ $t("general.update.storeNotice", { version: updateVersion }) }}</template>
+				<div>
+					<button @click="showChangelog('pending')">{{ $t("general.update.buttons.log") }}</button>
+					<button v-if="waitUpdate" @click="updateNow">{{ $t("general.update.buttons.update") }}</button>
+					<a v-else-if="store" :href="store.url" target="_blank" rel="noopener noreferrer">{{ store.name }} ↗</a>
+				</div>
 			</div>
 			<footer>
 				© {{ new Date().getFullYear() }} <a :href="branding.website" target="_blank" rel="noopener noreferrer">Dark495</a>
@@ -215,6 +221,14 @@ import { TELEMETRY_STORAGE_KEY, isExtensionIncognito, normalizeTelemetryState } 
 import useConfigStore from "../../util/config";
 import { needsCaptionHook } from "@/util/subtitleTracks";
 const demo = import.meta.env.MODE === "demo";
+const canCheckUpdate = demo || typeof browser.runtime.requestUpdateCheck === "function";
+const store = branding.isSafari
+	? { name: "App Store", url: "https://apps.apple.com/app/id6788401713" }
+	: import.meta.env.FIREFOX
+		? { name: "Firefox Add-ons", url: "https://addons.mozilla.org/firefox/addon/youtube-tweak/" }
+		: null;
+const changelogUpdate = ref("");
+const updateVersion = computed(() => waitUpdate.value || changelogUpdate.value);
 const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
 const page = usePanel(
 	"general",
@@ -268,7 +282,8 @@ function openTelemetryPage() {
 
 const toast = inject(toastKey)!;
 
-if (!demo) {
+// Firefox can report a pending update without supporting manual checks.
+if (!demo && browser.runtime.onUpdateAvailable) {
 	browser.storage.local.get("waitUpdate").then((data) => {
 		if (data.waitUpdate) {
 			waitUpdate.value = data.waitUpdate as string;
@@ -318,7 +333,7 @@ const changelogModalVisible = ref(false);
 const changelogMode = ref<ChangelogMode>("manual");
 const changelogFromVersion = ref("");
 const changelogRange = computed(() => {
-	if (changelogMode.value === "pending") return { oldVersion: APP_INFO.version, newVersion: waitUpdate.value };
+	if (changelogMode.value === "pending") return { oldVersion: APP_INFO.version, newVersion: updateVersion.value };
 	if (changelogMode.value === "unread") return { oldVersion: changelogFromVersion.value, newVersion: APP_INFO.version };
 	return null;
 });
@@ -388,9 +403,12 @@ async function loadSummaryChangelog() {
 	summaryLoading.value = true;
 	summaryError.value = "";
 	try {
-		const data = await fetchChangelogPage({ newVersion: APP_INFO.version, limit: 1 });
+		const { releases } = await fetchChangelogPage();
 		if (requestId !== summaryRequestId) return;
-		summaryReleases.value = data.releases;
+		summaryReleases.value = releases.filter((release) => compareVersions(release.version, APP_INFO.version) === 0);
+		// A newer changelog entry does not mean the browser has downloaded an update.
+		const latest = releases[0]?.version;
+		changelogUpdate.value = store && !canCheckUpdate && latest && compareVersions(latest, APP_INFO.version) > 0 ? latest : "";
 	} catch {
 		if (requestId !== summaryRequestId) return;
 		summaryError.value = "general.changelog.error";
@@ -399,9 +417,7 @@ async function loadSummaryChangelog() {
 	}
 }
 
-const recent = computed(() =>
-	formatReleases(summaryReleases.value).find((release) => compareVersions(release.version, APP_INFO.version) === 0),
-);
+const recent = computed(() => formatReleases(summaryReleases.value)[0]);
 
 const modalRawReleases = shallowRef<ChangelogRelease[]>([]);
 const modalLoading = ref(false);
@@ -428,7 +444,7 @@ async function loadModalChangelog() {
 	modalNextStart.value = null;
 	try {
 		if (changelogMode.value === "current") {
-			modalRawReleases.value = summaryReleases.value.filter((release) => release.version === recent.value?.version);
+			modalRawReleases.value = summaryReleases.value;
 			return;
 		}
 		let data = await fetchChangelogPage(changelogRange.value ?? { newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT });
@@ -643,7 +659,10 @@ if (params.get("changelog") === "1") {
 			color: var(--settings-success);
 			border-radius: 10px;
 			font-size: 12px;
-			button {
+			button,
+			a {
+				display: inline-block;
+				color: inherit;
 				background: var(--settings-surface);
 				border-radius: 6px;
 				padding: 6px;

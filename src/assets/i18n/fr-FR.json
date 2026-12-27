@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Désactiver les notifications de mise à jour"
 			},
+			"storeNotice": "La version {version} a été annoncée. Elle n’est peut-être pas encore disponible dans la boutique.",
 			"tips": [
 				"Une nouvelle version {version} est disponible",
 				"Une mise à jour automatique sera effectuée quand vous fermez tous les onglets de YouTube",

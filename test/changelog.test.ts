@@ -12,10 +12,17 @@ test("summary, unread releases and history share one static GitHub request", asy
 			releases: ["2.0.0", "4.0.0", "1.0.0", "3.0.0", "2.0.0"].map((version) => ({ version, changes: { en: {}, ja: {} } })),
 		});
 	});
-	const [summary, unread] = await Promise.all([
+	const [all, summary, unread] = await Promise.all([
+		load(),
 		load({ newVersion: "3.0.0", limit: 1 }),
 		load({ newVersion: "3.0.0", oldVersion: "1.0.0" }),
 	]);
+	assert.equal(all.releases[0].version, "4.0.0");
+	const newer = await load({ oldVersion: "3.0.0", newVersion: all.releases[0].version });
+	assert.deepEqual(
+		newer.releases.map((item) => item.version),
+		["4.0.0"],
+	);
 	assert.equal(summary.nextStart, "3.0.0");
 	assert.deepEqual(summary.releases[0].changes, { en: {}, ja: {} });
 	assert.deepEqual(

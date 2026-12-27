@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "停用更新通知"
 			},
+			"storeNotice": "發現新版本 {version}，商店可能尚未同步。",
 			"tips": [
 				"已經有新版本 {version} 可以用囉！",
 				"關閉所有 YouTube 頁面後將會自動更新！",

@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Disable update notifications"
 			},
+			"storeNotice": "Version {version} has been announced. It may not be in the store yet.",
 			"tips": [
 				"A new version {version} is available",
 				"The extension will automatically update after you close all YouTube tabs.",

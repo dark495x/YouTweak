@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Güncelleme bildirimlerini devre dışı bırak"
 			},
+			"storeNotice": "{version} sürümü duyuruldu. Henüz mağazada yayınlanmamış olabilir.",
 			"tips": [
 				"Yeni sürüm {version} mevcut",
 				"Tüm YouTube sekmelerini kapattıktan sonra uzantı otomatik olarak güncellenecek.",

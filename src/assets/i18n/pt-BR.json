@@ -968,6 +968,7 @@
 			"checkbox": {
 				"disableNotice": "Desativar notificações de atualização"
 			},
+			"storeNotice": "A versão {version} foi anunciada. Ela pode ainda não estar disponível na loja.",
 			"tips": [
 				"Uma nova versão {version} está disponível",
 				"A extensão será atualizada automaticamente depois que você fechar todas as abas do YouTube.",
