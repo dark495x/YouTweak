@@ -44,6 +44,7 @@ body.yttweak-hide-ce_element {
 	position: absolute;
 	width: 100%;
 	height: var(--yttweak-progress-height);
+	overflow: hidden;
 	background: rgba(black, 0.1);
 	bottom: 0;
 	left: 0;
@@ -52,13 +53,21 @@ body.yttweak-hide-ce_element {
 	pointer-events: none;
 
 	.yttweak-player-progress-percent {
-		display: block;
+		--yttweak-progress-ratio: 0;
+		// Move the rounded edge without scaling it. Only the gradient changes length.
 		height: 100%;
-		background: linear-gradient(to right, #f03 80%, #ff2791 100%);
-		transform-origin: left center;
-		transform: scaleX(0);
-		border-top-right-radius: calc(var(--yttweak-progress-height) / 2);
-		border-bottom-right-radius: calc(var(--yttweak-progress-height) / 2);
+		overflow: hidden;
+		border-radius: 0 999px 999px 0;
+		transform: translateX(calc((var(--yttweak-progress-ratio) - 1) * 100%));
+		&::before {
+			content: "";
+			display: block;
+			height: 100%;
+			background: linear-gradient(to right, #f03 80%, #ff2791 100%);
+			transform-origin: right center;
+			transform: scaleX(var(--yttweak-progress-ratio));
+			transition: inherit;
+		}
 	}
 }
 body.yttweak-player-progress-enable {
@@ -122,4 +131,47 @@ body.yttweak-player-progress-enable-tag {
 	// #movie_player:has(.ytp-live) .yttweak-player-progress-tag {
 	// 	opacity: 0 !important;
 	// }
+}
+
+body.yttweak-mobile {
+	&.yttweak-hide-button-subtitles .ytmClosedCaptioningButtonButton,
+	&.yttweak-hide-button-autoplay player-autonav-toggle,
+	&.yttweak-hide-button-settings player-top-controls .icon-button,
+	&.yttweak-hide-button-fullscreen player-fullscreen-controls {
+		display: none !important;
+	}
+	#player-container-id {
+		&:not(:has(#player-control-overlay.fadein)) .yttweak-player-network-speed-overlay.controls-only {
+			display: none;
+		}
+		.yttweak-player-network-speed-overlay {
+			position: absolute;
+			top: 6px;
+			right: 10px;
+			z-index: 90;
+			opacity: 1;
+			pointer-events: none;
+			font-size: 12px;
+		}
+		.yttweak-player-progress-tag {
+			min-width: 0;
+		}
+	}
+	&.yttweak-player-progress-enable #movie_player .yttweak-player-progress,
+	&.yttweak-player-progress-enable-tag #movie_player .yttweak-player-progress-tag {
+		opacity: 1;
+	}
+	&.page-shorts {
+		#player-container-id .yttweak-player-network-speed-overlay {
+			top: calc(54px + env(safe-area-inset-top));
+			right: 6px;
+		}
+
+		&.yttweak-shorts-captions-bottom #movie_player .caption-window,
+		shorts-video:has(.yttweak-video-title-translated) .ytp-caption-window-bottom {
+			top: auto !important;
+			bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+			margin-top: 0 !important;
+		}
+	}
 }

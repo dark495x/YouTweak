@@ -1,6 +1,6 @@
 import { bodyClass, secToMMDD } from "../util/helper";
 import type { Plugin } from "../types";
-import { activePlayer } from "../shared/player";
+import { activePlayer, shortsPlayer } from "../shared/player";
 import config from "../config";
 import type { Config, PlayerHideButtonMode } from "@/defaultConfig";
 
@@ -34,8 +34,10 @@ function updateVideoProgress() {
 	if (!player?.isConnected) return;
 
 	const shorts = player.id === "shorts-player";
-	if (shorts && !config.get("player.ui.progress.enableTag")) return;
-	if (!shorts && !progress) {
+	const showProgress = !shorts && config.get("player.ui.progress.enable");
+	const showTime = config.get("player.ui.progress.enableTag");
+	if (!showProgress && !showTime) return;
+	if (showProgress && !progress) {
 		progress = document.createElement("div");
 		progress.className = "yttweak-player-progress";
 		progressPercent = document.createElement("div");
@@ -43,13 +45,13 @@ function updateVideoProgress() {
 		progress.appendChild(progressPercent);
 		updateProgressStyle();
 	}
-	if (!progressTag) {
+	if (showTime && !progressTag) {
 		progressTag = document.createElement("div");
 		progressTag.className = "yttweak-player-progress-tag";
 		updateProgressTagStyle();
 	}
-	if (!shorts && progress.parentElement !== player) player.appendChild(progress);
-	if (progressTag.parentElement !== player) player.appendChild(progressTag);
+	if (showProgress && progress.parentElement !== player) player.appendChild(progress);
+	if (showTime && progressTag.parentElement !== player) player.appendChild(progressTag);
 
 	// Playback controls use the player API; cached video elements can outlive the active stream.
 	let duration = NaN;
@@ -69,21 +71,29 @@ function updateVideoProgress() {
 	}
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
-	if (!shorts && config.get("player.ui.progress.enable")) {
-		progressPercent.style.transform = `scaleX(${duration > 0 ? Math.min(currentTime / duration, 1) : 0})`;
+	if (showProgress) {
+		progressPercent.style.setProperty("--yttweak-progress-ratio", String(duration > 0 ? Math.min(currentTime / duration, 1) : 0));
 	}
-	if (!config.get("player.ui.progress.enableTag")) return;
+	if (!showTime) return;
 	const text = player.querySelector(".ytp-live")
 		? secToMMDD(currentTime, currentTime > 3600)
 		: `${secToMMDD(currentTime, duration > 3600)}/${secToMMDD(duration)}`;
 	if (progressTag.textContent !== text) progressTag.textContent = text;
 }
 
-function registerVideoProgressTimer() {
-	const enabled = config.get("player.ui.progress.enable") || config.get("player.ui.progress.enableTag");
-	if (enabled) document.addEventListener("visibilitychange", registerVideoProgressTimer);
-	else document.removeEventListener("visibilitychange", registerVideoProgressTimer);
-	if (!enabled || document.hidden) {
+function stopVideoProgress() {
+	document.removeEventListener("visibilitychange", registerVideoProgressTimer);
+	if (videoProgressTimer !== null) window.clearInterval(videoProgressTimer);
+	videoProgressTimer = null;
+	progress?.remove();
+	progressTag?.remove();
+}
+
+export function registerVideoProgressTimer() {
+	const enabled = activePlayer.player && (config.get("player.ui.progress.enable") || config.get("player.ui.progress.enableTag"));
+	if (!enabled) return stopVideoProgress();
+	document.addEventListener("visibilitychange", registerVideoProgressTimer);
+	if (document.hidden) {
 		if (videoProgressTimer !== null) window.clearInterval(videoProgressTimer);
 		videoProgressTimer = null;
 		return;
@@ -150,7 +160,16 @@ export default {
 	"player.ui.hideCeElement": bodyClass("yttweak-hide-ce_element"),
 	"player.ui.progress.enable": {
 		videoSrcChange: registerVideoProgressTimer,
-		initPlayer: registerVideoProgressTimer,
+		initPlayer(signal) {
+			registerVideoProgressTimer();
+			signal.addEventListener(
+				"abort",
+				() => {
+					if (!shortsPlayer.player) stopVideoProgress();
+				},
+				{ once: true },
+			);
+		},
 		enable() {
 			document.body.classList.add("yttweak-player-progress-enable");
 			registerVideoProgressTimer();
@@ -158,6 +177,7 @@ export default {
 		},
 		disable() {
 			document.body.classList.remove("yttweak-player-progress-enable");
+			progress?.remove();
 			registerVideoProgressTimer();
 		},
 		configUpdate(oldConfig, newConfig) {
@@ -171,8 +191,6 @@ export default {
 		},
 	},
 	"player.ui.progress.enableTag": {
-		videoSrcChange: registerVideoProgressTimer,
-		initPlayer: registerVideoProgressTimer,
 		enable() {
 			document.body.classList.add("yttweak-player-progress-enable-tag");
 			registerVideoProgressTimer();
@@ -180,6 +198,7 @@ export default {
 		},
 		disable() {
 			document.body.classList.remove("yttweak-player-progress-enable-tag");
+			progressTag?.remove();
 			registerVideoProgressTimer();
 		},
 		configUpdate(oldConfig, newConfig) {

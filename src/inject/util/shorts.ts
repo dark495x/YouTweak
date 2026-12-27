@@ -4,6 +4,7 @@ import { watchVideoId } from "@/util/watchVideoId";
 import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
+import { registerVideoProgressTimer } from "../plugins/player-ui";
 import { getPlaybackChannel, keepPlayerFocus } from "./helper";
 import config from "../config";
 import { currentShortResponse, shortsPlayer } from "../shared/player";
@@ -121,6 +122,7 @@ export function syncShorts(enabled: boolean) {
 			toolbar = undefined;
 			shortsPlayer.pending = null;
 			shortsPlayer.player = shortsPlayer.videoStream = null;
+			registerVideoProgressTimer();
 			mountNetworkSpeed();
 			resetVideoRotationAndMirror();
 			void syncBoosterState();
@@ -134,6 +136,7 @@ export function syncShorts(enabled: boolean) {
 		shortsPlayer.player = player;
 		shortsPlayer.videoStream = video;
 		stopWatchingSpeed = watchPlaybackSpeed(player);
+		registerVideoProgressTimer();
 		mountNetworkSpeed();
 		shortsPlayer.pending = id ? { id, attempts: 0, speed: true, subtitles: true, quality: true } : null;
 		resetVideoRotationAndMirror();

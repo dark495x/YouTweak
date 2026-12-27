@@ -1649,6 +1649,44 @@ test("mobile reattachment keeps page bytes and quality is only applied once on s
 	assert.equal(clear.mock.callCount(), 2);
 });
 
+test("time-only display mounts just the tag and reads the player once per notification", async (t) => {
+	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	config.config = { ...previous, "player.ui.progress.enable": false, "player.ui.progress.enableTag": true };
+	const getDuration = t.mock.fn(() => 120);
+	const player = Object.assign(new Control(), { getDuration, getCurrentTime: () => 25, isConnected: true });
+	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	const interval = t.mock.fn(() => 42);
+	const clear = t.mock.fn();
+	Object.assign(window, { setInterval: interval, clearInterval: clear });
+	const ui = (await import("../src/inject/plugins/player-ui")).default;
+	const binding = new AbortController();
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.player = null;
+	});
+	const progress = [ui["player.ui.progress.enable"], ui["player.ui.progress.enableTag"]];
+	for (const plugin of progress) plugin.initPlayer?.(binding.signal);
+	assert.deepEqual(
+		player.children.map((e) => e.className),
+		["yttweak-player-progress-tag"],
+	);
+	assert.equal(getDuration.mock.callCount(), 1);
+	for (const plugin of progress) plugin.videoSrcChange?.(null, "blob:stream");
+	assert.equal(getDuration.mock.callCount(), 2);
+	assert.equal(interval.mock.callCount(), 1);
+	binding.abort();
+	assert.deepEqual(clear.mock.calls[0].arguments, [42]);
+	document.dispatchEvent(new Event("visibilitychange"));
+	assert.equal(interval.mock.callCount(), 1);
+	config.config["player.ui.progress.enableTag"] = false;
+	progress[1].disable!();
+	assert.equal(player.children.length, 0);
+});
+
 test("disabled mobile controls skip probing and let unsupported key bindings pass through", async (t) => {
 	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
