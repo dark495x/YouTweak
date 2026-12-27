@@ -13,10 +13,23 @@ export function bodyClass(className: string) {
 	};
 }
 
-export function getChannelId() {
-	const response = shortsPlayer.player ? currentShortResponse() : activePlayer.player?.getPlayerResponse?.();
-	const rt = response?.microformat?.playerMicroformatRenderer?.ownerProfileUrl?.slice(23);
-	return rt ? decodeURI(rt) : null;
+export function getPlaybackChannel(response = shortsPlayer.player ? currentShortResponse() : activePlayer.player?.getPlayerResponse?.()) {
+	const owner = response?.microformat?.playerMicroformatRenderer?.ownerProfileUrl;
+	let legacyId: string | undefined;
+	if (typeof owner === "string" && owner) {
+		try {
+			const url = new URL(owner, "https://www.youtube.com/");
+			if (/^https?:\/\/(?:(?:www|m)\.)?youtube\.com$/.test(url.origin)) {
+				// Preserve case and historical /channel/, /user/ and /c/ keys, without query parameters.
+				const path = decodeURI(url.pathname.slice(1).replace(/\/+$/, ""));
+				if (/^@?[^!@,:;=%]+$/.test(path)) legacyId = path;
+			}
+		} catch {
+			// A malformed legacy profile URL must not block the stable channel ID.
+		}
+	}
+	const id: string = response?.videoDetails?.channelId || legacyId || "";
+	return { id, legacyId: id !== legacyId ? legacyId : undefined };
 }
 
 export function secToMMDD(time: number, forceShowHours = false): string {

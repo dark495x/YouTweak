@@ -5,7 +5,7 @@ import type { MemoryChange } from "@/memory";
 import config from "../config";
 import type { Plugin } from "../types";
 import { activePlayer, shortsPlayer } from "../shared/player";
-import { bodyClass, getChannelId } from "../util/helper";
+import { bodyClass, getPlaybackChannel } from "../util/helper";
 
 let restoreTimer: number | undefined;
 let revision = 0;
@@ -16,15 +16,17 @@ async function restoreSubtitleStatus() {
 	const currentRevision = revision;
 	const video = activePlayer.videoStream;
 	const pending = shortsPlayer.pending;
-	if (!player || !videoId || player.getVideoData?.()?.video_id !== videoId) return;
-	const channelId = getChannelId();
+	if (!player || !videoId || player.classList.contains("ad-showing") || player.getVideoData?.()?.video_id !== videoId) return;
+	const { id: channelId, legacyId } = getPlaybackChannel();
 	const globalStatus = config.get("player.settings.saveSubtitleStatus") ? await memory.get("", "c") : null;
-	const channelStatus = config.get("player.settings.saveSubtitleStatusByChannel") && channelId ? await memory.get(channelId, "c") : null;
+	const channelStatus =
+		config.get("player.settings.saveSubtitleStatusByChannel") && channelId ? await memory.get(channelId, "c", "sync", legacyId) : null;
 	if (
 		currentRevision !== revision ||
+		player.classList.contains("ad-showing") ||
 		activePlayer.videoStream !== video ||
 		pending !== shortsPlayer.pending ||
-		(pending && channelId && getChannelId() !== channelId) ||
+		(pending && channelId && getPlaybackChannel().id !== channelId) ||
 		activePlayer.player !== player ||
 		watchVideoId(location.href) !== videoId ||
 		player.getVideoData?.()?.video_id !== videoId
@@ -51,7 +53,7 @@ export function scheduleSubtitleRestore() {
 function persistSubtitleStatus(isOn: boolean, manualTrack = false) {
 	if (shortsPlayer.pending) shortsPlayer.pending.subtitles = false;
 	if (isOn && !manualTrack && activePlayer.player?.id === "shorts-player") selectPreferredSubtitle(true);
-	const channelId = getChannelId();
+	const channelId = getPlaybackChannel().id;
 	const changes: MemoryChange[] = [];
 	if (config.get("player.settings.saveSubtitleStatusByChannel") && channelId)
 		changes.push({ channelId, key: "c", value: isOn ? "1" : "0" });

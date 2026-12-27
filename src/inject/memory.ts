@@ -22,9 +22,14 @@ function requestMemory(request: MemoryRequest): Promise<unknown> {
 }
 
 export default {
-	async get<K extends keyof MemoryFields>(channelId: string, key: K, area: "sync" | "local" = "sync"): Promise<MemoryFields[K] | null> {
+	async get<K extends keyof MemoryFields>(
+		channelId: string,
+		key: K,
+		area: "sync" | "local" = "sync",
+		legacyChannelId?: string,
+	): Promise<MemoryFields[K] | null> {
 		try {
-			return (await requestMemory({ action: "get", area, channelId, key })) as MemoryFields[K] | null;
+			return (await requestMemory({ action: "get", area, channelId, key, legacyChannelId })) as MemoryFields[K] | null;
 		} catch (error) {
 			console.error("[YTTweak] Failed to read memory:", error);
 			return null;

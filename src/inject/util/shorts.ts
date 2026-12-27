@@ -1,6 +1,7 @@
 import { i18n } from "../i18n";
 import { createPitchButton } from "./pitch";
 import { watchVideoId } from "@/util/watchVideoId";
+import { getPlaybackChannel } from "./helper";
 import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
@@ -151,18 +152,19 @@ export function syncShorts(enabled: boolean) {
 		}
 		// Only wait for the data each action actually needs. Fall back to global preferences after 6 seconds.
 		const response = currentShortResponse();
-		const renderer = response?.microformat?.playerMicroformatRenderer;
+		const channel = response && getPlaybackChannel(response).id;
 		const expired = ++pending.attempts >= 20;
 		if (pending.quality && (response || expired)) pending.quality = !setQuality() && !expired;
-		if (pending.subtitles && (expired || renderer?.ownerProfileUrl || !config.get("player.settings.saveSubtitleStatusByChannel"))) {
+		if (pending.subtitles && (expired || channel || !config.get("player.settings.saveSubtitleStatusByChannel"))) {
 			pending.subtitles = false;
 			scheduleSubtitleRestore();
 		}
 		if (
 			pending.speed &&
 			(expired ||
-				((renderer?.ownerProfileUrl || !config.get("player.settings.saveSpeedByChannel")) &&
-					(renderer?.category || !config.get("player.settings.keepMusicVideosAtNormalSpeed"))))
+				((channel || !config.get("player.settings.saveSpeedByChannel")) &&
+					(response?.microformat?.playerMicroformatRenderer?.category ||
+						!config.get("player.settings.keepMusicVideosAtNormalSpeed"))))
 		) {
 			pending.speed = false;
 			void setMemorySpeed();

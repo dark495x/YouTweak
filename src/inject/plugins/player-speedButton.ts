@@ -6,7 +6,8 @@ import config from "../config";
 import { createPitchButton } from "../util/pitch";
 import { activePlayer, metadata, shortsPlayer, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
-import { getChannelId, touchPlayer } from "../util/helper";
+import { site } from "../shared/site";
+import { getPlaybackChannel, touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls, watchPlayerControlLayout } from "../util/playerControlCollapse";
 
 import type { Plugin } from "../types";
@@ -45,9 +46,7 @@ function nearlyEqual(a: number, b: number) {
 }
 
 function playbackVideoId() {
-	return activePlayer.player?.id === "shorts-player"
-		? activePlayer.player.getVideoData?.()?.video_id
-		: new URL(location.href).searchParams.get("v");
+	return location.pathname.startsWith("/shorts/") ? activePlayer.player?.getVideoData?.()?.video_id : watchVideoId(location.href);
 }
 
 function getSpeedButtonSpeed(button: HTMLSpanElement) {
@@ -201,7 +200,7 @@ function persistPlaybackSpeed(speed: number, delay = 0) {
 		pendingSpeedMemory.push({ channelId: "", key: "s", value: speed });
 	}
 	if (config.get("player.settings.saveSpeedByChannel")) {
-		const channelId = getChannelId();
+		const channelId = getPlaybackChannel().id;
 		if (channelId) {
 			pendingSpeedMemory.push({ channelId, key: "s", value: speed });
 		}
@@ -243,12 +242,13 @@ export function watchPlaybackSpeed(player: NonNullable<typeof videoPlayer.player
 		if (isTemporarySpeed()) return;
 		const revision = speedRevision;
 		await Promise.resolve();
-		if (revision !== speedRevision || player !== activePlayer.player || speed !== player.getPlaybackRate() || isTemporarySpeed()) return;
+		if (revision !== speedRevision || player !== activePlayer.player || speed !== player.getPlaybackRate() || isTemporarySpeed())
+			return;
 		syncPlaybackSpeed(speed, findFallbackSpeedButton(speed));
 		persistPlaybackSpeed(speed, 250);
 	}
 	player.addEventListener("onPlaybackRateChange", onPlaybackRateChange);
-	return () => player.removeEventListener("onPlaybackRateChange", onPlaybackRateChange);
+	return () => player.removeEventListener?.("onPlaybackRateChange", onPlaybackRateChange);
 }
 
 async function setPlaybackSpeed(
@@ -372,13 +372,13 @@ function handleDocumentPointerUp(e: PointerEvent) {
 
 async function restoreEarlySpeed() {
 	const { player, videoStream: video } = videoPlayer;
-	if (!player || !video || shortsPlayer.player || location.hostname !== "www.youtube.com" || location.pathname !== "/watch") return;
+	if (!player || !video || shortsPlayer.player || location.pathname !== "/watch") return;
 	const id = watchVideoId(location.href);
 	if (!id || startingSpeeds.get(video)?.id === id || video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
 	try {
 		if (player.classList.contains("ad-showing") || player.getVideoData?.()?.video_id !== id || !player.setPlaybackRate) return;
 		const response = player.getPlayerResponse?.();
-		const channel = getChannelId();
+		const channel = getPlaybackChannel().id;
 		if (response?.videoDetails?.videoId !== id || !channel) return;
 		if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo(id, response, metadata.video) === undefined) return;
 
@@ -408,11 +408,11 @@ export async function setMemorySpeed(early = false) {
 
 	const initialRate = videoStream?.playbackRate;
 	let speed;
-	const channelId = getChannelId();
+	const { id: channelId, legacyId } = getPlaybackChannel();
 
-	if (!channelId && activePlayer.player?.id !== "shorts-player") return;
+	if (!channelId && !location.pathname.startsWith("/shorts/") && !site.mobile) return;
 	if (channelId && config.get("player.settings.saveSpeedByChannel")) {
-		const memorySpeed = await memory.get(channelId, "s");
+		const memorySpeed = await memory.get(channelId, "s", "sync", legacyId);
 		if (memorySpeed) {
 			speed = memorySpeed;
 			logger.info(`Set playback rate(memory ${channelId}):`, speed);
@@ -430,10 +430,11 @@ export async function setMemorySpeed(early = false) {
 	if (
 		revision !== speedRevision ||
 		activePlayer.player !== player ||
+		player?.classList.contains("ad-showing") ||
 		activePlayer.videoStream !== videoStream ||
 		pending !== shortsPlayer.pending ||
 		playbackVideoId() !== videoId ||
-		(pending && (watchVideoId(location.href) !== videoId || (channelId && getChannelId() !== channelId)))
+		(pending && (watchVideoId(location.href) !== videoId || (channelId && getPlaybackChannel().id !== channelId)))
 	)
 		return;
 	if (
@@ -444,7 +445,7 @@ export async function setMemorySpeed(early = false) {
 			player.classList.contains("ad-showing") ||
 			player.getVideoData?.()?.video_id !== videoId ||
 			player.getPlayerResponse?.()?.videoDetails?.videoId !== videoId ||
-			getChannelId() !== channelId)
+			getPlaybackChannel().id !== channelId)
 	)
 		return;
 	return setPlaybackSpeed(Number(speed));
@@ -545,7 +546,7 @@ export default {
 			const start = video && startingSpeeds.get(video);
 			if (video && start) {
 				startingSpeeds.delete(video);
-				if (start.id === watchVideoId(location.href) && start.channel === getChannelId()) {
+				if (start.id === watchVideoId(location.href) && start.channel === getPlaybackChannel().id) {
 					// A source load can reset the rate after the early restore. Never undo a manual choice.
 					if (
 						start.revision === speedRevision &&

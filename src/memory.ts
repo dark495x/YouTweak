@@ -12,8 +12,8 @@ type StorageArea = {
 };
 type Area = "sync" | "local";
 export type MemoryRequest =
-	| { action: "get"; area: Area; channelId: string; key: keyof MemoryFields }
-	| { action: "set"; area: Area; changes: MemoryChange[] }
+	| { action: "get"; area: Area; channelId: string; key: keyof MemoryFields; legacyChannelId?: string }
+	| { action: "set"; area: Area; changes: MemoryChange[]; onlyMissing?: boolean }
 	| { action: "delete"; area: Area; channelId: string }
 	| { action: "clear"; area: Area }
 	| { action: "export" }
@@ -419,9 +419,24 @@ export function createMemoryService(storage: Record<Area, StorageArea>, splitCon
 		}
 		const state = await load(request.area);
 		if (request.action === "get") {
-			validateField(request.key, undefined);
-			const value = state.entries.get(cleanChannelId(request.channelId))?.fields[request.key];
-			return value === undefined ? null : request.key === "s" ? Number(value) : value;
+			const { area, channelId, legacyChannelId, key } = request;
+			validateField(key, undefined);
+			let value = state.entries.get(cleanChannelId(channelId))?.fields[key];
+			if (value === undefined && legacyChannelId && area === "sync" && (key === "s" || key === "c")) {
+				try {
+					value = state.entries.get(cleanChannelId(legacyChannelId))?.fields[key];
+				} catch {
+					// Invalid optional profile keys are a cache miss, never an error for the stable ID.
+					return null;
+				}
+				if (value !== undefined) {
+					// Acquire the normal writer lock and preserve newer preferences from another window.
+					await run({ action: "set", area, onlyMissing: true, changes: [{ channelId, key, value }] }).catch((error) =>
+						console.warn("Could not migrate legacy playback memory:", error),
+					);
+				}
+			}
+			return value === undefined ? null : key === "s" ? Number(value) : value;
 		}
 		const packed = state.repaired ? packMemory(state.items, state.entries, state.nextIndex) : null;
 		const after = packed ? packed.items : { ...state.items };
@@ -438,6 +453,7 @@ export function createMemoryService(storage: Record<Area, StorageArea>, splitCon
 				if (request.area === "sync" ? key === "l" : key !== "l") throw new Error("Invalid memory storage area");
 				const id = cleanChannelId(channelId);
 				const old = entries.get(id);
+				if (request.onlyMissing && old?.fields[key] !== undefined) continue;
 				if (old?.fields[key] === (value === undefined ? undefined : String(value))) continue;
 				const fields = { ...old?.fields };
 				if (value === undefined) delete fields[key];

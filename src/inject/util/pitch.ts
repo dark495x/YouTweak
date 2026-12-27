@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { i18n } from "../i18n";
 import config from "../config";
 import memory from "../memory";
@@ -17,7 +18,7 @@ type PitchTarget = {
 let current: PitchTarget | undefined;
 
 function enabled() {
-	return location.hostname === "music.youtube.com"
+	return site.music
 		? config.get("music.speed") && config.get("music.showPitchButton")
 		: config.get("player.ui.enableSpeedButtons") && config.get("player.ui.showPitchButton");
 }
@@ -34,9 +35,10 @@ function applyPitch(follow: boolean) {
 
 // The player can reuse the same video element across tracks, including Shorts.
 export function syncPitch(player: typeof videoPlayer.player, video: HTMLVideoElement | null, metadata?: Record<string, any> | null) {
+	if (site.mobile && player?.classList.contains("ad-showing")) return;
 	const videoId = player && video && enabled() ? player.getVideoData?.()?.video_id : null;
-	const automatic = location.hostname === "www.youtube.com" && config.get("player.settings.autoPitchForMusic");
-	const byChannel = location.hostname === "music.youtube.com" || config.get("player.settings.saveSpeedByChannel");
+	const automatic = !site.music && config.get("player.settings.autoPitchForMusic");
+	const byChannel = site.music || config.get("player.settings.saveSpeedByChannel");
 	const sameVideo = current && current.player === player && current.video === video && current.videoId === videoId;
 	if (current && sameVideo && current.key && (current.key !== "p") === automatic && current.byChannel === byChannel) {
 		if (current.video.preservesPitch === current.follow) current.video.preservesPitch = !current.follow;
@@ -61,7 +63,7 @@ export function syncPitch(player: typeof videoPlayer.player, video: HTMLVideoEle
 function pitchMemoryIds({ channelId, key, byChannel }: PitchTarget) {
 	if (key !== "p") return byChannel ? [channelId] : [];
 	const memoryIds: string[] = [];
-	if (location.hostname === "music.youtube.com") {
+	if (site.music) {
 		memoryIds.push("music_" + channelId);
 		if (config.get("music.saveSpeed")) memoryIds.push("music__DEFAULT_");
 	} else {

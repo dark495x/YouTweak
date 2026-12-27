@@ -102,6 +102,52 @@ function createMockMemoryEnv(options: MockStorageOptions = {}) {
 	};
 }
 
+it("legacy channel playback preferences fill missing ID fields once without replacing newer values", async () => {
+	const { service, storage, calls } = createMockMemoryEnv();
+	const channelId = "UC" + "x".repeat(22);
+	const read = { action: "get", area: "sync", channelId, legacyChannelId: "@artist" } as const;
+	for (const legacyChannelId of ["@broken%XX", "@artist?x=y", "https://youtube.com/@foo"])
+		assert.equal(await service.handle({ ...read, key: "s", legacyChannelId }), null);
+	await service.handle({
+		action: "set",
+		area: "sync",
+		changes: [
+			{ channelId: "@artist", key: "s", value: 1.5 },
+			{ channelId: "@artist", key: "c", value: "0" },
+			{ channelId: "@artist", key: "p", value: "1" },
+			{ channelId, key: "c", value: "1" },
+		],
+	});
+	assert.equal(await service.handle({ ...read, key: "s" }), 1.5);
+	assert.equal(await service.handle({ ...read, key: "c" }), "1");
+	assert.equal(await service.handle({ ...read, key: "c", legacyChannelId: "@broken%XX" }), "1");
+	assert.equal(await service.handle({ ...read, key: "p" }), null);
+	assert.equal(await service.handle({ ...read, key: "s" }), 1.5);
+	assert.equal(calls.set.sync.length, 2);
+	const reloaded = createMemoryService(storage, false);
+	assert.equal(await reloaded.handle({ ...read, key: "s", legacyChannelId: undefined }), 1.5);
+	assert.equal(await reloaded.handle({ ...read, key: "s", channelId: "@artist" }), 1.5);
+	assert.equal(await reloaded.handle({ ...read, key: "c", channelId: "other" }), "0");
+	await reloaded.handle({ action: "set", area: "sync", onlyMissing: true, changes: [{ channelId, key: "s", value: 2 }] });
+	assert.equal(await reloaded.handle({ ...read, key: "s" }), 1.5);
+});
+
+it("a migration quota error still returns the legacy preference and leaves its source intact", async (t) => {
+	const sync = { memoryI: 2, memory_1: "@artist!1:s=1.75;" };
+	const { service, data } = createMockMemoryEnv({
+		sync,
+		onSet() {
+			throw new Error("QUOTA_BYTES");
+		},
+	});
+	const warn = t.mock.method(console, "warn", () => {});
+	const read = { action: "get", area: "sync", channelId: "UC" + "y".repeat(22), key: "s" } as const;
+	assert.equal(await service.handle({ ...read, legacyChannelId: "@artist" }), 1.75);
+	assert.equal(warn.mock.callCount(), 1);
+	assert.deepEqual(data.sync, sync);
+	assert.equal(await service.handle(read), null);
+});
+
 it("channel pitch survives reload and can be removed without changing subtitle or speed memory", async () => {
 	const { service, storage } = createMockMemoryEnv();
 	await service.handle({

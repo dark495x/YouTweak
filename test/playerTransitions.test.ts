@@ -551,8 +551,11 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 		querySelector: () => video,
 		getVideoData: () => ({ video_id: id }),
 		getPlayerResponse: () => ({
-			videoDetails: { videoId: owner.repeat(11) },
-			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "http://www.youtube.com/@" + owner, category } },
+			videoDetails: { videoId: owner.repeat(11), channelId: owner === "D" || owner === "G" ? "UC" + owner.repeat(22) : undefined },
+			microformat:
+				owner === "G"
+					? undefined
+					: { playerMicroformatRenderer: { ownerProfileUrl: "http://www.youtube.com/@" + owner, category } },
 		}),
 		getVolume: () => 50,
 		setPlaybackRate(rate: number) {
@@ -610,7 +613,7 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	syncShorts(true);
 	await setImmediate();
 	assert.equal(video.playbackRate, 2);
-	assert.deepEqual(reads.mock.calls[0].arguments, ["@D", "s"]);
+	assert.deepEqual(reads.mock.calls[0].arguments, ["UC" + "D".repeat(22), "s", "sync", "@D"]);
 
 	// The next two Shorts reuse the same video element. E's slow read cannot override F.
 	let resolveSpeed!: (value: number) => void;
@@ -620,7 +623,7 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	location.pathname = "/shorts/" + id;
 	owner = "E";
 	syncShorts(true);
-	assert.deepEqual(reads.mock.calls[1].arguments, ["@E", "s"]);
+	assert.deepEqual(reads.mock.calls[1].arguments, ["@E", "s", "sync", undefined]);
 	id = "FFFFFFFFFFF";
 	location.pathname = "/shorts/" + id;
 	owner = "F";
@@ -647,6 +650,19 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	assert.equal(rates.children.length, 0);
 	config.config["player.ui.speedButtons"] = previous;
 	config.config["player.ui.showPitchButton"] = pitch;
+	// A stable channel ID alone is sufficient. Do not wait for the 20th poll.
+	const { shortsPlayer } = await import("../src/inject/shared/player");
+	config.config["player.settings.keepMusicVideosAtNormalSpeed"] = false;
+	owner = "G";
+	id = owner.repeat(11);
+	location.pathname = "/shorts/" + id;
+	syncShorts(true);
+	await setImmediate();
+	assert.equal(shortsPlayer.pending?.attempts, 1);
+	assert.equal(shortsPlayer.pending?.subtitles, false);
+	assert.equal(shortsPlayer.pending?.speed, false);
+	assert.equal(video.playbackRate, 2);
+	assert.deepEqual(reads.mock.calls.at(-1)?.arguments, ["UC" + "G".repeat(22), "s", "sync", undefined]);
 	syncShorts(false);
 	assert.equal(getEventListeners(player, "onPlaybackRateChange").length, 0);
 });

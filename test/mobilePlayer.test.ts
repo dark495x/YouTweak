@@ -145,6 +145,35 @@ test("mobile watch and Shorts follow only the active video, even when the same p
 	assert.equal(metadata.video, null);
 });
 
+test("channel memory uses the same ID with or without a profile URL and retains the old handle for migration", async (t) => {
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { getPlaybackChannel } = await import("../src/inject/util/helper");
+	const previous = videoPlayer.player;
+	t.after(() => {
+		videoPlayer.player = previous;
+	});
+	const id = "UC" + "x".repeat(22);
+	let response: object = { videoDetails: { channelId: id } };
+	videoPlayer.player = { getPlayerResponse: () => response } as unknown as typeof videoPlayer.player;
+	assert.deepEqual(getPlaybackChannel(), { id, legacyId: undefined });
+	const microformat = { playerMicroformatRenderer: { ownerProfileUrl: "https://m.youtube.com/@artist" } };
+	response = { ...response, microformat };
+	assert.deepEqual(getPlaybackChannel(), { id, legacyId: "@artist" });
+	for (const [ownerProfileUrl, legacyId] of [
+		["https://youtube.com/@MiXeD?app=desktop#top", "@MiXeD"],
+		["https://www.youtube.com/@%E6%AD%8C%E6%89%8B/", "@歌手"],
+		["/channel/UC123?foo=1", "channel/UC123"],
+		["@broken%XX", undefined],
+		["@foo=bad", undefined],
+		["https://notyoutube.com/@other", undefined],
+	]) {
+		response = { videoDetails: { channelId: id }, microformat: { playerMicroformatRenderer: { ownerProfileUrl } } };
+		assert.deepEqual(getPlaybackChannel(), { id, legacyId });
+	}
+	response = { microformat };
+	assert.deepEqual(getPlaybackChannel(), { id: "@artist", legacyId: undefined });
+});
+
 test("mobile comments track each section once and fall back to unwrapped Shorts panels", async (t) => {
 	const section = {};
 	const panel = { querySelector: (name: string) => (name === "ytm-comment-renderer" ? {} : null) };
