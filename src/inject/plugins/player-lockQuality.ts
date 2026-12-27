@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { createLogger } from "../../logger";
 import config from "../config";
 import { activePlayer } from "../shared/player";
@@ -7,10 +8,11 @@ import type { Plugin } from "../types";
 const logger = createLogger("player-lockQuality");
 
 const qualityList = ["highres", "hd2160", "hd1440", "hd1080", "hd720", "large", "medium", "small", "tiny"];
-let pageUrl = window.location.href;
+let pageUrl = "";
 
 export function setQuality() {
 	if (!config.get("player.settings.lockQuality")) return true;
+	if (site.mobile && activePlayer.player?.classList?.contains("ad-showing")) return false;
 
 	const qualityLevels = activePlayer.player?.getAvailableQualityLevels?.() || [];
 	logger.info("available quality levels:", qualityLevels);
@@ -28,16 +30,12 @@ export function setQuality() {
 
 export default {
 	"player.settings.lockQuality": {
-		enable() {
-			if (!activePlayer.player) return;
-			setQuality();
-		},
+		enable: setQuality,
 		initPlayer() {
-			if (!config.get("player.settings.lockQuality")) return;
-			setQuality();
+			if (!site.mobile && setQuality()) pageUrl = window.location.href;
 		},
 		videoSrcChange(oldValue, newValue) {
-			if (newValue && pageUrl !== window.location.href) {
+			if (site.mobile || (newValue && pageUrl !== window.location.href)) {
 				pageUrl = window.location.href;
 				setQuality();
 			}

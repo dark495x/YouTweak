@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import { watchVideoId } from "@/util/watchVideoId";
 import type { Config, PlayerNetworkSpeedMode, PlayerNetworkSpeedUnit } from "@/defaultConfig";
 import config from "../config";
@@ -19,7 +20,10 @@ let trackPageTraffic = false;
 let videoId: string | null = null;
 
 function mountOverlay() {
-	const container = shortsPlayer.player ?? videoPlayer.player?.querySelector(".ytp-overlay-bottom-right .ytp-overlay-inline-container");
+	const container =
+		site.mobile || shortsPlayer.player
+			? activePlayer.player
+			: videoPlayer.player?.querySelector(".ytp-overlay-bottom-right .ytp-overlay-inline-container");
 	if (!container) return;
 
 	if (!overlayElement) {
@@ -29,8 +33,9 @@ function mountOverlay() {
 		overlayElement.dataset.overlayOrder = "10.5";
 		overlayElement.textContent = currentText;
 	}
+	overlayElement.classList.toggle("controls-only", site.mobile && mode === "controls");
 
-	if (container === shortsPlayer.player) {
+	if (container === activePlayer.player) {
 		if (overlayElement.parentElement !== container) container.append(overlayElement);
 		return;
 	}
@@ -59,15 +64,31 @@ function mountControls() {
 	if (controlsElement.nextElementSibling !== anchor) controls.insertBefore(controlsElement, anchor);
 }
 
+function stopNetworkSpeed() {
+	if (interval !== undefined) {
+		window.removeEventListener("yt-navigate-start", resetNetworkStats);
+		window.clearInterval(interval);
+	}
+	interval = undefined;
+	overlayElement?.remove();
+	controlsElement?.remove();
+}
+
 export function mountNetworkSpeed() {
-	if (!isEnabled()) return;
-	if (mode === "both" || shortsPlayer.player) {
+	if (!isEnabled() || !activePlayer.player) return stopNetworkSpeed();
+	if (interval === undefined) {
+		window.addEventListener("yt-navigate-start", resetNetworkStats);
+		if (videoId !== watchVideoId(location.href)) resetNetworkStats();
+		else lastUpdatedAt = performance.now();
+		interval = window.setInterval(update, 1000);
+	}
+	if (mode === "both" || shortsPlayer.player || site.mobile) {
 		mountOverlay();
 	} else {
 		overlayElement?.remove();
 	}
 
-	if (!shortsPlayer.player) {
+	if (!shortsPlayer.player && !site.mobile) {
 		mountControls();
 	} else {
 		controlsElement?.remove();
@@ -139,6 +160,15 @@ function update() {
 	if (!isEnabled()) return;
 
 	const now = performance.now();
+	// Traffic totals need every sample, even while the speed label is hidden.
+	if (
+		!trackPageTraffic &&
+		(document.hidden ||
+			(site.mobile && mode === "controls" && !document.getElementById("player-control-overlay")?.classList.contains("fadein")))
+	) {
+		lastUpdatedAt = now;
+		return;
+	}
 	const currentVideoId = watchVideoId(location.href);
 	if (currentVideoId !== videoId) {
 		resetNetworkStats();
@@ -157,21 +187,8 @@ function update() {
 function setMode(value: PlayerNetworkSpeedMode) {
 	if (value === mode) return;
 	mode = value;
-
-	if (mode === "off") {
-		window.removeEventListener("yt-navigate-start", resetNetworkStats);
-		if (interval !== undefined) window.clearInterval(interval);
-		interval = undefined;
-		overlayElement?.remove();
-		controlsElement?.remove();
-		return;
-	}
-
+	if (mode === "off") videoId = null;
 	mountNetworkSpeed();
-	if (interval !== undefined) return;
-	window.addEventListener("yt-navigate-start", resetNetworkStats);
-	resetNetworkStats();
-	interval = window.setInterval(update, 1000);
 }
 
 function syncSettings() {
@@ -187,8 +204,16 @@ export default {
 		setup() {
 			if (window.top === window) syncSettings();
 		},
-		initPlayer() {
-			if (window.top === window && isEnabled()) mountNetworkSpeed();
+		initPlayer(signal) {
+			if (window.top !== window) return;
+			signal.addEventListener(
+				"abort",
+				() => {
+					if (!shortsPlayer.player) stopNetworkSpeed();
+				},
+				{ once: true },
+			);
+			mountNetworkSpeed();
 		},
 		configUpdate(oldConfig: Partial<Config>, newConfig: Partial<Config>) {
 			if (

@@ -1558,6 +1558,97 @@ test("mobile panels switch exclusively and release outside-click handlers on dis
 	assert.equal(getEventListeners(document, "keydown").length, 0);
 });
 
+test("mobile reattachment keeps page bytes and quality is only applied once on startup", async (t) => {
+	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	let tick!: () => void;
+	const clear = t.mock.fn();
+	Object.assign(window, {
+		top: window,
+		setInterval: (fn: () => void) => {
+			tick = fn;
+			return 1;
+		},
+		clearInterval: clear,
+	});
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	const getStatsForNerds = t.mock.fn(() => ({ network_activity_samples: [6000] }));
+	const setPlaybackQuality = t.mock.fn();
+	const setPlaybackQualityRange = t.mock.fn();
+	const player = Object.assign(new Control(), {
+		getStatsForNerds,
+		getAvailableQualityLevels: () => ["hd720"],
+		setPlaybackQuality,
+		setPlaybackQualityRange,
+	});
+	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	const network = (await import("../src/inject/plugins/player-network-speed")).default["other.playerNetworkSpeed"];
+	const quality = (await import("../src/inject/plugins/player-lockQuality")).default["player.settings.lockQuality"];
+	const first = new AbortController(),
+		second = new AbortController();
+	const off = { ...previous, "other.playerNetworkSpeed.mode": "off" as const, "other.playerNetworkSpeed.trackPageTraffic": true };
+	t.after(() => {
+		first.abort();
+		second.abort();
+		videoPlayer.player = null;
+		config.config = previous;
+	});
+	config.config = off;
+	network.setup!();
+	network.initPlayer!(first.signal);
+	assert.equal(getStatsForNerds.mock.callCount(), 0);
+	config.config = {
+		...off,
+		"other.playerNetworkSpeed.mode": "both",
+		"player.settings.lockQuality": true,
+		"player.settings.lockQuality.value": "hd720",
+	};
+	network.configUpdate!(off, config.config);
+	quality.initPlayer!(first.signal);
+	quality.videoSrcChange!(null, "blob:stream");
+	assert.equal(setPlaybackQuality.mock.callCount(), 1);
+	assert.equal(setPlaybackQualityRange.mock.callCount(), 1);
+	tick();
+	const overlay = player.firstChild as unknown as HTMLElement;
+	assert.match(overlay.textContent!, /5[.]86 KB$/);
+	const toggle = t.mock.method(overlay.classList, "toggle");
+	const both = config.config;
+	config.config = { ...both, "other.playerNetworkSpeed.mode": "controls" };
+	network.configUpdate!(both, config.config);
+	assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["controls-only", true]);
+	const controlsOnly = config.config;
+	const statsBefore = getStatsForNerds.mock.callCount();
+	const hiddenSpeed = { ...controlsOnly, "other.playerNetworkSpeed.trackPageTraffic": false };
+	config.config = hiddenSpeed;
+	network.configUpdate!(controlsOnly, hiddenSpeed);
+	tick();
+	assert.equal(getStatsForNerds.mock.callCount(), statsBefore);
+	config.config = controlsOnly;
+	network.configUpdate!(hiddenSpeed, controlsOnly);
+	tick();
+	assert.equal(getStatsForNerds.mock.callCount(), statsBefore + 1);
+	config.config = both;
+	network.configUpdate!(controlsOnly, both);
+	assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["controls-only", false]);
+	first.abort();
+	assert.equal(clear.mock.callCount(), 1);
+	network.initPlayer!(second.signal);
+	assert.match(overlay.textContent!, /5[.]86 KB$/);
+	window.dispatchEvent(new Event("yt-navigate-start"));
+	assert.match(overlay.textContent!, /0[.]00 KB$/);
+	tick();
+	assert.match(overlay.textContent!, /5[.]86 KB$/);
+	location.search = "?v=BBBBBBBBBBB";
+	tick();
+	assert.match(overlay.textContent!, /0[.]00 KB$/);
+	const before = config.config;
+	config.config = off;
+	network.configUpdate!(before, off);
+	second.abort();
+	assert.equal(clear.mock.callCount(), 2);
+});
+
 test("disabled mobile controls skip probing and let unsupported key bindings pass through", async (t) => {
 	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
