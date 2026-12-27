@@ -1,3 +1,4 @@
+import { site } from "../shared/site";
 import type { Plugin } from "../types";
 
 type Dropdown = HTMLElement & { close: (...args: unknown[]) => void };
@@ -11,11 +12,35 @@ type Row = HTMLElement & {
 
 let controller: AbortController | undefined;
 
+// MWEB checks the hash in a microtask before going back to dismiss the picker.
+// Keep the current history entry and let the native button perform its own edit.
+function keepMobilePickerOpen(signal: AbortSignal) {
+	document.addEventListener(
+		"click",
+		(event) => {
+			if (!(event.target instanceof Element) || location.hash !== "#bottom-sheet" || location.pathname !== "/watch") return;
+			const sheet = event.target
+				.closest("ytm-playlist-add-to-option-renderer button.playlist-add-to-option")
+				?.closest("bottom-sheet-container");
+			if (!sheet) return;
+			const url = location.href;
+			const page = url.slice(0, -location.hash.length);
+			history.replaceState(history.state, "", page);
+			setTimeout(() => {
+				if (sheet.isConnected && !sheet.hasAttribute("hidden") && location.href === page)
+					history.replaceState(history.state, "", url);
+			}, 0);
+		},
+		{ capture: true, signal },
+	);
+}
+
 // Only suppress the automatic dismissal of this sheet. Leave Escape, outside clicks and creation alone.
 function enable() {
 	if (controller) return;
 	controller = new AbortController();
 	const { signal } = controller;
+	if (site.mobile) return keepMobilePickerOpen(signal);
 	let release: (() => void) | undefined;
 	const restore = () => release?.();
 	document.addEventListener("pointerdown", restore, { capture: true, signal });

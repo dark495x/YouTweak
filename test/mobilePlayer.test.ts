@@ -309,6 +309,57 @@ test("mobile volume changes only the video, respects mute during restore and kee
 	music.abort();
 });
 
+test("mobile playlist edits keep one sheet without replaying clicks or reverting navigation", async (t) => {
+	const target = { isConnected: true, hasAttribute: () => false };
+	class Button {
+		closest(selector: string) {
+			return selector.includes("playlist-add-to-option") ? { closest: () => target } : null;
+		}
+	}
+	const page = "https://m.youtube.com/watch?v=AAAAAAAAAAA";
+	const location = new URL(page + "#bottom-sheet");
+	const state = { key: 1 };
+	const history = {
+		state,
+		replaceState(next: unknown, _: string, url: string) {
+			assert.equal(next, state);
+			location.href = url;
+		},
+	};
+	const globals = { document: new EventTarget(), location, history, Element: Button };
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const plugin = (await import("../src/inject/plugins/other-multiSave")).default["other.multiSave"];
+	plugin.enable();
+	const event = new Event("click");
+	Object.defineProperty(event, "target", { value: new Button() });
+	// Two clicks can share the same pending restoration. Neither should dismiss the sheet.
+	document.dispatchEvent(event);
+	document.dispatchEvent(event);
+	await Promise.resolve();
+	assert.equal(location.hash, "");
+	t.mock.timers.tick(0);
+	assert.equal(location.hash, "#bottom-sheet");
+	for (let i = 0; i < 2; i++) {
+		document.dispatchEvent(event);
+		await Promise.resolve();
+		assert.equal(location.hash, "");
+		t.mock.timers.tick(0);
+		assert.equal(location.hash, "#bottom-sheet");
+	}
+	document.dispatchEvent(event);
+	location.search = "?v=BBBBBBBBBBB";
+	t.mock.timers.tick(0);
+	assert.equal(location.hash, "");
+	plugin.disable();
+	location.hash = "bottom-sheet";
+	document.dispatchEvent(event);
+	assert.equal(location.hash, "#bottom-sheet");
+});
+
 test("mobile description is checked after navigation even when the panel mounted during the switch", async (t) => {
 	const query = t.mock.fn(() => null);
 	const description = { isConnected: true, querySelector: query };
