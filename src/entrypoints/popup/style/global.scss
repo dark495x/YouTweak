@@ -16,6 +16,9 @@
 				display: none;
 			}
 		}
+		&:has(> .popup-content > main > :is(.rules-workspace, .experiments), > #page-insights:not(.menu)) {
+			background: var(--settings-surface);
+		}
 	}
 }
 

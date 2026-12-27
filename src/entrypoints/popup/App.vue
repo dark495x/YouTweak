@@ -457,6 +457,81 @@ header {
 		}
 	}
 
+	@media (max-width: 560px) and (not (prefers-reduced-transparency: reduce)) and (not (forced-colors: active)) {
+		@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+			#app > & {
+				inset-inline: 8px;
+				width: auto;
+				border: 0;
+				border-radius: 32px;
+				background: linear-gradient(155deg, #ffffffa8, #ffffff50 50%, #ffffff80);
+				// Keep one live filter on the bar. Static highlights give the rim depth.
+				-webkit-backdrop-filter: blur(11px) saturate(160%);
+				backdrop-filter: blur(11px) saturate(160%);
+				box-shadow:
+					inset 1px 1px 1px #fff,
+					inset -1px -1px 1px #ffffffbd,
+					inset 0 -3px 6px rgb(71 63 105 / 8%),
+					0 1px 3px rgb(40 32 78 / 9%),
+					0 5px 14px rgb(40 32 78 / 9%);
+
+				.tabs {
+					border-radius: inherit;
+					padding: 4px;
+					.item {
+						> span {
+							border-radius: 24px;
+						}
+						&.active > span {
+							color: #8425cf;
+							background: linear-gradient(160deg, #d7b8ff80, #d6b5ff45);
+							box-shadow:
+								inset 0 1px 2px #af8dcd42,
+								0 1px 1px #ffffffc9;
+						}
+					}
+				}
+				.back {
+					inset-inline-start: 10px;
+					color: #8425cf;
+				}
+				@media (prefers-reduced-motion: no-preference) {
+					.tabs .item,
+					.back {
+						transition: transform 140ms ease-out;
+						&:active {
+							transform: scale(0.95);
+						}
+					}
+				}
+
+				// Scroll behind the glass, but keep text out of the gap above it.
+				&:has(> .back) {
+					top: $inset;
+					& ~ .popup-content > main {
+						margin-top: $inset;
+						&:has(> .grouped-settings):not(:has(.settings-preview, .mode-tabs)) {
+							margin-top: calc($inset - var(--header-height));
+							padding-top: calc(var(--header-height) - $inset);
+							scroll-padding-top: var(--header-height);
+						}
+					}
+					& ~ #page-insights {
+						padding-top: $inset;
+					}
+					& ~ #general-about {
+						margin-top: 0;
+						height: var(--settings-height);
+						border-top: $inset solid transparent;
+						background-origin: border-box;
+						padding-top: calc(var(--header-height) - $inset);
+						scroll-padding-top: var(--header-height);
+					}
+				}
+			}
+		}
+	}
+
 	.back {
 		display: flex;
 		align-items: center;
