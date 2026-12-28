@@ -6,9 +6,9 @@
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
-| Chrome | Pending | — | — | — |
-| Edge | Not live yet | — | — | — |
-| Firefox | Not listed | — | — | — |
+| Chrome | Pending | 2026-12-28 11:46 | — | — |
+| Edge | Submitted · not live yet | 2026-12-28 11:47 | — | — |
+| Firefox | unreviewed | 2026-12-28 11:47 | — | — |
 | iOS | prepare for submission | — | — | — |
 | macOS | Not submitted | — | — | — |
 
