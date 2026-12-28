@@ -30,7 +30,7 @@ export function readMarkdown(lang: keyof typeof content, section: "functions" | 
 	const markdown = readSource(file);
 	return (section === "privacy" ? markdown.replaceAll("yttweak@dark495.me", "privacy@youtweak.org") : markdown)
 		.replaceAll("https://yttweak.com", "https://youtweak.org")
-		.replaceAll("xlch88/YouTubeTweak", "xlch88/YouTweak")
+		.replace(/xlch88\/You(?:Tube)?Tweak/g, "dark495x/YouTweak")
 		.replace("YouTube Tweak / YouTweak", "YouTweak")
 		.replace(" and is called YouTweak in Safari", "")
 		.replace("，在 Safari 中名为 YouTweak", "")

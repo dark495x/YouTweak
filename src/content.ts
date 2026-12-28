@@ -1,7 +1,7 @@
 export const isSafari = process.env.YTT_BRAND === "safari";
 export const appName = "YouTweak";
 
-export const repo = "https://github.com/xlch88/YouTweak";
+export const repo = "https://github.com/dark495x/YouTweak";
 export const productLogo = isSafari ? "assets/img/logo_apple.svg" : "assets/img/logo.svg";
 export const stores = {
 	Chrome: "https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi",
