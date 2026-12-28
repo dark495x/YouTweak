@@ -23,7 +23,7 @@
   <a href="FUNCTIONS.md">機能ガイド</a> ·
   <a href="CHANGELOG.md">更新履歴</a> ·
   <a href="help/apple-privacy.md">プライバシー</a> ·
-  <a href="https://github.com/xlch88/YouTweak/issues">不具合の報告・要望</a>
+  <a href="https://github.com/dark495x/YouTweak/issues">不具合の報告・要望</a>
 </p>
 
 上のアイコンからお使いのブラウザーに拡張機能を追加し、YouTube のタブを再読み込みしてください。設定はツールバーから開けます。日本語に切り替えるには「全般 → 環境設定 → [表示言語](FUNCTIONS.md#general-language-switch)」を選びます。
@@ -218,11 +218,11 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 ## 不具合の報告・ご要望
 
-YouTube は画面の変更を段階的に公開するため、同じ動画でもアカウントによって表示が異なることがあります。[既存の Issue を検索](https://github.com/xlch88/YouTweak/issues)し、同じ報告が見つからなければ[新しい Issue を作成](https://github.com/xlch88/YouTweak/issues/new/choose)してください。
+YouTube は画面の変更を段階的に公開するため、同じ動画でもアカウントによって表示が異なることがあります。[既存の Issue を検索](https://github.com/dark495x/YouTweak/issues)し、同じ報告が見つからなければ[新しい Issue を作成](https://github.com/dark495x/YouTweak/issues/new/choose)してください。
 
 「ホームでは動くが検索結果では動かない」「通常の動画では使えるがショートでは使えない」など、どの画面で何が起きるかに加えて、ブラウザーと拡張機能のバージョン、該当する設定、再現手順をお知らせください。スクリーンショットを添える際は、アカウント名などの個人情報を隠してください。
 
-- **更新情報**　[日本語の更新履歴](CHANGELOG.md)と [GitHub Releases](https://github.com/xlch88/YouTweak/releases/latest) で変更点や配布ファイルを確認できます。ストアによって公開時期が異なります。
+- **更新情報**　[日本語の更新履歴](CHANGELOG.md)と [GitHub Releases](https://github.com/dark495x/YouTweak/releases/latest) で変更点や配布ファイルを確認できます。ストアによって公開時期が異なります。
 - **コミュニティ**　使い方の相談は [Telegram グループ](https://t.me/YouTubeTweak)へ。リリースのお知らせは[告知チャンネル](https://t.me/YTTweak)で配信しています。
 - **日本語の改善**　分かりにくい表現を見つけたら、設定画面のどこにあるかを添えてお知らせください。[日本語の言語ファイル](../../src/assets/i18n/ja-JP.json)への修正も歓迎します。
 
@@ -261,12 +261,12 @@ Chrome にフォルダーから直接読み込む場合、署名用の秘密鍵�
 
 コードの提供、不具合の報告、動作確認、[翻訳](../TRANSLATORS.md)にご協力くださった皆さん、ありがとうございます。
 
-<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="YouTweak のコントリビューター一覧" /></a>
+<a href="https://github.com/dark495x/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=dark495x/YouTweak" alt="YouTweak のコントリビューター一覧" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
+<a href="https://star-history.com/#dark495x/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="GitHub での YouTweak のスター数の推移" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date" alt="GitHub での YouTweak のスター数の推移" />
   </picture>
 </a>
 

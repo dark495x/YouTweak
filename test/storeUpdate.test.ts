@@ -29,7 +29,7 @@ test("Store descriptions include localized privacy once and enforce the final le
 	for (const [locale, { heading, processing, statistics, ip }] of Object.entries(privacy)) {
 		const file = resolve(root, "descriptions", locale + ".txt");
 		for (const apple of [false, true]) {
-			const original = apple ? "🎬 YouTweak" : "https://github.com/xlch88/YouTweak\n" + "Example ".repeat(35).trim();
+			const original = apple ? "🎬 YouTweak" : "https://github.com/dark495x/YouTweak\n" + "Example ".repeat(35).trim();
 			await writeFile(file, original);
 			const text = await storeDescription(root, locale, { apple });
 			assert.equal(await readFile(file, "utf8"), original);
@@ -49,7 +49,7 @@ test("Store descriptions include localized privacy once and enforce the final le
 	for (const apple of [false, true]) {
 		await writeFile(
 			resolve(root, "descriptions/en-US.txt"),
-			(apple ? "YouTweak" : "https://github.com/xlch88/YouTweak").padEnd(3900, "."),
+			(apple ? "YouTweak" : "https://github.com/dark495x/YouTweak").padEnd(3900, "."),
 		);
 		await assert.rejects(storeDescription(root, "en-US", { apple }), /exceeds 4000/);
 	}
@@ -63,7 +63,7 @@ test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", a
 	t.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(resolve(root, "descriptions"));
 	const description = resolve(root, "descriptions/zh-CN.txt");
-	const copy = "免费开源" + "\nhttps://github.com/xlch88/YouTweak\n" + "示例文案".repeat(60);
+	const copy = "免费开源" + "\nhttps://github.com/dark495x/YouTweak\n" + "示例文案".repeat(60);
 	await writeFile(description, copy);
 	const images = resolve(root, "img/screenshot/zh-CN");
 	await mkdir(images, { recursive: true });

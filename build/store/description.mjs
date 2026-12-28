@@ -11,7 +11,7 @@ export async function storeDescription(root, locale, { apple = false } = {}) {
 	} else if (
 		description.length < 250 ||
 		/\b(?:MIT|GPL-3)\b/.test(description) ||
-		!description.includes("https://github.com/xlch88/YouTweak")
+		!description.includes("https://github.com/dark495x/YouTweak")
 	)
 		throw Error("Invalid description " + locale);
 

@@ -29,7 +29,7 @@ permissions:
 
 jobs:
     select:
-        if: github.repository == 'xlch88/YouTweak' && (startsWith(github.ref, 'refs/tags/v') || (inputs.dry_run && startsWith(github.ref, 'refs/heads/ci/rehearsal-'))) && !github.event.release.prerelease
+        if: github.repository_id == '986024450' && (startsWith(github.ref, 'refs/tags/v') || (inputs.dry_run && startsWith(github.ref, 'refs/heads/ci/rehearsal-'))) && !github.event.release.prerelease
         runs-on: ubuntu-latest
         outputs:
             stores: ${{ steps.select.outputs.stores }}

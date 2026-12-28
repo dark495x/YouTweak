@@ -35,7 +35,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   set -euo pipefail
-                  test "$GITHUB_REPOSITORY" = xlch88/YouTweak
+                  test "$GITHUB_REPOSITORY_ID" = 986024450
                   test "$GITHUB_REF" = refs/heads/main
                   [[ "$BASELINE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
                   git merge-base --is-ancestor "refs/tags/$BASELINE" HEAD

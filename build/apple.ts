@@ -22,7 +22,7 @@ type Device = {
 
 const root = process.cwd();
 const command = process.argv[2] || "help";
-const githubRepositoryUrl = "https://github.com/xlch88/YouTweak";
+const githubRepositoryUrl = "https://github.com/dark495x/YouTweak";
 const project = "apple-app/YouTweakExtension.xcodeproj";
 const scheme = "YouTweak";
 const iosDerivedDataPath = "apple-app/DerivedData-iOS";

@@ -1,7 +1,7 @@
 import type { Config } from "@/defaultConfig";
 
 export const READ_CHANGELOG_VERSION_STORAGE_KEY = "readChangelogVersion";
-export const CHANGELOG_URL = "https://raw.githubusercontent.com/xlch88/YouTweak/refs/heads/main/changelog.json";
+export const CHANGELOG_URL = "https://raw.githubusercontent.com/dark495x/YouTweak/refs/heads/main/changelog.json";
 
 export interface ChangelogItem {
 	scope?: string;

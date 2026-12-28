@@ -23,7 +23,7 @@
   <a href="FUNCTIONS.md">功能手册</a> ·
   <a href="CHANGELOG.md">更新</a> ·
   <a href="help/apple-privacy.md">隐私</a> ·
-  <a href="https://github.com/xlch88/YouTweak/issues">反馈</a>
+  <a href="https://github.com/dark495x/YouTweak/issues">反馈</a>
 </p>
 
 点击上方浏览器图标安装扩展，刷新 YouTube 页面，再从工具栏打开设置。**试玩时的调整只在演示页生效。**
@@ -189,11 +189,11 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 ## 反馈与参与
 
-YouTube 会分批调整页面，同一功能在不同账号或浏览器上可能表现不同。遇到问题时，可以先[搜索已有 Issue](https://github.com/xlch88/YouTweak/issues)，再[报告问题或提出建议](https://github.com/xlch88/YouTweak/issues/new/choose)。请附上浏览器和扩展版本、相关设置和复现步骤，截图中请遮住个人信息。
+YouTube 会分批调整页面，同一功能在不同账号或浏览器上可能表现不同。遇到问题时，可以先[搜索已有 Issue](https://github.com/dark495x/YouTweak/issues)，再[报告问题或提出建议](https://github.com/dark495x/YouTweak/issues/new/choose)。请附上浏览器和扩展版本、相关设置和复现步骤，截图中请遮住个人信息。
 
 - 在 [Telegram 讨论组](https://t.me/YouTubeTweak) 交流用法，或通过[发布频道](https://t.me/YTTweak)关注各商店更新进度。
-- 在 [GitHub Releases](https://github.com/xlch88/YouTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](CHANGELOG.md)。
-- 可以从[界面语言文件](../../src/assets/i18n)开始改进翻译，也欢迎向[项目仓库](https://github.com/xlch88/YouTweak)提交代码、文档或使用建议。
+- 在 [GitHub Releases](https://github.com/dark495x/YouTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](CHANGELOG.md)。
+- 可以从[界面语言文件](../../src/assets/i18n)开始改进翻译，也欢迎向[项目仓库](https://github.com/dark495x/YouTweak)提交代码、文档或使用建议。
 
 ### 本地开发
 
@@ -230,12 +230,12 @@ Chrome 本地加载无需签名。运行 `npm run build` 时，如果找不到�
 
 感谢每位参与开发、反馈问题和[改进翻译](../TRANSLATORS.md)的朋友。
 
-<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="查看 YouTweak 的代码贡献者" /></a>
+<a href="https://github.com/dark495x/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=dark495x/YouTweak" alt="查看 YouTweak 的代码贡献者" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
+<a href="https://star-history.com/#dark495x/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="YouTweak 的 GitHub Star 历史" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date" alt="YouTweak 的 GitHub Star 历史" />
   </picture>
 </a>
 

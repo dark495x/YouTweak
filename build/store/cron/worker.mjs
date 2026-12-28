@@ -1,7 +1,7 @@
 export default {
 	async scheduled(event, env) {
 		if (!env.GITHUB_DISPATCH_TOKEN) throw Error("Missing GITHUB_DISPATCH_TOKEN");
-		const response = await fetch("https://api.github.com/repos/xlch88/YouTweak/actions/workflows/store-monitor.yml/dispatches", {
+		const response = await fetch("https://api.github.com/repos/dark495x/YouTweak/actions/workflows/store-monitor.yml/dispatches", {
 			method: "POST",
 			redirect: "manual",
 			headers: {

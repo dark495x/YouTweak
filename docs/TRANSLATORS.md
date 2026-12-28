@@ -6,7 +6,7 @@ Thanks to the following contributors for helping translate this project into mul
 
 🇨🇳 Simplified Chinese
 
-- [@xlch88](https://github.com/xlch88)
+- [@dark495x](https://github.com/dark495x)
 
 ## en-US
 

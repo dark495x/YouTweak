@@ -23,7 +23,7 @@
   <a href="FUNCTIONS.md">Feature guide</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/en/help/apple-privacy.md">Privacy</a> ·
-  <a href="https://github.com/xlch88/YouTweak/issues">Feedback</a>
+  <a href="https://github.com/dark495x/YouTweak/issues">Feedback</a>
 </p>
 
 Choose your browser above, install the extension, and reload any open YouTube tabs. Open YouTweak from your browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
@@ -191,9 +191,9 @@ In **Other → [Widgets](FUNCTIONS.md#other-widgets)**, open **Audio Visualizer*
 
 ## Feedback and contributions
 
-YouTube rolls out changes gradually, so two people can see different layouts on the same video. [Search existing issues](https://github.com/xlch88/YouTweak/issues) or [report a bug or suggest a feature](https://github.com/xlch88/YouTweak/issues/new/choose). Include your browser and extension versions, the site you’re using, relevant settings, and steps to reproduce the problem. Redact personal details from screenshots.
+YouTube rolls out changes gradually, so two people can see different layouts on the same video. [Search existing issues](https://github.com/dark495x/YouTweak/issues) or [report a bug or suggest a feature](https://github.com/dark495x/YouTweak/issues/new/choose). Include your browser and extension versions, the site you’re using, relevant settings, and steps to reproduce the problem. Redact personal details from screenshots.
 
-- **Releases.** See [what changed](CHANGELOG.md) and [download release packages](https://github.com/xlch88/YouTweak/releases/latest). Store updates can arrive at different times.
+- **Releases.** See [what changed](CHANGELOG.md) and [download release packages](https://github.com/dark495x/YouTweak/releases/latest). Store updates can arrive at different times.
 - **Community.** Ask questions in the [Telegram group](https://t.me/YouTubeTweak) or follow the [announcement channel](https://t.me/YTTweak).
 - **Translations.** If a label sounds unnatural in your language, [find your locale](src/assets/i18n) and suggest a change. A screenshot and the menu path help reviewers see the phrase in context.
 
@@ -236,12 +236,12 @@ Chrome can load the unpacked extension without a signing key. If the key is miss
 
 Thank you to everyone who reports bugs, tests fixes, contributes code, and [translates YouTweak](docs/TRANSLATORS.md).
 
-<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="YouTweak contributors" /></a>
+<a href="https://github.com/dark495x/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=dark495x/YouTweak" alt="YouTweak contributors" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
+<a href="https://star-history.com/#dark495x/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="GitHub stars for YouTweak over time" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=dark495x/YouTweak&amp;type=Date" alt="GitHub stars for YouTweak over time" />
   </picture>
 </a>
 

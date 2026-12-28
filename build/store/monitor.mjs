@@ -144,7 +144,7 @@ export function releaseMessage(release, states, replacedBy) {
 	const { version, date, changes } = release;
 	const sections = [
 		"## 🎉 YouTweak v" + version,
-		date + "　·　[GitHub Release](https://github.com/xlch88/YouTweak/releases/tag/v" + version + ")",
+		date + "　·　[GitHub Release](https://github.com/dark495x/YouTweak/releases/tag/v" + version + ")",
 	];
 	for (const [locale, title, headings] of [
 		["en", "English · Release notes", { added: "✨ Added", updated: "Improved", fixed: "🛠️ Fixed" }],
@@ -162,7 +162,7 @@ export function releaseMessage(release, states, replacedBy) {
 	if (replacedBy && platforms.every((p) => states[p].state === "SUPERSEDED")) {
 		sections.push(
 			"---",
-			`This release has been superseded by [${replacedBy}](https://github.com/xlch88/YouTweak/releases/tag/${replacedBy}).`,
+			`This release has been superseded by [${replacedBy}](https://github.com/dark495x/YouTweak/releases/tag/${replacedBy}).`,
 		);
 		return sections.join("\n\n");
 	}
@@ -198,7 +198,7 @@ export function releaseMessage(release, states, replacedBy) {
 		return "| [" + name + "](" + links[p] + ") | " + status + (elapsed ? " · " + elapsed : "") + " |";
 	});
 	const { ipa, dmg } = release.packages ?? {};
-	const download = "https://github.com/xlch88/YouTweak/releases/download/v" + version + "/";
+	const download = "https://github.com/dark495x/YouTweak/releases/download/v" + version + "/";
 	if (ipa) rows.push("| [iOS (unsigned)](" + download + ipa + ") | Sign before installing |");
 	if (dmg) {
 		const name = "[macOS (DMG)](" + download + dmg.name + ")";
@@ -363,7 +363,7 @@ async function main() {
 			!env.GH_TOKEN)
 	)
 		throw Error("Check main workflow and notification secrets");
-	const repo = "https://api.github.com/repos/xlch88/YouTweak";
+	const repo = "https://api.github.com/repos/dark495x/YouTweak";
 	const headers = env.GH_TOKEN ? { Authorization: "Bearer " + env.GH_TOKEN } : {};
 	const release = await (await request(repo + "/releases/latest", { headers })).json();
 	const tag = release.tag_name;

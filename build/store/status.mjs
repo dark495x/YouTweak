@@ -1,4 +1,4 @@
-const repo = "https://github.com/xlch88/YouTweak";
+const repo = "https://github.com/dark495x/YouTweak";
 const labels = {
 	PUBLISHED: "✅ Live",
 	public: "✅ Live",
@@ -102,7 +102,7 @@ export function statusFiles(release, states, packages, records, readme, detail, 
 export async function publishStatus(release, states, packages, records, headers) {
 	const branch = "heads/release-status";
 	async function api(path, body, optional = false, method = body ? "POST" : "GET") {
-		const response = await fetch("https://api.github.com/repos/xlch88/YouTweak/" + path, {
+		const response = await fetch("https://api.github.com/repos/dark495x/YouTweak/" + path, {
 			headers,
 			method,
 			body: JSON.stringify(body),

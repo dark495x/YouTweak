@@ -85,11 +85,11 @@
 						</button>
 					</div>
 					<div class="links">
-						<a href="https://github.com/xlch88/YouTweak" target="_blank" rel="noopener noreferrer"
+						<a href="https://github.com/dark495x/YouTweak" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg
 							>{{ $t("general.about.link.github") }}</a
 						>
-						<a href="https://github.com/xlch88/YouTweak/issues" target="_blank" rel="noopener noreferrer"
+						<a href="https://github.com/dark495x/YouTweak/issues" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24"><path d="M6 18H3V4h18v14h-9l-6 4zM8 9h8m-8 4h5" /></svg
 							>{{ $t("general.about.link.issue") }}</a
 						>
@@ -112,7 +112,7 @@
 							<div id="general-language" class="form-item">
 								<span>{{ $t("general.interfaceLanguage") }}</span>
 								<a
-									:href="'https://github.com/xlch88/YouTweak/blob/main/docs/TRANSLATORS.md#' + locale"
+									:href="'https://github.com/dark495x/YouTweak/blob/main/docs/TRANSLATORS.md#' + locale"
 									target="_blank"
 									rel="noopener noreferrer"
 									>{{ $t("general.language.link.translator") }} ↗</a
@@ -356,9 +356,9 @@ const changelogModalSubtitle = computed(() => {
 	return t("general.changelog.currentSubtitle", { version: APP_INFO.version });
 });
 const changelogGithubUrl = computed(() => {
-	if (locale.value.startsWith("zh")) return "https://github.com/xlch88/YouTweak/blob/main/docs/zh-cn/CHANGELOG.md";
-	if (locale.value.startsWith("ja")) return "https://github.com/xlch88/YouTweak/blob/main/docs/ja/CHANGELOG.md";
-	return "https://github.com/xlch88/YouTweak/blob/main/CHANGELOG.md";
+	if (locale.value.startsWith("zh")) return "https://github.com/dark495x/YouTweak/blob/main/docs/zh-cn/CHANGELOG.md";
+	if (locale.value.startsWith("ja")) return "https://github.com/dark495x/YouTweak/blob/main/docs/ja/CHANGELOG.md";
+	return "https://github.com/dark495x/YouTweak/blob/main/CHANGELOG.md";
 });
 
 function toBadgeType(type: ChangelogGroupType): ChangelogBadgeType {

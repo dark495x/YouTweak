@@ -39,7 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const sha = git("rev-parse", "HEAD");
 	if (
 		env.GITHUB_ACTIONS !== "true" ||
-		env.GITHUB_REPOSITORY !== "xlch88/YouTweak" ||
+		env.GITHUB_REPOSITORY_ID !== "986024450" ||
 		env.GITHUB_REF !== "refs/tags/" + tag ||
 		!/^v\d+\.\d+\.\d+$/.test(tag) ||
 		git("rev-list", "-n", "1", tag) !== sha ||

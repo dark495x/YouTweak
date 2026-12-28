@@ -8,7 +8,7 @@ import { coreMessages, metronomeMessages } from "./injectMessages";
 import { packLocale, popupMessages } from "../src/util/popupLocale";
 import type { ExtensionTarget } from "./manifest";
 
-const githubRepositoryUrl = "https://github.com/xlch88/YouTweak";
+const githubRepositoryUrl = "https://github.com/dark495x/YouTweak";
 
 function commandOutput(command: string, args: string[]) {
 	try {

@@ -11,7 +11,7 @@ import UIKit
 private let safariExtensionIdentifier = "com.yttweak.appleapp.Extension"
 private let appVersion = bundleBuildInfoValue("CFBundleShortVersionString", fallback: "unknown")
 private let buildNumber = bundleBuildInfoValue("CFBundleVersion", fallback: "unknown")
-private let githubRepositoryURL = URL(string: "https://github.com/xlch88/YouTweak")!
+private let githubRepositoryURL = URL(string: "https://github.com/dark495x/YouTweak")!
 private let appBuildDate = bundleBuildInfoValue("YTTweakBuildDate", fallback: "unknown")
 private let appCommitID = bundleBuildInfoValue("YTTweakCommitID", fallback: "unknown")
 private let appCommitURL = URL(

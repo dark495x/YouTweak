@@ -14,7 +14,7 @@ if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'In
 $tag = "v$version"
 git fetch origin main --tags
 git status -sb
-$previous = gh api repos/xlch88/YouTweak/releases/latest --jq .tag_name
+$previous = gh api repos/dark495x/YouTweak/releases/latest --jq .tag_name
 if ($previous -notmatch '^v\d+\.\d+\.\d+$' -or [version]$version -le [version]$previous.Substring(1)) { throw 'Expected a newer release' }
 if ((git tag --list $tag) -or (git ls-remote --tags origin "refs/tags/$tag")) { throw 'Tag already exists' }
 $base = git rev-parse "$previous^{commit}"
@@ -204,7 +204,7 @@ npx --no-install tsx --test test/storeMonitor.test.ts
 
 正式切换时按顺序操作。
 
-1. 在 [GitHub](https://github.com/settings/personal-access-tokens/new) 创建仅选中 xlch88/YouTweak 的 fine-grained PAT，授予 Actions 读写权限。这个权限覆盖仓库的所有工作流。设置到期提醒，续期时重新执行 secret put。不要使用本机 gh 登录令牌。
+1. 在 [GitHub](https://github.com/settings/personal-access-tokens/new) 创建仅选中 dark495x/YouTweak 的 fine-grained PAT，授予 Actions 读写权限。这个权限覆盖仓库的所有工作流。设置到期提醒，续期时重新执行 secret put。不要使用本机 gh 登录令牌。
 2. 本地执行 `wrangler login` 在浏览器授权 Cloudflare，无需另建 Cloudflare API Token。确认账号和 Worker 名称后，在 Wrangler 的交互提示中输入 GitHub 令牌。若首次创建 Worker 时提示创建占位脚本，确认名称后再继续。
 
 ```sh
@@ -220,3 +220,7 @@ wrangler deploy --config build/store/cron/wrangler.toml
 
 4. 等待 [Cron Trigger 生效](https://developers.cloudflare.com/workers/configuration/cron-triggers/)（最多约 15 分钟），在下一计划时间查看 Actions 中名为 `Store review monitor (Cloudflare cron)` 的运行，确认 check 和 cleanup 成功。Worker 成功只代表 GitHub 已接受请求。
 5. 回退时先将 Worker 的 `crons` 改成空数组并重新部署，再恢复 GitHub 定时配置及原有的 schedule 通知和清理条件。
+
+## 官网部署
+
+正式发布后，release.yml 将版本标签传给 main 的 website.yml。主站部署成功后，工作流使用 APPLE_PAGES_DEPLOY_KEY 更新 dark495x/YouTweak-Website-Apple 的 release.txt，触发 Apple 站部署。部署密钥仅在 Apple 站仓库启用写权限。重复传入相同标签不会创建提交。无版本变更时可分别手动运行两个仓库的 Pages 工作流。

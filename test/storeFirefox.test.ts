@@ -16,7 +16,7 @@ test("AMO text sync backs up the listing, patches changed translations only and 
 	await mkdir(resolve(root, "descriptions"));
 	const description: Record<string, string> = {};
 	for (const [lang, locale] of Object.entries(languages)) {
-		description[lang] = locale + " https://github.com/xlch88/YouTweak " + "Example ".repeat(30).trim();
+		description[lang] = locale + " https://github.com/dark495x/YouTweak " + "Example ".repeat(30).trim();
 		await writeFile(resolve(root, "descriptions", locale + ".txt"), description[lang]);
 		const { heading, processing, statistics, ip } = privacy[locale as keyof typeof privacy];
 		description[lang] += "\n\n" + ["🔒 " + heading, processing, statistics, ip].join("\n\n");

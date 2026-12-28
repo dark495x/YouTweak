@@ -13,7 +13,33 @@ permissions:
 
 jobs:
   pages:
-    if: github.repository == 'xlch88/YouTweak' && github.ref == 'refs/heads/main'
-    uses: xlch88/YouTweak/.github/workflows/pages.yml@website
+    if: github.repository_id == '986024450' && github.ref == 'refs/heads/main'
+    uses: dark495x/YouTweak/.github/workflows/pages.yml@website
     with:
       tag: ${{ inputs.tag }}
+
+  apple:
+    needs: pages
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dark495x/YouTweak-Website-Apple
+          ref: main
+          ssh-key: ${{ secrets.APPLE_PAGES_DEPLOY_KEY }}
+      - name: Publish the verified release tag to the Apple site
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$TAG" > release.txt
+          git add -- release.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Deploy $TAG to the Apple site" -- release.txt
+          git push origin HEAD:main
