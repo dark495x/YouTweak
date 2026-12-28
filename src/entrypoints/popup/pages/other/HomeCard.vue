@@ -68,6 +68,12 @@ function save(next: number) {
 		height: min(304px, calc(var(--settings-height) - 264px));
 		min-height: var(--preview-height);
 		background: var(--settings-control);
+		@media (max-width: 560px) and (min-height: 740px) {
+			height: min(460px, calc(var(--settings-height) - 310px));
+			.home-preview {
+				zoom: 0.78;
+			}
+		}
 	}
 }
 </style>

@@ -282,10 +282,10 @@ const videoTitle = computed(() => videoDetails.value.title || microformat.value.
 const channelName = computed(
 	() => microformat.value.ownerChannelName || videoDetails.value.author || microformat.value.ownerProfileUrl || "",
 );
-function playing(f: Record<string, any>) {
+function isPlaying(f: Record<string, any>) {
 	const codecs = insightsData.value?.playback?.codecs;
-	if (!codecs || !f.itag || !codecs.includes("(" + f.itag + ")")) return "";
-	return allFormats.value.filter((item) => item.itag === f.itag).length === 1 ? "▶ " + t("insights.label.metadata.playing") : "";
+	if (!codecs || !f.itag || !codecs.includes("(" + f.itag + ")")) return false;
+	return allFormats.value.filter((item) => item.itag === f.itag).length === 1;
 }
 const videoFormatItems = computed<MediaListItem[]>(() => {
 	const premiumItags = new Set(premiumFormats.value.map((format) => format.itag));
@@ -295,10 +295,10 @@ const videoFormatItems = computed<MediaListItem[]>(() => {
 			key: f.formatKey,
 			group: f.qualityLabel?.match(/^\d+p/i)?.[0] || (f.height ? f.height + "p" : f.quality || "—"),
 			details: formatDetails(f),
+			playing: isPlaying(f),
 			title: [
-				playing(f),
 				f.qualityLabel || f.quality || "—",
-				premiumItags.has(f.itag) ? t("insights.label.lists.premium") : "",
+				premiumItags.has(f.itag) && !/premium/i.test(f.qualityLabel || "") ? t("insights.label.lists.premium") : "",
 				f.audioQuality ? "A/V" : "",
 			]
 				.filter(Boolean)
@@ -325,7 +325,8 @@ const audioFormatItems = computed<MediaListItem[]>(() =>
 			const codec = codecName(f.mimeType);
 			return {
 				key: f.formatKey,
-				title: [playing(f), codec].filter(Boolean).join(" · "),
+				playing: isPlaying(f),
+				title: codec,
 				group: codec === "—" ? f.mimeType.split(";")[0] : codec,
 				details: formatDetails(f),
 				meta: [

@@ -184,8 +184,8 @@ import { toastKey, copyText } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import Confirm from "../../components/Confirm.vue";
 import { experimentEdits, getActiveTab, sourceRevision } from "../../util/popup";
-import { useScrollPosition } from "../../util/navigation";
-import { computed, onActivated, onDeactivated, onMounted, onBeforeUnmount, inject, ref, watch } from "vue";
+import { narrow, useScrollPosition } from "../../util/navigation";
+import { computed, nextTick, onActivated, onDeactivated, onMounted, onBeforeUnmount, inject, ref, watch } from "vue";
 import type { ExperimentFlags } from "@/inject/experimentFlags";
 
 const flags = ref<ExperimentFlags>({});
@@ -213,10 +213,10 @@ watch(
 	{ flush: "post" },
 );
 const header = ref<HTMLElement>();
-const rowHeight = document.body.classList.contains("iphone-popup") ? 84 : 60;
+const rowHeight = computed(() => (narrow.value ? 84 : 60));
 const scrollTop = ref(0);
 const viewportHeight = ref(0);
-const step = computed(() => Math.max(1, Math.floor(viewportHeight.value / rowHeight)) * rowHeight);
+const step = computed(() => Math.max(1, Math.floor(viewportHeight.value / rowHeight.value)) * rowHeight.value);
 watch(
 	list,
 	(element, _, onCleanup) => {
@@ -272,8 +272,8 @@ const filtered = computed(() => {
 	});
 });
 // Keep a few extra rows mounted above and below the visible range.
-const first = computed(() => Math.floor(scrollTop.value / rowHeight));
-const last = computed(() => Math.min(filtered.value.length, Math.ceil((scrollTop.value + viewportHeight.value) / rowHeight)));
+const first = computed(() => Math.floor(scrollTop.value / rowHeight.value));
+const last = computed(() => Math.min(filtered.value.length, Math.ceil((scrollTop.value + viewportHeight.value) / rowHeight.value)));
 const start = computed(() => Math.max(0, first.value - 5));
 const end = computed(() => Math.min(filtered.value.length, last.value + 5));
 const rows = computed(() => {
@@ -287,8 +287,15 @@ watch([query, source, mode], () => {
 	scrollTop.value = 0;
 	list.value?.scrollTo(0, 0);
 });
+watch(rowHeight, async (height, previous) => {
+	if (!list.value) return;
+	const atEnd = scrollTop.value > 0 && scrollTop.value + viewportHeight.value >= filtered.value.length * previous - 1;
+	scrollTop.value = (scrollTop.value / previous) * height;
+	await nextTick();
+	if (list.value) list.value.scrollTop = atEnd ? list.value.scrollHeight : scrollTop.value;
+});
 watch([filtered, viewportHeight], ([items, height]) => {
-	scrollTop.value = Math.min(scrollTop.value, Math.max(0, items.length * rowHeight - height));
+	scrollTop.value = Math.min(scrollTop.value, Math.max(0, items.length * rowHeight.value - height));
 });
 
 onMounted(() => load());

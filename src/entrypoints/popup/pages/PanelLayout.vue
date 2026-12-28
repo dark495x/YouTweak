@@ -66,7 +66,7 @@ const menu = computed(() => narrow.value && (!selected.value || current.value.ti
 defineExpose({
 	detailTitle: computed(() => (menu.value ? "" : selected.value && current.value.title)),
 	back() {
-		if (document.body.classList.contains("iphone-popup") && panel.value?.backFromWidget?.()) return;
+		if (narrow.value && panel.value?.backFromWidget?.()) return;
 		selected.value = "";
 	},
 });

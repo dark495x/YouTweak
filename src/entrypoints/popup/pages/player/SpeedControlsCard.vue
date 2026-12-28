@@ -1,6 +1,6 @@
 <template>
 	<div class="grouped-settings">
-		<SettingsPreview v-if="!phone || config['player.ui.enableSpeedButtons']" compact>
+		<SettingsPreview v-if="!narrow || config['player.ui.enableSpeedButtons']" compact>
 			<PlayerControlsPreview :below="mobileSettings || config['player.ui.buttonsBelowPlayer']">
 				<div
 					v-if="config['player.ui.enableSpeedButtons']"
@@ -147,6 +147,7 @@
 </template>
 
 <script setup lang="ts">
+import { narrow } from "../../util/navigation";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import SettingsPreview from "../../components/SettingsPreview.vue";
@@ -160,7 +161,6 @@ import { useButtonHighlight } from "../../util/useButtonHighlight";
 import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
 import useConfigStore from "../../util/config";
 
-const phone = document.body.classList.contains("iphone-popup");
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));

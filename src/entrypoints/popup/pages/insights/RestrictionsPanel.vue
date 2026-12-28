@@ -26,7 +26,7 @@
 				<dt>{{ $t("insights.label.metadata." + item.key).replace(/[:：]\s*$/, "") }}</dt>
 				<dd>
 					<button
-						v-if="(phone || item.key.endsWith('Id')) && item.value !== '—'"
+						v-if="(narrow || item.key.endsWith('Id')) && item.value !== '—'"
 						type="button"
 						:title="$t('insights.label.dashboard.copy')"
 						@click="copy(item.value)"
@@ -76,7 +76,7 @@
 	</div>
 </template>
 <script setup lang="ts">
-const phone = document.body.classList.contains("iphone-popup");
+import { narrow } from "../../util/navigation";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { toastKey, copyText } from "../../util/feedback";

@@ -81,8 +81,11 @@ body {
 	height: 600px;
 	font-family: system-ui, Roboto, Arial, sans-serif;
 
+	@media (max-width: 560px) {
+		--popup-bar-bottom: max(14px, env(safe-area-inset-bottom));
+	}
+
 	&.iphone-popup {
-		--popup-bar-bottom: 14px;
 		width: 100%;
 		height: var(--settings-height);
 		overflow: hidden;

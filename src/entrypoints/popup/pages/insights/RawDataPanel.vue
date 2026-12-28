@@ -48,7 +48,7 @@
 			:aria-label="kind"
 			readonly
 			spellcheck="false"
-			:wrap="phone ? 'soft' : 'off'"
+			wrap="off"
 			@keydown.esc="closeFind"
 			@keydown.enter="finding && moveMatch($event.shiftKey ? -1 : 1)"
 		></textarea>
@@ -70,7 +70,7 @@
 	</div>
 </template>
 <script setup lang="ts">
-const phone = document.body.classList.contains("iphone-popup");
+import { narrow } from "../../util/navigation";
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue";
 import { previewJson, RAW_PREVIEW_LIMIT } from "./rawJson";
 import { copyText, downloadText, useFeedback } from "../../util/feedback";
@@ -125,7 +125,7 @@ function moveMatch(step: number) {
 	el.setSelectionRange(offset, offset + query.value.length);
 	// A programmatic textarea selection doesn't always scroll into view.
 	const before = preview.value.slice(0, offset);
-	if (phone) {
+	if (narrow.value) {
 		// Measure wrapped visual lines without changing the viewer selection.
 		const mirror = el.cloneNode(false) as HTMLTextAreaElement;
 		mirror.removeAttribute("id");

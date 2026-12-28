@@ -1,7 +1,8 @@
 <template>
-	<div v-if="phone && section.items.length" class="phone-sort">
+	<div v-if="narrow && section.items.length" class="phone-sort">
+		<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h6" /></svg>
 		<select v-model="sortBy" :aria-label="$t('insights.label.lists.' + section.key)" @change="ascending = true">
-			<option :value="-1">{{ $t("insights.label.lists." + section.key) }}</option>
+			<option :value="-1">{{ $t("insights.label.lists.default") }}</option>
 			<option v-for="(label, i) in columns" :key="i" :value="i">{{ label }}</option>
 		</select>
 		<button
@@ -52,8 +53,27 @@
 			</tr>
 			<template v-if="!grouped || expanded.has(group.name)">
 				<template v-for="item in group.items" :key="item.key">
-					<tr :class="{ format: item.details }" @click="item.details && toggle(opened, item.key)">
-						<td v-for="(value, i) in [item.title, ...item.meta]" :key="i" :data-field="phone && i ? columns[i] : undefined">
+					<tr :class="{ format: item.details, playing: item.playing }" @click="item.details && toggle(opened, item.key)">
+						<td v-if="narrow" :colspan="columns.length">
+							<button
+								type="button"
+								class="media-title"
+								:aria-expanded="opened.has(item.key)"
+								@click.stop="toggle(opened, item.key)"
+							>
+								<strong>{{ section.key === "audioFormats" && item.meta[1] ? item.meta[1] : item.title }}</strong>
+								<span v-if="section.key === 'videoFormats' && item.meta[1]" class="codec">{{ item.meta[1] }}</span>
+								<span v-if="item.playing" class="playing-label">{{ $t("insights.label.metadata.playing") }}</span>
+								<small v-if="grouped && item.meta.at(-1)" dir="ltr">itag {{ item.meta.at(-1) }}</small>
+								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+							</button>
+							<div class="media-summary">
+								<span v-for="field in summaryFields(item)" :key="field.label" :title="field.label" dir="auto">{{
+									field.text
+								}}</span>
+							</div>
+						</td>
+						<td v-for="(value, i) in narrow ? [] : [item.title, ...item.meta]" :key="i">
 							<button
 								v-if="item.details && i === 0"
 								type="button"
@@ -61,7 +81,8 @@
 								:aria-label="grouped ? item.title + ' · itag ' + item.meta.at(-1) : item.title"
 								@click.stop="toggle(opened, item.key)"
 							>
-								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>{{ value }}
+								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg
+								><template v-if="item.playing">▶ {{ $t("insights.label.metadata.playing") }} · </template>{{ value }}
 							</button>
 							<span v-else-if="section.key === 'subtitles' && i === 5" class="audio-links" :title="value" dir="auto">{{
 								value || "—"
@@ -110,12 +131,12 @@
 	<p v-else class="empty">{{ $t("insights.label.dashboard.empty") }}</p>
 </template>
 <script setup lang="ts">
+import { narrow } from "../../util/navigation";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { MediaSection, MediaListItem } from "./types";
 const props = defineProps<{ section: MediaSection }>();
 const { t } = useI18n();
-const phone = document.body.classList.contains("iphone-popup");
 const sortBy = ref(-1);
 const ascending = ref(true);
 const grouped = computed(() => !!props.section.items[0]?.group);
@@ -143,6 +164,20 @@ const columns = computed(() => {
 		["FPS", "HDR", "itag", "vssId"].includes(key) ? key : t("insights.label." + (key.startsWith("lists.") ? key : "dashboard." + key)),
 	);
 });
+function summaryFields(item: MediaListItem) {
+	const key = props.section.key;
+	return item.meta.flatMap((value, i) => {
+		if (!value || value === "—") return [];
+		// The format heading already includes the codec or bitrate and itag. Subtitle IDs are in the details.
+		if (grouped.value && (i === 1 || i === item.meta.length - 1)) return [];
+		if (key === "subtitles" && i === 1 && item.details?.vssId) return [];
+		const label = columns.value[i + 1];
+		let text = value;
+		if (key === "videoFormats" && i === 2) text += " FPS";
+		if (key === "audioTracks" && i >= 3) text = label + " " + value;
+		return [{ label, text }];
+	});
+}
 const rows = computed(() => {
 	const i = sortBy.value;
 	if (i < 0) return props.section.items;
@@ -166,7 +201,7 @@ const groups = computed(() => {
 	return Array.from(map, ([name, items]) => ({
 		name,
 		items,
-		summary: items[0].meta.map((_, i) => [...new Set(items.map((item) => item.meta[i] || "—"))]),
+		summary: narrow.value ? [] : items[0].meta.map((_, i) => [...new Set(items.map((item) => item.meta[i] || "—"))]),
 	}));
 });
 </script>

@@ -6,6 +6,7 @@ export type MediaListItem = {
 	meta: string[];
 	sort?: (number | undefined)[];
 	group?: string;
+	playing?: boolean;
 	details?: Record<string, string | { index: number; name: string }[]>;
 };
 export type MediaSection = {

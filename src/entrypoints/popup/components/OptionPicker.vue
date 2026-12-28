@@ -47,6 +47,7 @@
 	</Modal>
 </template>
 <script setup lang="ts">
+import { narrow } from "../util/navigation";
 import Modal from "./Modal.vue";
 import { computed, ref, nextTick, onDeactivated, watch } from "vue";
 const props = withDefaults(
@@ -63,7 +64,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ open: []; select: [code: string] }>();
 const checked = defineModel<string[]>("checked");
-const focusSearch = !document.body.classList.contains("iphone-popup") && (!checked.value || !matchMedia("(pointer: coarse)").matches);
+const focusSearch = computed(() => !narrow.value && (!checked.value || !matchMedia("(pointer: coarse)").matches));
 let anchor = -1;
 const opened = ref(false);
 const list = ref<HTMLElement>();
@@ -91,7 +92,7 @@ async function open() {
 	emit("open");
 	await nextTick();
 	if (!props.searchable) list.value?.querySelector<HTMLButtonElement>("button:enabled")?.focus();
-	else if (focusSearch) search.value?.focus();
+	else if (focusSearch.value) search.value?.focus();
 	list.value?.scrollTo(0, 0);
 	if (!checked.value) list.value?.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest" });
 }

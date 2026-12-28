@@ -214,13 +214,10 @@ if (initialTab === "subtitle" || (movedPanel && (initialTab === "player" || init
 	params.set("tab", "player");
 	params.set("panel", movedPanel ?? initialPanel ?? "tabs.subtitle.settings");
 }
-const phone =
-	/iPhone|iPod/i.test(navigator.userAgent) ||
-	(/Android/i.test(navigator.userAgent) && !/Tablet/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600);
 const visiblePanels = computed(() => {
 	const list = tab.value === "insights" || tab.value === "general" ? [] : panels[tab.value];
 	return list.filter(({ title }) => {
-		if (title === "other.shortcuts.title") return !phone || !narrow.value;
+		if (title === "other.shortcuts.title") return !narrow.value;
 		return !mobileSettings.value || (title !== "player.miniPlayer.title" && title !== "other.rollback.title");
 	});
 });
@@ -368,9 +365,9 @@ if (!demo && action === "popup") {
 	})();
 }
 
-// Firefox for Android presents the toolbar popup as a full-screen view. Use the short side so landscape phones stay unchanged.
-const firefoxTablet = import.meta.env.FIREFOX && !browser.windows && Math.min(screen.width, screen.height) >= 600;
-if ((!isPopup || firefoxTablet) && !document.body.matches(".safari-popup, .iphone-popup")) {
+// Firefox for Android uses a full-screen view for the toolbar popup.
+const firefoxAndroid = import.meta.env.FIREFOX && !browser.windows;
+if ((!isPopup || firefoxAndroid) && !document.body.matches(".safari-popup, .iphone-popup")) {
 	document.body.style.width = "initial";
 	document.body.style.height = "initial";
 }
@@ -484,14 +481,12 @@ header {
 				padding-bottom: $height + 14px;
 				scroll-padding-bottom: $height + 14px;
 
-				.iphone-popup & {
-					$edge: calc(100% - $height - $bottom);
-					// Keep scrolling colors behind the glass, clear of the capsule's curved ends.
-					mask:
-						linear-gradient(black calc($edge - 18px), transparent $edge),
-						linear-gradient(transparent, #0009 30% 70%, transparent) center bottom $bottom / calc(100% - 104px) $height
-							no-repeat;
-				}
+				$edge: calc(100% - $height - $bottom);
+				// Keep scrolling colors behind the glass, clear of the capsule's curved ends.
+				mask:
+					linear-gradient(black calc($edge - 18px), transparent $edge),
+					linear-gradient(transparent, #0009 30% 70%, transparent) center bottom $bottom / calc(100% - 104px) $height
+						no-repeat;
 			}
 			& ~ #page-insights:has(> .empty) {
 				padding-bottom: calc($height + $bottom);
@@ -518,7 +513,7 @@ header {
 					0 1px 3px rgb(40 32 78 / 9%),
 					0 5px 14px rgb(40 32 78 / 9%);
 
-				.iphone-popup &:has(> .tabs) {
+				&:has(> .tabs) {
 					inset-inline: clamp(14px, 5vw, 26px);
 					background: var(--tab-glass, rgb(255 255 255 / 54%));
 					box-shadow:

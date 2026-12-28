@@ -1,6 +1,6 @@
 <template>
 	<div class="grouped-settings">
-		<SettingsPreview compact :hint="phone ? 'click' : 'drag'">
+		<SettingsPreview compact :hint="narrow ? 'click' : 'drag'">
 			<PlayerControlsPreview :below="mobileSettings || config['player.ui.buttonsBelowPlayer']">
 				<template v-for="(items, position) in groups" :key="position" #[position]>
 					<div
@@ -21,7 +21,7 @@
 							:aria-label="$t(item.label)"
 							:aria-pressed="config[item.key]"
 							v-on="buttonEvents(item.icon)"
-							:draggable="!phone && item.icon !== 'in-page-fullscreen'"
+							:draggable="!narrow && item.icon !== 'in-page-fullscreen'"
 							:class="{
 								highlight: highlighted === item.icon,
 								dragging: dragging === item.icon,
@@ -52,7 +52,7 @@
 		<section>
 			<h2>{{ $t("player.functionButtons.extension") }}</h2>
 			<div id="player-function-buttons" class="card">
-				<button v-if="phone" class="order-toggle" type="button" :aria-pressed="sorting" @click="sorting = !sorting">
+				<button v-if="narrow" class="order-toggle" type="button" :aria-pressed="sorting" @click="sorting = !sorting">
 					{{ $t(sorting ? "other.shortcuts.editor.back" : "preview.drag") }}
 				</button>
 				<div v-if="sorting" class="phone-order">
@@ -97,7 +97,7 @@
 						:for="item.key"
 						class="form-item button-option"
 						v-on="buttonEvents(item.icon)"
-						:draggable="!phone && item.icon !== 'in-page-fullscreen'"
+						:draggable="!narrow && item.icon !== 'in-page-fullscreen'"
 						:class="{ highlight: highlighted === item.icon, dragging: dragging === item.icon, target: target === item.icon }"
 					>
 						<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.path" /></svg>
@@ -160,8 +160,9 @@
 </template>
 
 <script setup lang="ts">
+import { narrow } from "../../util/navigation";
 import { mobileSettings, volumeAvailable } from "../../util/popup";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { buttonOrder, functionButtons, type ButtonId } from "@/util/functionButtons";
 import { volumeMultipliers } from "@/util/volumeBooster";
 import SettingsPreview from "../../components/SettingsPreview.vue";
@@ -188,10 +189,13 @@ function setVolumeReduction(enabled: boolean) {
 	} else config["player.settings.allowVolumeReduction"] = enabled;
 }
 
-const phone = document.body.classList.contains("iphone-popup");
 const sorting = ref(false);
 const dragging = ref<ButtonId>();
 const target = ref<ButtonId>();
+watch(narrow, () => {
+	sorting.value = false;
+	dragging.value = target.value = undefined;
+});
 const order = computed(() => buttonOrder(config["player.ui.functionButtons.order"]));
 const groups = computed(
 	() =>
@@ -239,7 +243,7 @@ function finishDrag(event: PointerEvent) {
 
 function buttonEvents(id: ButtonId | "in-page-fullscreen") {
 	const events = highlightEvents(id);
-	if (phone || id === "in-page-fullscreen") return events;
+	if (narrow.value || id === "in-page-fullscreen") return events;
 	return {
 		...events,
 		dragstart(event: DragEvent) {

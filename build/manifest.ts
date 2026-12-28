@@ -81,7 +81,7 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 		browser_specific_settings: {
 			gecko: {
 				id: "youtubetweak@dark495.me",
-				strict_min_version: "88.0",
+				strict_min_version: "140.0",
 				data_collection_permissions: { required: ["websiteContent", "browsingActivity"], optional: ["technicalAndInteraction"] },
 			},
 			// Firefox for Android supports built-in data collection consent from version 142.
