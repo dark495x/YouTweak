@@ -7,8 +7,8 @@
 	},
 	"releases": [
 		{
-			"version": "3.2.2",
-			"date": "2026-12-26",
+			"version": "3.3.0",
+			"date": "2026-12-28",
 			"changes": {
 				"zh-CN": {
 					"updated": [
@@ -17,18 +17,68 @@
 							"text": "Chrome、Edge 和 Firefox 版统一更名为 YouTweak，官网迁至 youtweak.org。"
 						},
 						{
+							"scope": "播放设置",
+							"text": "可为不同站点分别设置播放器按钮和记忆选项。"
+						},
+						{
+							"scope": "性能",
+							"text": "优化了多项功能的运行效率，减少资源占用和播放时的卡顿。"
+						},
+						{
 							"scope": "倍速记忆",
-							"text": "开启后，用 YouTube 自带菜单或快捷键调整的倍速也会保存，普通视频和 Shorts 都适用。即使隐藏扩展的倍速按钮，记忆仍然生效。长按临时加速不会覆盖已保存的倍速。"
+							"text": "现在通过 YouTube 播放器自带的菜单或快捷键调整倍速时，也会记住所选倍速。长按临时加速不会影响已保存的倍速。"
 						},
 						{
 							"scope": "浏览器权限",
-							"text": "优化了一个历史遗留问题，扩展将申请更小的权限（移除了 `tabs` 的权限）。"
+							"text": "移除了不必要的 `tabs` 权限，进一步减少扩展所需的浏览器权限。"
+						},
+						{
+							"scope": "浏览器兼容性",
+							"text": "Firefox 桌面版最低支持版本调整为 140。"
+						}
+					],
+					"added": [
+						{
+							"scope": "移动版 YouTube",
+							"text": "新增对手机站（m.youtube.com）的支持，桌面版的大部分功能现已可在手机站使用。此功能仍处于早期阶段，可能存在兼容性问题，欢迎反馈。"
+						},
+						{
+							"scope": "浏览器支持",
+							"text": "新增对 iPhone 版 Safari 和 Android 版 Firefox（142 及以上版本）的支持，分别可通过 App Store 和 Firefox 附加组件商店安装。商店更新可能稍有延迟。"
+						},
+						{
+							"scope": "手机设置界面",
+							"text": "针对小屏幕和触摸操作重新设计了设置界面，默认仅显示当前站点支持的选项。"
+						},
+						{
+							"scope": "独立按钮栏",
+							"text": "可将播放器按钮常驻在视频下方，控制栏隐藏时仍能使用。"
+						},
+						{
+							"scope": "增强功能",
+							"text": "新增自动跳过视频警告提示的选项。"
+						},
+						{
+							"scope": "增强功能",
+							"text": "新增自动将移动版 YouTube（m.youtube.com）跳转至桌面版（www.youtube.com）的选项，方便在平板设备上使用。"
 						}
 					],
 					"fixed": [
 						{
 							"scope": "播放器按钮",
-							"text": "修复了控制栏中其他控件宽度变化时，倍速按钮组和功能按钮组动画播放故障的问题。"
+							"text": "修复了控制栏中其他控件宽度变化时，倍速按钮组和功能按钮组动画异常的问题。"
+						},
+						{
+							"scope": "频道记忆",
+							"text": "修复了在普通视频与 Shorts 之间切换时，同一频道的倍速和字幕设置有时无法恢复的问题。"
+						},
+						{
+							"scope": "触摸操作",
+							"text": "修复了在触摸屏设备上部分播放器功能按钮无法正常点击的问题。"
+						},
+						{
+							"scope": "浏览器兼容性",
+							"text": "修复了部分浏览器中设置弹窗尺寸异常的问题。"
 						}
 					]
 				},
@@ -39,18 +89,68 @@
 							"text": "The Chrome, Edge and Firefox extensions now share the name YouTweak. The website has moved to youtweak.org."
 						},
 						{
+							"scope": "Playback settings",
+							"text": "You can now choose which player buttons to show and which preferences to remember separately for each site."
+						},
+						{
+							"scope": "Performance",
+							"text": "Several features now use fewer resources to help reduce stuttering during playback."
+						},
+						{
 							"scope": "Playback speed memory",
-							"text": "With speed memory enabled, YouTweak now saves speeds you choose using YouTube’s menu or keyboard shortcuts. This works on regular videos and Shorts, even if you hide YouTweak’s speed buttons. Holding down to speed up temporarily won’t overwrite your saved speed."
+							"text": "YouTweak now remembers speeds you select using YouTube’s own player menu or keyboard shortcuts. Pressing and holding to speed up temporarily won’t change your saved speed."
 						},
 						{
 							"scope": "Browser permissions",
-							"text": "YouTweak now requests fewer permissions. It no longer requires the `tabs` permission used in earlier versions."
+							"text": "YouTweak no longer requests the unnecessary `tabs` permission."
+						},
+						{
+							"scope": "Browser compatibility",
+							"text": "YouTweak now requires Firefox 140 or later on desktop."
+						}
+					],
+					"added": [
+						{
+							"scope": "Mobile YouTube",
+							"text": "Most desktop features are now available on the mobile site (m.youtube.com). Mobile support is still in its early stages. Please let us know if you run into compatibility issues."
+						},
+						{
+							"scope": "Browser support",
+							"text": "YouTweak now supports Safari on iPhone and Firefox 142 or later on Android. Install it from the App Store or Firefox Add-ons, respectively. Store updates may take a little longer to appear."
+						},
+						{
+							"scope": "Phone settings",
+							"text": "We redesigned settings for small screens and touch controls. By default, you’ll see only the options available on the current site."
+						},
+						{
+							"scope": "Separate button bar",
+							"text": "You can keep player buttons below the video so they remain accessible when the playback controls disappear."
+						},
+						{
+							"scope": "Enhancements",
+							"text": "Added an option to skip video warnings automatically."
+						},
+						{
+							"scope": "Enhancements",
+							"text": "Added an option to automatically redirect mobile YouTube (m.youtube.com) to the desktop site (www.youtube.com) for easier use on tablets."
 						}
 					],
 					"fixed": [
 						{
 							"scope": "Player buttons",
-							"text": "Fixed an issue that disrupted animations for the speed and function buttons when nearby controls changed width."
+							"text": "Fixed animations for the speed and feature button groups when other controls changed width."
+						},
+						{
+							"scope": "Channel preferences",
+							"text": "Fixed an issue that sometimes prevented playback speed and subtitle settings from being restored when switching between regular videos and Shorts on the same channel."
+						},
+						{
+							"scope": "Touch controls",
+							"text": "Fixed an issue that prevented some player buttons from responding to taps on touchscreens."
+						},
+						{
+							"scope": "Browser compatibility",
+							"text": "Fixed incorrect sizing of the settings popup in some browsers."
 						}
 					]
 				},
@@ -58,21 +158,71 @@
 					"updated": [
 						{
 							"scope": "拡張機能名",
-							"text": "Chrome 版、Edge 版、Firefox 版の名称を YouTweak に統一しました。公式サイトは youtweak.org に移転しました。"
+							"text": "Chrome、Edge、Firefox 版の名称を YouTweak に統一しました。公式サイトは youtweak.org に移転しました。"
+						},
+						{
+							"scope": "再生設定",
+							"text": "プレーヤーに表示するボタンや記憶する項目をサイトごとに設定できるようになりました。"
+						},
+						{
+							"scope": "パフォーマンス",
+							"text": "複数の機能で処理を効率化し、リソースの使用量と再生中のカクつきを抑えました。"
 						},
 						{
 							"scope": "再生速度の記憶",
-							"text": "通常の動画でもショート動画でも、YouTube 標準のメニューやショートカットで選んだ再生速度を記憶できるようになりました。倍速ボタンを非表示にしていても、再生速度の記憶が有効であれば保存されます。長押しで一時的に加速しても、保存した速度は変わりません。"
+							"text": "YouTube 標準のメニューやキーボードショートカットで選んだ再生速度も記憶するようになりました。長押しで一時的に加速しても、保存した速度は変わりません。"
 						},
 						{
 							"scope": "ブラウザーの権限",
-							"text": "これまで要求していた `tabs` 権限を削除し、拡張機能に必要な権限を減らしました。"
+							"text": "不要な `tabs` 権限を削除し、拡張機能が要求する権限を減らしました。"
+						},
+						{
+							"scope": "ブラウザーの互換性",
+							"text": "デスクトップ版 Firefox の対応バージョンを 140 以降に変更しました。"
+						}
+					],
+					"added": [
+						{
+							"scope": "モバイル版 YouTube",
+							"text": "モバイルサイト（m.youtube.com）でもデスクトップ版のほとんどの機能が使えるようになりました。モバイル対応はまだ初期段階です。互換性の問題にお気づきの際は、ぜひお知らせください。"
+						},
+						{
+							"scope": "対応ブラウザー",
+							"text": "iPhone 版 Safari と Android 版 Firefox（142 以降）に対応しました。それぞれ App Store と Firefox Add-ons からインストールできます。ストアへの反映には少し時間がかかる場合があります。"
+						},
+						{
+							"scope": "スマートフォンの設定画面",
+							"text": "小さな画面でもタッチ操作がしやすいように設定画面を一新しました。初期設定では、現在のサイトで使える項目だけが表示されます。"
+						},
+						{
+							"scope": "独立したボタンバー",
+							"text": "プレーヤーのボタンを動画の下に常時表示できます。操作バーが消えてもボタンを使えます。"
+						},
+						{
+							"scope": "機能拡張",
+							"text": "動画の警告を自動でスキップするオプションを追加しました。"
+						},
+						{
+							"scope": "機能拡張",
+							"text": "タブレットで使いやすいように、モバイル版 YouTube（m.youtube.com）からデスクトップ版（www.youtube.com）へ自動で切り替えるオプションを追加しました。"
 						}
 					],
 					"fixed": [
 						{
 							"scope": "プレーヤーのボタン",
-							"text": "操作バー上のほかのボタンなどの幅が変わると、倍速ボタンや機能ボタンのアニメーションが正常に動作しなくなる問題を修正しました。"
+							"text": "操作バー上のほかのコントロールの幅が変わると、倍速ボタンと機能ボタンのアニメーションが正常に動作しなくなる問題を修正しました。"
+						},
+						{
+							"scope": "チャンネル別の設定",
+							"text": "同じチャンネルの通常動画とショート動画を切り替えると、再生速度や字幕の設定が復元されないことがある問題を修正しました。"
+						},
+						{
+							"scope": "タッチ操作",
+							"text": "タッチスクリーンでプレーヤーの一部の機能ボタンをタップしても反応しない問題を修正しました。"
+						},
+						{
+							"scope": "ブラウザーの互換性",
+							"text": "一部のブラウザーで設定ポップアップのサイズが正しく調整されない問題を修正しました。"
 						}
 					]
 				}

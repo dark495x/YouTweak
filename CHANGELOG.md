@@ -6,17 +6,32 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/dark495x/YouTweak/issues) to submit them.
 
-## [3.2.2] - 2026-12-26
+## [3.3.0] - 2026-12-28
 
 ### Updated
 
 - **Extension name:** The Chrome, Edge and Firefox extensions now share the name YouTweak. The website has moved to youtweak.org.
-- **Playback speed memory:** With speed memory enabled, YouTweak now saves speeds you choose using YouTube’s menu or keyboard shortcuts. This works on regular videos and Shorts, even if you hide YouTweak’s speed buttons. Holding down to speed up temporarily won’t overwrite your saved speed.
-- **Browser permissions:** YouTweak now requests fewer permissions. It no longer requires the `tabs` permission used in earlier versions.
+- **Playback settings:** You can now choose which player buttons to show and which preferences to remember separately for each site.
+- **Performance:** Several features now use fewer resources to help reduce stuttering during playback.
+- **Playback speed memory:** YouTweak now remembers speeds you select using YouTube’s own player menu or keyboard shortcuts. Pressing and holding to speed up temporarily won’t change your saved speed.
+- **Browser permissions:** YouTweak no longer requests the unnecessary `tabs` permission.
+- **Browser compatibility:** YouTweak now requires Firefox 140 or later on desktop.
+
+### Added
+
+- **Mobile YouTube:** Most desktop features are now available on the mobile site (m.youtube.com). Mobile support is still in its early stages. Please let us know if you run into compatibility issues.
+- **Browser support:** YouTweak now supports Safari on iPhone and Firefox 142 or later on Android. Install it from the App Store or Firefox Add-ons, respectively. Store updates may take a little longer to appear.
+- **Phone settings:** We redesigned settings for small screens and touch controls. By default, you’ll see only the options available on the current site.
+- **Separate button bar:** You can keep player buttons below the video so they remain accessible when the playback controls disappear.
+- **Enhancements:** Added an option to skip video warnings automatically.
+- **Enhancements:** Added an option to automatically redirect mobile YouTube (m.youtube.com) to the desktop site (www.youtube.com) for easier use on tablets.
 
 ### Fixed
 
-- **Player buttons:** Fixed an issue that disrupted animations for the speed and function buttons when nearby controls changed width.
+- **Player buttons:** Fixed animations for the speed and feature button groups when other controls changed width.
+- **Channel preferences:** Fixed an issue that sometimes prevented playback speed and subtitle settings from being restored when switching between regular videos and Shorts on the same channel.
+- **Touch controls:** Fixed an issue that prevented some player buttons from responding to taps on touchscreens.
+- **Browser compatibility:** Fixed incorrect sizing of the settings popup in some browsers.
 
 ## [3.2.1] - 2026-12-23
 
