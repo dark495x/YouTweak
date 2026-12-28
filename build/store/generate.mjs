@@ -15,8 +15,8 @@ const {
 });
 const { pages, locales } = JSON.parse(await readFile(new URL("./screenshots.json", import.meta.url), "utf8"));
 if (page !== undefined && !pages.some((_, i) => String(i + 1) === page)) throw Error("Expected --page=1 to " + pages.length);
-for (const [id, { copy, appleIntro }] of Object.entries(locales)) {
-	if (copy.length !== pages.length) throw Error("Unexpected screenshot count for " + id);
+for (const [id, { copy, appleIntro, iphoneSubtitle }] of Object.entries(locales)) {
+	if (!iphoneSubtitle?.trim() || copy.length !== pages.length) throw Error("Unexpected screenshot count for " + id);
 	for (const [title, subtitle, emphasis] of [...copy, appleIntro]) {
 		if (!title?.trim() || !subtitle?.trim() || (emphasis && !title.startsWith(emphasis)))
 			throw Error("Invalid screenshot copy for " + id);
@@ -26,15 +26,16 @@ const profiles = {
 	desktop: { build: "chrome-mv3", width: 1280, height: 800, scale: 1 },
 	firefox: { build: "firefox-mv2", width: 1280, height: 800, scale: 1 },
 	macos: { build: "safari-mv2", width: 1280, height: 800, scale: 2 },
+	iphone: { build: "safari-mv2", width: 660, height: 1434, scale: 2 },
 	ipados: { build: "safari-mv2", width: 1376, height: 1032, scale: 2 },
 };
 if (lang && !Object.hasOwn(locales, lang)) throw Error("Unknown store locale: " + lang);
 if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) throw Error("Specify the authorized Chrome CDP port with --port");
 if (!/^[a-zA-Z0-9_-]{11}$/.test(video)) throw Error("--video expects an 11-character YouTube video ID");
-const targets = platform === "all" ? Object.keys(profiles) : platform === "apple" ? ["macos", "ipados"] : [platform];
+const targets = platform === "all" ? Object.keys(profiles) : platform === "apple" ? ["macos", "ipados", "iphone"] : [platform];
 const builds = new Map();
 for (const target of targets) {
-	if (!Object.hasOwn(profiles, target)) throw Error("Unknown --platform. Choose desktop, firefox, macos, ipados, apple or all");
+	if (!Object.hasOwn(profiles, target)) throw Error("Unknown --platform. Choose desktop, firefox, macos, ipados, iphone, apple or all");
 	const { build } = profiles[target];
 	if (builds.has(build)) continue;
 	const root = ".output/" + build + "/";
@@ -49,11 +50,31 @@ const output = ".output/web-store-info";
 const template = await readFile(new URL("./template.html", import.meta.url), "utf8");
 
 // Only the isolated preview target receives these APIs. No extension storage or live videos.
-function previewBrowser(locale, video, tablet) {
+function previewBrowser(locale, video, target) {
+	const phone = target === "iphone";
+	if (phone) {
+		Object.defineProperty(navigator, "userAgent", {
+			value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+		});
+		Object.defineProperty(navigator, "maxTouchPoints", { value: 5 });
+		// Model a phone where the system owns playback volume.
+		Object.defineProperty(HTMLMediaElement.prototype, "volume", { get: () => 1, set() {} });
+		const supports = CSS.supports.bind(CSS);
+		CSS.supports = (...args) => args[0] !== "selector(:volume-locked)" && supports(...args);
+	}
 	localStorage.setItem("lang", locale);
 	const listener = { addListener() {}, removeListener() {} };
-	const tab = { id: 1, url: "https://www.youtube.com/watch?v=" + video.videoDetails.videoId, title: video.videoDetails.title };
+	const tab = {
+		id: 1,
+		url: (phone ? "https://m.youtube.com/watch?v=" : "https://www.youtube.com/watch?v=") + video.videoDetails.videoId,
+		title: video.videoDetails.title,
+	};
 	const settings = {
+		"mobile.videoPerRow.enable": true,
+		"player.ui.enableSpeedButtons": true,
+		"player.settings.subtitleStyle": true,
+		"player.settings.subtitleCustom": true,
+		"player.settings.secondaryEnabled": true,
 		"index.videoPerRow.enable": true,
 		"player.ui.functionButtons.enableRotateButton": true,
 		"player.ui.functionButtons.enableMirrorButton": true,
@@ -62,8 +83,14 @@ function previewBrowser(locale, video, tablet) {
 		"player.settings.volumeBooster": true,
 	};
 	window.browser = {
-		windows: tablet ? undefined : { get() {}, getAll() {}, create() {}, update() {}, onRemoved: listener },
-		runtime: { id: "preview", getManifest: () => ({ version: "preview" }), getURL: (path) => new URL(path, location.href).href },
+		windows: phone || target === "ipados" ? undefined : { get() {}, getAll() {}, create() {}, update() {}, onRemoved: listener },
+		runtime: {
+			id: "preview",
+			onMessage: listener,
+			sendMessage: async () => false,
+			getManifest: () => ({ version: "preview" }),
+			getURL: (path) => new URL(path, location.href).href,
+		},
 		storage: { onChanged: listener, sync: { get: async () => ({ settings }) } },
 		tabs: {
 			onUpdated: listener,
@@ -124,7 +151,7 @@ async function serve({ requestId, request }) {
 				"<head>",
 				() => `<head>
 				<style>*, *::before, *::after { transition: none !important; animation: none !important }</style>
-				<script>(${previewBrowser})(${JSON.stringify(locale)}, ${JSON.stringify(data).replaceAll("<", "\\u003c")}, ${target === "ipados"})</script>`,
+				<script>(${previewBrowser})(${JSON.stringify(locale)}, ${JSON.stringify(data).replaceAll("<", "\\u003c")}, ${JSON.stringify(target)})</script>`,
 			);
 		} else if (/^(chunks|assets|icons)\/[\w.-]+$/.test(file)) {
 			type = types[file.split(".").pop()];
@@ -230,11 +257,12 @@ try {
 					? output + "/firefox"
 					: output + (target === "desktop" ? "/img/screenshot/" : "/apple/" + target + "/") + locale;
 			await mkdir(dir, { recursive: true });
-			const { copy, appleIntro } = locales[locale];
+			const { copy, appleIntro, iphoneSubtitle } = locales[locale];
 			const frames = [];
 			for (const [i, [tab, panel, selector]] of pages.entries()) {
 				if (page && i + 1 !== Number(page)) continue;
-				const text = i === 0 && profile.build === "safari-mv2" ? appleIntro : copy[i];
+				const text = i === 0 && profile.build === "safari-mv2" ? [...appleIntro] : copy[i];
+				if (i === 0 && target === "iphone") text[1] = iphoneSubtitle;
 				frames.push({
 					width: profile.width,
 					height: profile.height,

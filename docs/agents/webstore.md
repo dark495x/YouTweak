@@ -15,7 +15,7 @@
 
 **详细描述由执行本文档的 Agent 每次根据功能说明撰写，只放在 .output 内，不入库。** [生成脚本](../../build/store/generate.mjs) 只生成图片和 Firefox 图注，不读取或覆盖描述。
 
-Mac 和 iPad 的商店描述单独写入 `.output/web-store-info/apple/descriptions/<locale>.txt`，使用 YouTweak 品牌。核对真实支持的功能，避免出现 YouTube 字样及含该名称的仓库链接。不要把桌面版特有的快捷键、独立窗口等能力直接套用到 iPad。
+Mac、iPad 和 iPhone 的商店描述单独写入 `.output/web-store-info/apple/descriptions/<locale>.txt`，使用 YouTweak 品牌。核对真实支持的功能，避免出现 YouTube 字样及含该名称的仓库链接。不要把桌面版特有的快捷键、独立窗口等能力直接套用到 iPad。
 
 ## 2. 准备浏览器与构建
 
@@ -45,11 +45,11 @@ npm run store:images -- --port=$cdpPort --video=$videoId --lang=zh-CN
 # 全部平台和已配置的全部语言
 npm run store:images -- --port=$cdpPort --video=$videoId --platform=all
 
-# 只生成 Mac 和 iPad
+# 生成 Mac、iPad 和 iPhone
 npm run store:images -- --port=$cdpPort --video=$videoId --platform=apple
 ```
 
-- `--platform` 支持 `desktop`（默认，Chrome 和 Edge 共用）、`firefox`、`macos`、`ipados`、`apple`（两个 Apple 平台）和 `all`。
+- `--platform` 支持 `desktop`（默认，Chrome 和 Edge 共用）、`firefox`、`macos`、`ipados`、`iphone`、`apple`（三种 Apple 设备）和 `all`。
 - `--video` 接收视频 ID，不接收完整链接。用户提供链接时提取 `v` 参数。
 - `--page=3` 仅重新生成第 3 张截图，保留原编号，跳过共用宣传图。可与语言和平台参数组合使用。Firefox 图注始终输出完整数组。
 - `--lang` 使用完整语言代码，例如 `--lang=ja-JP`。省略时生成 `screenshots.json` 中的所有语言，目前覆盖 `src/assets/i18n` 的 25 种语言。Firefox 共用英文截图，语言参数只筛选图注。
@@ -66,11 +66,12 @@ npm run store:images -- --port=$cdpPort --video=$videoId --platform=apple
 | `firefox/1.png` 至 `5.png`、`firefox/<locale>.json`            | 共用一套英文界面截图，不加营销标题。每个语言的 JSON 数组按 1～5 顺序对应图片说明 |
 | `apple/macos/<locale>/`                                        | 5 张 2560 × 1600 PNG                                                             |
 | `apple/ipados/<locale>/`                                       | 5 张 2752 × 2064 横屏 PNG                                                        |
+| `apple/iphone/<locale>/`                                       | 5 张 1320 × 2868 竖屏 PNG                                                        |
 | `img/screenshot/<locale>/1.png` 至 `5.png`                     | 每种语言 5 张，1280 × 800                                                        |
 | `img/promo/logo.png`                                           | 小型宣传图块，440 × 280，不能用作方形扩展图标                                    |
 | `img/promo/banner.png`                                         | 最大型宣传图块，1400 × 560                                                       |
 
-逐张查看成图。检查标题和副标题是否完整、语言是否正确、新窗口按钮是否可见（iPad 隐藏）、控件和表格是否被截断、洞察是否有真实封面和参数。排除占位符、加载状态、错误提示和个人信息。确认 PNG 尺寸正确且无 Alpha 通道。临时对比图和分析报告放在项目的 `.tmp/`，验收后清理本次创建的临时文件。
+逐张查看成图。检查标题和副标题是否完整、语言是否正确、新窗口按钮是否可见（iPhone 和 iPad 隐藏）、控件和表格是否被截断、洞察是否有真实封面和参数。排除占位符、加载状态、错误提示和个人信息。确认 PNG 尺寸正确且无 Alpha 通道。临时对比图和分析报告放在项目的 `.tmp/`，验收后清理本次创建的临时文件。
 
 ### 各商店适配
 
@@ -79,8 +80,8 @@ npm run store:images -- --port=$cdpPort --video=$videoId --platform=apple
 | [Chrome](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)                                           | 1～5 张，可按语言上传。两种宣传图可选，跨语言共用                                              | [最多 16,000 字符](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/chrome-extensions/references/webstore/chromewebstore-template.md) |
 | [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/publish-extension)               | 最多 6 张，两种宣传图均可选，可按语言上传                                                      | 250～10,000 字符                                                                                                                                          |
 | [Firefox](https://extensionworkshop.com/documentation/develop/create-an-appealing-listing/)                          | 推荐 1280 × 800，所有语言共用一套截图，可本地化图片说明。没有上述宣传图块                      | 摘要最多 250 字符，官方未列出实际长描述上限                                                                                                               |
-| [App Store](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | 每种要求的设备规格 1～10 张。Mac 可用 2560 × 1600，iPad 可用横屏 2752 × 2064。没有上述宣传图块 | [最多 4,000 字符，宣传文本最多 170 字符](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)      |
+| [App Store](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | 每种要求的设备规格 1～10 张。Mac 可用 2560 × 1600，iPad 可用横屏 2752 × 2064，iPhone 可用竖屏 1320 × 2868。没有上述宣传图块 | [最多 4,000 字符，宣传文本最多 170 字符](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)      |
 
-所有截图都由 Chrome CDP 渲染相应平台的构建。Apple 输出是 Safari 扩展界面预览，未经真机验证。发布前对照 Mac 和 iPad 实际效果，检查 YouTweak 品牌和示例图，避免露出 YouTube 字样或标志。交付时说明更新了哪些语言、生成了多少张图、输出路径及尚未完成的适配。
+所有截图都由 Chrome CDP 渲染相应平台的构建。Apple 输出是 Safari 扩展界面预览，未经真机验证。发布前对照 Mac、iPad 和 iPhone 实际效果，检查 YouTweak 品牌和示例图，避免露出 YouTube 字样或标志。交付时说明更新了哪些语言、生成了多少张图、输出路径及尚未完成的适配。
 
 用户要求更新 Chrome 或 Firefox 商店时，按 [webstore_update.md](webstore_update.md) 操作。Firefox 使用 AMO API。不要将截图用浏览器的调试端口直接当作 Chrome 商店后台端口。

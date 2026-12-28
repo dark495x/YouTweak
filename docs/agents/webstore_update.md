@@ -1,4 +1,18 @@
-# 更新 Edge、Firefox 和 Chrome 商店详情
+# 更新商店详情
+
+## App Store 截图
+
+日常发布由 `apple-release.mjs` 关联构建、更新各语言的“此版本的新增内容”并送审，沿用现有截图和应用介绍。首次支持新设备或需要更换截图时，在 App Store Connect 创建与 package.json 同版本的可编辑草稿即可，构建可稍后关联。
+
+只更新已有语言的截图时使用 `--images-only`，跳过介绍、关键词、宣传文本和更新说明。先离线检查，再通过官方 API 核对当前版本和图片数量。明确获得上传授权后才加 `--apply`，它会替换指定设备和语言的截图并校验顺序，不会提交审核。
+
+```powershell
+node build/store/apple.mjs --platform iphone --locale zh-CN --images-only --check
+node build/store/apple.mjs --platform iphone --locale zh-CN --images-only
+node build/store/apple.mjs --platform iphone --locale zh-CN --images-only --apply
+```
+
+平台可选 `iphone`、`ipados`、`macos`。按现有 Apple 本地化列表上传，使用项目地区代码，如 `zh-CN` 对应 `zh-Hans`，`ja-JP` 对应 `ja`。旁遮普语传 `pa-IN`，图片取自 `pa-PK`，不上传 `fa-IR`。更新其他资料时，`--notes` 仅提供关键词和宣传文本，更新说明统一读取当前版本的 `build/store/apple-notes.json`。
 
 ## Microsoft Edge
 

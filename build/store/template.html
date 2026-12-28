@@ -232,6 +232,43 @@
 		fill: url(#pearl);
 		stroke: none;
 	}
+	body.iphone h1,
+	body.iphone p {
+		width: 594px;
+		white-space: normal;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	body.iphone h1 {
+		padding-top: 32px;
+		font-size: 47px;
+		line-height: 1.17;
+	}
+	body.iphone p {
+		margin-top: 10px;
+		font-size: 26px;
+		line-height: 1.32;
+	}
+	body.iphone iframe {
+		top: 225px;
+		left: 123px;
+		width: 414px;
+		height: 804px;
+		transform: scale(1.44);
+		border: 4px solid #ffffffda;
+		margin-left: -4px;
+		border-radius: 28px;
+	}
+	body.iphone.analysis iframe {
+		left: 94px;
+		width: 472px;
+		height: 918px;
+		transform: scale(1.264);
+	}
+	body.iphone .waves {
+		width: 160%;
+		left: -30%;
+	}
 </style>
 <svg class="waves" viewBox="0 0 1280 800" preserveAspectRatio="none">
 	<defs>
@@ -374,7 +411,8 @@
 <p></p>
 <script>
 	async function render([target, query, selector, title, subtitle, emphasis]) {
-		const apple = target === "macos" || target === "ipados";
+		const phone = target === "iphone";
+		const apple = phone || target === "macos" || target === "ipados";
 		if (apple && /youtube/i.test(title + subtitle)) throw Error("Check Safari copy for " + query);
 		const heading = document.querySelector("h1");
 		heading.textContent = title;
@@ -390,10 +428,10 @@
 			tab === "player"
 				? query.includes("playbackSpeed")
 					? "speed"
-					: "brand"
+					: query.includes("subtitles") ? "sunset" : "brand"
 				: { translate: "sunset", other: "feed", insights: "analysis" }[tab];
 		document.body.classList.add(target);
-		if (tab === "player") frame.style.height = "450px";
+		if (!phone && tab === "player") frame.style.height = "450px";
 		frame.src = "/popup.html?" + query;
 		await new Promise((resolve) => {
 			frame.onload = resolve;
@@ -418,10 +456,20 @@
 		document.documentElement.lang = page.documentElement.lang;
 		for (const line of document.querySelectorAll("h1, p")) {
 			line.dir = page.documentElement.dir;
+			if (phone) {
+				const cap = line === heading ? 102 : 74;
+				while (line.offsetHeight - parseFloat(getComputedStyle(line).paddingTop) > cap) {
+					const size = parseFloat(getComputedStyle(line).fontSize);
+					if (size <= 16) throw Error("Screenshot copy too long: " + title);
+					line.style.fontSize = size - 1 + "px";
+				}
+				continue;
+			}
 			const limit = innerWidth - (line === heading ? 440 : 260);
 			if (line.offsetWidth > limit)
 				line.style.fontSize = Math.floor((parseFloat(getComputedStyle(line).fontSize) * limit) / line.offsetWidth) + "px";
 		}
+		if (phone) heading.style.paddingTop = Math.round(32 + (225 - document.querySelector("p").getBoundingClientRect().bottom - 32) / 2) + "px";
 		const textWidth = Math.max(heading.offsetWidth, document.querySelector("p").offsetWidth);
 		if (textWidth > innerWidth - 500) {
 			document.querySelector(".waves").style.maskImage =
@@ -429,9 +477,19 @@
 		}
 		await Promise.all([document.fonts.ready, page.fonts.ready, ...Array.from(page.images, (img) => img.decode())]);
 		if (page.querySelector(".empty, [role=alert]")) throw Error("Preview has an error");
-		if (target !== "ipados" && !page.querySelector(".open-window")) throw Error("Missing window button");
+		if (phone && (!page.querySelector("header .back") || !page.querySelector(selector).getClientRects().length)) throw Error("Missing phone detail: " + query);
+		if (!phone && target !== "ipados" && !page.querySelector(".open-window")) throw Error("Missing window button");
 		if (page.documentElement.classList.contains("apple-branding") !== apple) throw Error("Unexpected branding for " + target);
-		if (tab === "insights") {
+		if (phone && tab === "insights") {
+			// Show one more resolution only when the full list still fits.
+			const next = page.querySelector('#page-insights tbody:nth-of-type(2) .group button[aria-expanded="false"]');
+			if (next) {
+				next.click();
+				await new Promise(requestAnimationFrame);
+				if (page.querySelector("#page-insights .data-table").getBoundingClientRect().bottom > frame.clientHeight) next.click();
+			}
+		}
+		if (!phone && tab === "insights") {
 			// Let Vue finish expanding the first group before measuring the last visible row.
 			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 			const bottom = [...page.querySelectorAll("#page-insights tbody tr")]
@@ -440,7 +498,7 @@
 				.at(-1);
 			if (bottom) frame.style.height = Math.ceil(bottom) + "px";
 		}
-		return page.querySelector(".brand img").src;
+		return page.querySelector(".brand img")?.src;
 	}
 	async function brand(src) {
 		const logo = new Image();

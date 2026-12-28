@@ -2,8 +2,8 @@
 	"pages": [
 		["player", "player.functionButtons.extension", "#player-function-buttons"],
 		["player", "player.playbackSpeed.tips.controls", ".speed-chip"],
-		["translate", "translate.subtitle.title", ".captions span + span"],
-		["other", "other.index.title", "#home-count"],
+		["player", "player.subtitles.style.title", ".caption-scene span + span"],
+		["other", "other.index.title", "#other-home input[type=range]"],
 		["insights", "videoFormats", "#page-insights tbody tr"]
 	],
 	"locales": {
@@ -15,6 +15,7 @@
 				["首页每行放几个？", "拖动滑块，找到适合你屏幕的排列方式"],
 				["看清每一档画质", "对比视频编码、帧率和码率，查看音轨与字幕"]
 			],
+			"iphoneSubtitle": "在播放器中轻点按钮，截图、旋转或镜像视频",
 			"appleIntro": ["免费开源的 Safari 视频助手", "把截图、旋转、镜像和音量增强放进播放器", "免费开源"]
 		},
 		"en-US": {
@@ -29,6 +30,7 @@
 				["How many videos per row?", "Adjust the home feed to fit your screen"],
 				["Look closer at video quality", "Compare codecs, frame rates and bitrates, then explore audio tracks and captions"]
 			],
+			"iphoneSubtitle": "Capture a frame, rotate or mirror a video with a tap",
 			"appleIntro": [
 				"Free and open source",
 				"Capture frames, rotate or mirror videos and boost audio in Safari",
@@ -43,6 +45,7 @@
 				["首頁每列放幾部影片？", "拖曳滑桿，找出適合螢幕的排列方式"],
 				["看清每一種畫質", "比較編碼、影格率與位元率，查看音軌和字幕"]
 			],
+			"iphoneSubtitle": "輕點播放器按鈕，擷取畫面、旋轉或鏡像翻轉影片",
 			"appleIntro": ["免費開源的 Safari 影片助手", "在播放器中截圖、旋轉、鏡像翻轉或放大音量", "免費開源"]
 		},
 		"ja-JP": {
@@ -53,6 +56,7 @@
 				["ホームの動画を横に何本並べる？", "スライダーで画面に合った表示本数に調整"],
 				["画質ごとの違いをチェック", "コーデック、フレームレート、ビットレートを比較。音声や字幕も確認"]
 			],
+			"iphoneSubtitle": "タップで動画のスクリーンショット撮影、回転、左右反転",
 			"appleIntro": ["無料でオープンソース", "Safari でスクリーンショット、回転、左右反転、音量アップ", "無料でオープンソース"]
 		},
 		"ko-KR": {
@@ -63,6 +67,7 @@
 				["홈에서 한 줄에 몇 개씩 볼까요?", "슬라이더로 화면에 맞게 동영상 수를 조절하세요"],
 				["화질별 차이를 한눈에", "코덱, 프레임 속도, 비트 전송률을 비교하고 오디오 트랙과 자막을 확인하세요"]
 			],
+			"iphoneSubtitle": "탭 한 번으로 화면 캡처, 회전, 좌우 반전",
 			"appleIntro": ["무료 오픈 소스", "Safari에서 화면 캡처, 회전, 좌우 반전, 음량 증폭까지", "무료 오픈 소스"]
 		},
 		"de-DE": {
@@ -77,6 +82,7 @@
 				["Wie viele Videos pro Reihe?", "Passe die Startseite per Regler an deinen Bildschirm an"],
 				["Bildqualität im Detail", "Vergleiche Codecs, Bildraten und Bitraten und prüfe Tonspuren und Untertitel"]
 			],
+			"iphoneSubtitle": "Mit einem Tipp Bilder aufnehmen, Videos drehen oder spiegeln",
 			"appleIntro": [
 				"Kostenlos und quelloffen",
 				"Standbilder, Drehung, Spiegelung und mehr Lautstärke für Safari",
@@ -95,6 +101,7 @@
 				["¿Cuántos vídeos por fila?", "Ajusta la página de inicio al tamaño de tu pantalla"],
 				["Cada calidad al detalle", "Compara códecs, FPS y tasas de bits y consulta las pistas de audio y los subtítulos"]
 			],
+			"iphoneSubtitle": "Captura fotogramas, gira o refleja vídeos con un toque",
 			"appleIntro": [
 				"Gratis y de código abierto",
 				"Haz capturas, gira o refleja vídeos y amplifica el sonido en Safari",
@@ -116,6 +123,7 @@
 					"Comparez codecs, fréquences d’images et débits, puis consultez les pistes audio et les sous-titres"
 				]
 			],
+			"iphoneSubtitle": "Capturez une image, faites pivoter ou inversez la vidéo d’un geste",
 			"appleIntro": [
 				"Gratuit et open source",
 				"Captures, rotation, effet miroir et amplification du son sur Safari",
@@ -134,6 +142,7 @@
 				["Quanti video per riga?", "Adatta la pagina iniziale allo schermo con il cursore"],
 				["La qualità video in dettaglio", "Confronta codec, frame rate e bitrate e consulta tracce audio e sottotitoli"]
 			],
+			"iphoneSubtitle": "Cattura un fotogramma, ruota o specchia il video con un tocco",
 			"appleIntro": [
 				"Gratis e open source",
 				"Cattura fotogrammi, ruota o rifletti i video e aumenta il volume su Safari",
@@ -152,6 +161,7 @@
 				["Quantos vídeos por linha?", "Ajuste a página inicial ao tamanho da sua tela"],
 				["Qualidade de vídeo em detalhes", "Compare codecs, taxas de quadros e de bits e confira faixas de áudio e legendas"]
 			],
+			"iphoneSubtitle": "Capture imagens, gire ou espelhe vídeos com um toque",
 			"appleIntro": [
 				"Grátis e de código aberto",
 				"Capture imagens, gire ou espelhe vídeos e aumente o volume no Safari",
@@ -170,6 +180,7 @@
 				["Сколько видео в ряду?", "Настройте главную страницу под свой экран с помощью ползунка"],
 				["Качество видео в деталях", "Сравните кодеки, частоту кадров и битрейт, проверьте аудиодорожки и субтитры"]
 			],
+			"iphoneSubtitle": "Снимок кадра, поворот и отражение видео в одно касание",
 			"appleIntro": [
 				"Бесплатно, с открытым кодом",
 				"Снимки кадров, поворот, отражение и усиление звука в Safari",
@@ -188,6 +199,7 @@
 				["Скільки відео в ряду?", "Налаштуйте головну сторінку під свій екран за допомогою повзунка"],
 				["Якість відео в деталях", "Порівняйте кодеки, частоту кадрів і бітрейт, перегляньте аудіодоріжки й субтитри"]
 			],
+			"iphoneSubtitle": "Знімок кадру, поворот і віддзеркалення відео одним дотиком",
 			"appleIntro": [
 				"Безкоштовно, з відкритим кодом",
 				"Знімки кадрів, поворот, віддзеркалення та підсилення звуку в Safari",
@@ -209,6 +221,7 @@
 					"Kodekleri, kare ve bit hızlarını karşılaştırın, ses parçalarını ve altyazıları inceleyin"
 				]
 			],
+			"iphoneSubtitle": "Tek dokunuşla kare yakalayın, videoyu döndürün veya aynalayın",
 			"appleIntro": [
 				"Ücretsiz ve açık kaynaklı",
 				"Safari için ekran görüntüsü, döndürme, yansıtma ve ses artırma",
@@ -227,6 +240,7 @@
 				["Berapa video per baris?", "Sesuaikan beranda dengan ukuran layar lewat penggeser"],
 				["Detail kualitas video", "Bandingkan codec, laju bingkai, dan bitrate serta periksa trek audio dan subtitel"]
 			],
+			"iphoneSubtitle": "Ambil gambar, putar atau cerminkan video dengan satu ketukan",
 			"appleIntro": [
 				"Gratis dan sumber terbuka",
 				"Ambil cuplikan layar, putar atau balik video, dan perkuat suara di Safari",
@@ -245,6 +259,7 @@
 				["Berapa video setiap baris?", "Laraskan halaman utama mengikut saiz skrin dengan peluncur"],
 				["Butiran kualiti video", "Bandingkan codec, kadar bingkai dan kadar bit serta semak trek audio dan sari kata"]
 			],
+			"iphoneSubtitle": "Tangkap bingkai, putar atau cerminkan video dengan satu ketikan",
 			"appleIntro": [
 				"Percuma dan sumber terbuka",
 				"Tangkap skrin, putar atau cerminkan video dan kuatkan bunyi di Safari",
@@ -259,6 +274,7 @@
 				["Mỗi hàng bao nhiêu video?", "Kéo thanh trượt để bố trí trang chủ cho vừa màn hình"],
 				["Chi tiết từng mức chất lượng", "So sánh codec, tốc độ khung hình, tốc độ bit và xem các bản âm thanh, phụ đề"]
 			],
+			"iphoneSubtitle": "Chụp khung hình, xoay hoặc lật video chỉ với một lần chạm",
 			"appleIntro": [
 				"Miễn phí và mã nguồn mở",
 				"Chụp khung hình, xoay, lật video và tăng âm lượng trên Safari",
@@ -273,6 +289,7 @@
 				["อยากเห็นกี่วิดีโอต่อแถว", "ลากแถบเลื่อนเพื่อจัดหน้าแรกให้พอดีกับหน้าจอ"],
 				["ดูรายละเอียดแต่ละระดับคุณภาพ", "เปรียบเทียบตัวแปลงสัญญาณ อัตราเฟรม และบิตเรต พร้อมดูแทร็กเสียงและคำบรรยาย"]
 			],
+			"iphoneSubtitle": "แตะเพื่อจับภาพ หมุน หรือกลับด้านวิดีโอ",
 			"appleIntro": ["ฟรีและโอเพนซอร์ส", "จับภาพ หมุนหรือกลับด้านวิดีโอ และเพิ่มระดับเสียงใน Safari", "ฟรีและโอเพนซอร์ส"]
 		},
 		"ar-SA": {
@@ -283,6 +300,7 @@
 				["كم فيديو في كل صف؟", "اسحب شريط التمرير لتناسب الصفحة الرئيسية حجم شاشتك"],
 				["تفاصيل جودة الفيديو", "قارن بين برامج الترميز ومعدلات الإطارات والبت واستعرض المسارات الصوتية والترجمات"]
 			],
+			"iphoneSubtitle": "التقط إطارًا أو دوّر الفيديو أو اعكسه بلمسة واحدة",
 			"appleIntro": ["مجاني ومفتوح المصدر", "التقط صورة ودوّر الفيديو أو اعكسه وارفع مستوى الصوت في Safari", "مجاني ومفتوح المصدر"]
 		},
 		"fa-IR": {
@@ -297,6 +315,7 @@
 				["در هر ردیف چند ویدیو؟", "با نوار لغزنده صفحهٔ اصلی را متناسب با نمایشگرتان تنظیم کنید"],
 				["جزئیات کیفیت ویدیو", "کدک‌ها، نرخ فریم و نرخ بیت را مقایسه کنید و صداها و زیرنویس‌ها را ببینید"]
 			],
+			"iphoneSubtitle": "با یک لمس از ویدیو عکس بگیرید، آن را بچرخانید یا قرینه کنید",
 			"appleIntro": [
 				"رایگان و متن‌باز",
 				"در Safari از ویدیو عکس بگیرید، آن را بچرخانید یا قرینه کنید و صدا را تقویت کنید",
@@ -311,6 +330,7 @@
 				["ہر قطار وچ کِنّیاں ویڈیواں؟", "سلائیڈر نال ہوم پیج نوں اپنی سکرین دے مطابق ڈھالو"],
 				["ویڈیو کوالٹی دی تفصیل", "کوڈیک، فریم ریٹ تے بٹ ریٹ دا موازنہ کرو تے آڈیو ٹریک تے سب ٹائٹل ویکھو"]
 			],
+			"iphoneSubtitle": "اک ٹیپ نال سکرین شاٹ لو، ویڈیو گھماؤ یا پلٹو",
 			"appleIntro": ["مفت تے اوپن سورس", "Safari اُتے سکرین شاٹ لو، ویڈیو گھماؤ، پلٹو تے آواز ودھاؤ", "مفت تے اوپن سورس"]
 		},
 		"hi-IN": {
@@ -321,6 +341,7 @@
 				["हर पंक्ति में कितने वीडियो?", "स्लाइडर से होम पेज को अपनी स्क्रीन के हिसाब से सेट करें"],
 				["वीडियो क्वालिटी की जानकारी", "कोडेक, फ़्रेम रेट और बिटरेट की तुलना करें और ऑडियो ट्रैक व सबटाइटल देखें"]
 			],
+			"iphoneSubtitle": "एक टैप में फ़्रेम कैप्चर करें, वीडियो घुमाएँ या पलटें",
 			"appleIntro": ["मुफ़्त और ओपन सोर्स", "Safari पर स्क्रीनशॉट लें, वीडियो घुमाएँ या पलटें और आवाज़ बढ़ाएँ", "मुफ़्त और ओपन सोर्स"]
 		},
 		"mr-IN": {
@@ -331,6 +352,7 @@
 				["प्रत्येक ओळीत किती व्हिडिओ?", "स्लायडरने मुख्यपृष्ठाची मांडणी तुमच्या स्क्रीननुसार बदला"],
 				["व्हिडिओ गुणवत्तेचा तपशील", "कोडेक, फ्रेम रेट आणि बिटरेट यांची तुलना करा व ऑडिओ ट्रॅक आणि उपशीर्षके पाहा"]
 			],
+			"iphoneSubtitle": "एका टॅपमध्ये फ्रेम टिपा, व्हिडिओ फिरवा किंवा उलट करा",
 			"appleIntro": ["मोफत आणि मुक्त स्रोत", "Safari वर स्क्रीनशॉट घ्या, व्हिडिओ फिरवा किंवा उलटा आणि आवाज वाढवा", "मोफत आणि मुक्त स्रोत"]
 		},
 		"bn-BD": {
@@ -341,6 +363,7 @@
 				["প্রতি সারিতে কয়টি ভিডিও?", "স্লাইডার টেনে স্ক্রিন অনুযায়ী হোমপেজ সাজান"],
 				["ভিডিওর মানের বিস্তারিত", "কোডেক, ফ্রেম রেট ও বিটরেট তুলনা করুন আর অডিও ট্র্যাক ও সাবটাইটেল দেখুন"]
 			],
+			"iphoneSubtitle": "এক ট্যাপে ফ্রেম তুলুন, ভিডিও ঘোরান বা উল্টান",
 			"appleIntro": ["বিনামূল্যে ও ওপেন সোর্স", "Safari-এ স্ক্রিনশট নিন, ভিডিও ঘোরান বা উল্টে দিন আর আওয়াজ বাড়ান", "বিনামূল্যে ও ওপেন সোর্স"]
 		},
 		"ta-IN": {
@@ -355,6 +378,7 @@
 				["ஒரு வரிசையில் எத்தனை வீடியோக்கள்?", "திரைக்கு ஏற்றபடி முகப்பை ஸ்லைடர் மூலம் மாற்றுங்கள்"],
 				["வீடியோ தர விவரங்கள்", "கோடெக், பிரேம் வீதம், பிட் வீதம் ஆகியவற்றை ஒப்பிட்டு ஒலித்தடங்களையும் வசனங்களையும் பாருங்கள்"]
 			],
+			"iphoneSubtitle": "ஒரே தொடுதலில் படமெடுக்கவும், வீடியோவைச் சுழற்றவும் அல்லது புரட்டவும்",
 			"appleIntro": [
 				"இலவசம், திறந்த மூல மென்பொருள்",
 				"Safari வீடியோவைப் படம் பிடிக்கவும், சுழற்றவும், புரட்டவும், ஒலி அளவை உயர்த்தவும்",
@@ -369,6 +393,7 @@
 				["వరుసకు ఎన్ని వీడియోలు?", "స్లైడర్‌తో మీ స్క్రీన్‌కు సరిపోయేలా హోమ్ పేజీని సర్దండి"],
 				["వీడియో నాణ్యత వివరాలు", "కోడెక్‌లు, ఫ్రేమ్ రేట్లు, బిట్‌రేట్లు పోల్చండి, ఆడియో ట్రాక్‌లు, సబ్‌టైటిళ్లు చూడండి"]
 			],
+			"iphoneSubtitle": "ఒక్కసారి తాకి ఫ్రేమ్‌ను తీయండి, వీడియోను తిప్పండి లేదా తిరగేయండి",
 			"appleIntro": ["ఉచితం, ఓపెన్ సోర్స్", "Safariలో స్క్రీన్‌షాట్ తీయండి, వీడియోను తిప్పండి, అద్దంలా మార్చండి, శబ్దం పెంచండి", "ఉచితం, ఓపెన్ సోర్స్"]
 		}
 	}

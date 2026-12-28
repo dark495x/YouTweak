@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test } from "node:test";
@@ -135,4 +136,43 @@ test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", a
 	await writeFile(resolve(images, "2.png"), "invalid");
 	await assert.rejects(run(apply));
 	assert.equal(uploads.length, 6);
+});
+
+test("iPhone screenshot check validates five opaque portraits without Apple credentials", async (t) => {
+	await mkdir(resolve(".output"), { recursive: true });
+	const cwd = await mkdtemp(resolve(".output", "iphone-store-"));
+	t.after(() => rm(cwd, { recursive: true, force: true }));
+	await writeFile(resolve(cwd, "package.json"), "{}");
+	const dir = resolve(cwd, ".output/web-store-info/apple/iphone/en-US");
+	await mkdir(dir, { recursive: true });
+	const args = [resolve("build/store/apple.mjs"), "--platform", "iphone", "--check"];
+	const valid = await sharp({ create: { width: 1320, height: 2868, channels: 3, background: "white" } })
+		.png()
+		.toBuffer();
+	for (let i = 1; i <= 5; i++) await writeFile(resolve(dir, i + ".png"), valid);
+	const result = spawnSync(process.execPath, args, { cwd, encoding: "utf8" });
+	assert.equal(result.status, 0, result.stderr);
+	assert.match(result.stdout, /IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE 5 screenshots validated 1320 2868/);
+	const images = [...args, "--images-only"];
+	assert.equal(spawnSync(process.execPath, images, { cwd }).status, 0);
+	for (const extra of ["--create", "--extras", "--notes=old.json", "--replace-creative=old"]) {
+		const invalid = spawnSync(process.execPath, [...images, extra], { cwd, encoding: "utf8" });
+		assert.notEqual(invalid.status, 0);
+		assert.match(invalid.stderr, /cannot modify metadata/);
+	}
+	const unsupported = spawnSync(process.execPath, [...images, "--locale=fa-IR"], { cwd, encoding: "utf8" });
+	assert.match(unsupported.stderr, /Unsupported Apple locale/);
+	const punjabi = resolve(cwd, ".output/web-store-info/apple/iphone/pa-PK");
+	await mkdir(punjabi);
+	for (let i = 1; i <= 5; i++) await writeFile(resolve(punjabi, i + ".png"), valid);
+	assert.equal(spawnSync(process.execPath, [...images, "--locale=pa-IN"], { cwd }).status, 0);
+	for (const invalid of [sharp(valid).ensureAlpha(), sharp(valid).rotate(90)]) {
+		await invalid.png().toFile(resolve(dir, "5.png"));
+		const failure = spawnSync(process.execPath, args, { cwd, encoding: "utf8" });
+		assert.notEqual(failure.status, 0);
+		assert.match(failure.stderr, /Invalid screenshot 5/);
+	}
+	const conflict = spawnSync(process.execPath, [...args, "--apply"], { cwd, encoding: "utf8" });
+	assert.notEqual(conflict.status, 0);
+	assert.match(conflict.stderr, /only validates local images/);
 });

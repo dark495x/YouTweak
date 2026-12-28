@@ -9,6 +9,8 @@ import sharp from "sharp";
 const { values: options } = parseArgs({
 	options: {
 		"replace-creative": { type: "string" },
+		check: { type: "boolean" },
+		"images-only": { type: "boolean" },
 		extras: { type: "boolean" },
 		apply: { type: "boolean" },
 		create: { type: "boolean" },
@@ -20,7 +22,7 @@ const { values: options } = parseArgs({
 
 const root = ".output/web-store-info/apple";
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
-const api = await appleClient(JSON.parse(await readFile(".secret/apple.json", "utf8")), options.apply);
+let api;
 
 async function upload(library, category, { bytes, referenceName }, image) {
 	if (!image) {
@@ -60,16 +62,24 @@ async function upload(library, category, { bytes, referenceName }, image) {
 }
 
 // CLI
+const imagesOnly = options["images-only"];
+if (imagesOnly && (options.extras || options.create || options.notes || options["replace-creative"]))
+	throw Error("--images-only cannot modify metadata or create localizations");
+if (options.check && (options.apply || options.extras || options.create || options.notes))
+	throw Error("--check only validates local images");
+if (!options.check) api = await appleClient(JSON.parse(await readFile(".secret/apple.json", "utf8")), options.apply);
 if (options.extras) {
 	await updateExtras();
 	process.exit(0);
 }
 const { platform, locale, apply } = options;
 const profile = {
+	iphone: ["IOS", "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", 1320, 2868],
 	ipados: ["IOS", "IPAD_13_PROFILE", 2752, 2064],
 	macos: ["MAC_OS", "MAC_PROFILE", 2560, 1600],
 };
-if (!Object.hasOwn(profile, platform) || !/^[a-z]{2}-[A-Z]{2}$/.test(locale)) throw Error("Use --platform ipados|macos and --locale en-US");
+if (!Object.hasOwn(profile, platform) || !/^[a-z]{2}-[A-Z]{2}$/.test(locale))
+	throw Error("Use --platform iphone|ipados|macos and --locale en-US");
 const [os, group, width, height] = profile[platform];
 const language =
 	{
@@ -87,19 +97,8 @@ const language =
 		"ms-MY": "ms",
 		"tr-TR": "tr",
 	}[locale] ?? locale;
-const description = await storeDescription(root, locale, { apple: true });
-const text = { description };
-if (options.notes) {
-	const { whatsNew, promotionalText, keywords } = JSON.parse(await readFile(options.notes, "utf8"));
-	if (keywords) {
-		if (Buffer.byteLength(keywords) > 100) throw Error("Keywords exceed 100 bytes");
-		text.keywords = keywords;
-	}
-	if (!whatsNew?.trim() || whatsNew.length > 4000 || !promotionalText?.trim() || promotionalText.length > 170)
-		throw Error("Invalid notes");
-	Object.assign(text, { whatsNew, promotionalText });
-}
-if (/youtube|NEED_TRANSLATE/i.test(JSON.stringify(text))) throw Error("Invalid Apple copy");
+if (!Object.hasOwn(JSON.parse(await readFile(new URL("./apple-subtitles.json", import.meta.url), "utf8")), language))
+	throw Error("Unsupported Apple locale: " + locale);
 const files = [];
 const screenshotLocale = locale === "pa-IN" ? "pa-PK" : locale;
 for (let i = 1; i <= 5; i++) {
@@ -109,6 +108,25 @@ for (let i = 1; i <= 5; i++) {
 	const referenceName = [platform, screenshotLocale, i, createHash("sha256").update(bytes).digest("hex").slice(0, 20)].join("-");
 	files.push({ bytes, referenceName });
 }
+if (options.check) {
+	console.log(platform, locale, group, files.length, "screenshots validated", width, height);
+	process.exit(0);
+}
+const text = imagesOnly ? {} : { description: await storeDescription(root, locale, { apple: true }) };
+if (options.notes) {
+	const { promotionalText, keywords } = JSON.parse(await readFile(options.notes, "utf8"));
+	const release = JSON.parse(await readFile(new URL("./apple-notes.json", import.meta.url), "utf8"));
+	if (release.version !== version) throw Error("Apple release notes version mismatch");
+	const whatsNew = release.notes[language];
+	if (keywords) {
+		if (Buffer.byteLength(keywords) > 100) throw Error("Keywords exceed 100 bytes");
+		text.keywords = keywords;
+	}
+	if (!whatsNew?.trim() || whatsNew.length > 4000 || !promotionalText?.trim() || promotionalText.length > 170)
+		throw Error("Invalid notes");
+	Object.assign(text, { whatsNew, promotionalText });
+}
+if (/youtube|NEED_TRANSLATE/i.test(JSON.stringify(text))) throw Error("Invalid Apple copy");
 const versions = (await api(app + "/appStoreVersions?filter[versionString]=" + version + "&filter[platform]=" + os)).data;
 if (versions.length !== 1) throw Error("Expected one " + os + " version " + version);
 const { appVersionState, releaseType } = versions[0].attributes;
@@ -145,6 +163,7 @@ const placements = async () =>
 		)
 	).data;
 const old = await placements();
+if (old.some((p) => p.attributes.placementGroup !== group)) throw Error("Unexpected screenshot group");
 const library = (await api(app + "/assetLibrary")).data;
 const category = "APP_SCREENSHOTS_AND_PREVIEWS";
 const images = (await api("/appAssetLibraries/" + library.id + "/images?filter[category]=" + category + "&limit=200")).data;
@@ -174,10 +193,12 @@ if (
 	!ids.every((id) => current.some((p) => imageId(p) === id && ["ACTIVE", "PARENT_PREPARE_FOR_SUBMISSION"].includes(p.attributes.state)))
 )
 	throw Error("Confirm new placements before replacing old ones");
-const attributes = Object.fromEntries(Object.entries(text).filter(([k, v]) => loc.attributes[k] !== v));
-if (Object.keys(attributes).length) await api("/" + loc.type + "/" + loc.id, "PATCH", { type: loc.type, id: loc.id, attributes });
-const saved = (await api("/" + loc.type + "/" + loc.id)).data.attributes;
-if (!Object.entries(text).every(([k, v]) => saved[k] === v)) throw Error("Text verification failed");
+if (!imagesOnly) {
+	const attributes = Object.fromEntries(Object.entries(text).filter(([k, v]) => loc.attributes[k] !== v));
+	if (Object.keys(attributes).length) await api("/" + loc.type + "/" + loc.id, "PATCH", { type: loc.type, id: loc.id, attributes });
+	const saved = (await api("/" + loc.type + "/" + loc.id)).data.attributes;
+	if (!Object.entries(text).every(([k, v]) => saved[k] === v)) throw Error("Text verification failed");
+}
 for (const p of old) if (!ids.includes(imageId(p))) await api("/appAssetLibraryPlacements/" + p.id, "DELETE");
 const after = await placements();
 if (after.length !== 5) throw Error("Unexpected placement count");
@@ -190,7 +211,7 @@ if (after.some((p, i) => imageId(p) !== ids[i])) {
 	});
 }
 if (JSON.stringify((await placements()).map(imageId)) !== JSON.stringify(ids)) throw Error("Screenshot order mismatch");
-console.log("Verified metadata and five screenshots");
+console.log(imagesOnly ? "Verified five screenshots" : "Verified metadata and five screenshots");
 
 async function updateExtras() {
 	const subtitles = JSON.parse(await readFile(new URL("./apple-subtitles.json", import.meta.url), "utf8"));
