@@ -14,8 +14,8 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi?hl=ja"><img src="../en/images/install-chrome.svg" width="23%" alt="Chrome ウェブストアから YouTweak を追加" /></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg?hl=ja-JP"><img src="../en/images/install-edge.svg" width="23%" alt="Microsoft Edge アドオンから YouTweak を追加" /></a>
-  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="Firefox に YouTweak を追加" /></a>
-  <a href="https://apps.apple.com/jp/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="Mac・iPad の Safari 向けに App Store から YouTweak を入手" /></a>
+  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="デスクトップ版・Android 版 Firefox に YouTweak を追加" /></a>
+  <a href="https://apps.apple.com/jp/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="Mac・iPhone・iPad の Safari 向けに App Store から YouTweak を入手" /></a>
 </p>
 
 <p align="center">
@@ -26,19 +26,35 @@
   <a href="https://github.com/dark495x/YouTweak/issues">不具合の報告・要望</a>
 </p>
 
-上のアイコンからお使いのブラウザーに拡張機能を追加し、YouTube のタブを再読み込みしてください。設定はツールバーから開けます。日本語に切り替えるには「全般 → 環境設定 → [表示言語](FUNCTIONS.md#general-language-switch)」を選びます。
+上のアイコンからお使いのブラウザーに拡張機能を追加し、YouTube のタブを再読み込みしてください。パソコンではツールバーから設定を開けます。日本語に切り替えるには「全般 → 環境設定 → [表示言語](FUNCTIONS.md#general-language-switch)」を選びます。
 
 インストール前に、サンプルデータを使って設定を試せます。**デモでの変更は、実際の YouTube やインストール済みの拡張機能には反映されません。**
 
+**YouTweak 3.3.0 のモバイル対応**　iPhone・iPad では Safari、Android では Firefox で [YouTube](https://m.youtube.com/) を開いてください。拡張機能はブラウザー内でのみ動作します。
+
 <details>
-<summary><strong>Mac・iPad の Safari で使う</strong></summary>
+<summary><strong>Firefox への追加　Android 版 142 以降・デスクトップ版 140 以降</strong></summary>
+
+Android では YouTweak 3.3.0 以降が必要です。ストアに旧バージョンが表示される場合は、更新版の公開をお待ちください。
+
+Android 版 Firefox では、YouTweak の設定や再生に関する記憶は端末内にのみ保存されます。別の端末に移行するには、[設定をエクスポート](FUNCTIONS.md#general-config-export)して、移行先でインポートしてください。
+
+1. Android 版 Firefox で [YouTweak の配布ページ](https://addons.mozilla.org/ja/android/addon/youtube-tweak/) を開き、「Firefox へ追加」をタップします。権限を確認して「追加」をタップします。
+2. Firefox で [YouTube](https://m.youtube.com/) を開くか再読み込みし、「⋮ → 拡張機能 → YouTweak」から設定を開きます。
+
+デスクトップ版では上の Firefox アイコンから追加し、開いている YouTube のタブを再読み込みしてください。
+
+</details>
+
+<details>
+<summary><strong>Mac・iPhone・iPad の Safari で使う</strong></summary>
 
 App Store ではカチンコのアイコンが Safari 版の目印です。
 
 **YouTweak は中国本土以外の App Store で配信しています。**
 
 1. [日本の App Store から YouTweak を入手](https://apps.apple.com/jp/app/youtweak/id6788401713)し、アプリを開きます。
-2. 案内に従って Safari で拡張機能を有効にし、YouTube へのアクセスを許可します。iPad では[画像付きの設定手順](help/ios.md#safari-enable)もご覧ください。
+2. 案内に従って Safari で拡張機能を有効にし、YouTube へのアクセスを許可します。iPhone・iPad では[画像付きの設定手順](help/ios.md#safari-enable)もご覧ください。
 3. Safari で YouTube を開きます。拡張機能が動作するのはブラウザー上の YouTube です。YouTube 公式アプリの再生には影響しません。
 
 Safari 版のアップデートは、ほかのブラウザー版より遅れることがあります。
@@ -250,8 +266,8 @@ Chrome と Firefox を同時にデバッグするには、別々のターミナ�
 
 - **Chrome**　`npm run build` を実行します。`chrome://extensions` でデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」から `.output/chrome-mv3` を選びます。
 - **Edge**　`npm run build:edge` を実行します。`edge://extensions` で開発者モードをオンにし、展開済みの拡張機能として `.output/edge-mv3` を読み込みます。
-- **Firefox**　`npm run build:firefox` を実行します。`about:debugging` の「この Firefox」から `.output/firefox-mv2/manifest.json` を[一時的なアドオンとして読み込みます](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)。Firefox を再起動したら、もう一度読み込んでください。
-- **Mac の Safari**　`npm run build:safari` を実行します。「Safari → 設定 → デベロッパ」で[一時的な機能拡張を追加](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)し、`.output/safari-mv2` を選びます。Xcode は不要です。Safari の終了後、または 24 時間後に再度読み込んでください。iPad ではこの方法は使えません。
+- **デスクトップ版 Firefox**　`npm run build:firefox` を実行します。`about:debugging` の「この Firefox」から `.output/firefox-mv2/manifest.json` を[一時的なアドオンとして読み込みます](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)。Firefox を再起動したら、もう一度読み込んでください。
+- **Mac の Safari**　`npm run build:safari` を実行します。「Safari → 設定 → デベロッパ」で[一時的な機能拡張を追加](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)し、`.output/safari-mv2` を選びます。Xcode は不要です。Safari の終了後、または 24 時間後に再度読み込んでください。iPhone・iPad ではこの方法は使えません。
 
 Chrome にフォルダーから直接読み込む場合、署名用の秘密鍵は不要です。鍵が見つからない場合、`npm run build` は CRX への署名をスキップし、`.output/chrome-mv3` にビルド結果を残して正常に終了します。有効な鍵があれば、署名済みの CRX ファイルも生成します。
 

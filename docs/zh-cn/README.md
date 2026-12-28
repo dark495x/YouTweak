@@ -14,8 +14,8 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="../en/images/install-chrome.svg" width="23%" alt="从 Chrome 应用商店安装 YouTweak" /></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="../en/images/install-edge.svg" width="23%" alt="从 Microsoft Edge 加载项商店安装 YouTweak" /></a>
-  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="从 Firefox 附加组件商店安装 YouTweak" /></a>
-  <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="从 App Store 安装 YouTweak，适用于 Mac 和 iPad 上的 Safari" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="安装桌面版和 Android 版 Firefox 的 YouTweak 扩展" /></a>
+  <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="从 App Store 安装 YouTweak，适用于 Mac、iPhone 和 iPad 上的 Safari" /></a>
 </p>
 
 <p align="center">
@@ -26,16 +26,32 @@
   <a href="https://github.com/dark495x/YouTweak/issues">反馈</a>
 </p>
 
-点击上方浏览器图标安装扩展，刷新 YouTube 页面，再从工具栏打开设置。**试玩时的调整只在演示页生效。**
+点击上方浏览器图标安装扩展，刷新 YouTube 页面，桌面浏览器可从工具栏打开设置。**试玩时的调整只在演示页生效。**
+
+**YouTweak 3.3.0 移动端支持**　iPhone 和 iPad 使用 Safari，Android 使用 Firefox。请在浏览器中打开 [YouTube 网页版](https://m.youtube.com/)，扩展对 YouTube App 无效。
 
 <details>
-<summary><strong>Safari 安装</strong>　Mac 和 iPad 版 YouTweak</summary>
+<summary><strong>Firefox 安装　Android 142+，桌面版 140+</strong></summary>
+
+Android 需要 YouTweak 3.3.0 或更高版本。如果商店仍显示旧版，请等更新上架后再安装。
+
+Android 版 Firefox 只在当前设备上保存 YouTweak 设置和播放记忆。换设备时，请先[导出设置](FUNCTIONS.md#general-config-export)，再到另一台设备上导入。
+
+1. 用 Android 版 Firefox 打开 [YouTweak 扩展页面](https://addons.mozilla.org/android/addon/youtube-tweak/)，点「添加到 Firefox」，查看权限后点「添加」。
+2. 在 Firefox 中打开或刷新 [YouTube](https://m.youtube.com/)，点「⋮ → 扩展 → YouTweak」打开设置。
+
+桌面版请通过上方 Firefox 图标安装，再刷新已打开的 YouTube 标签页。
+
+</details>
+
+<details>
+<summary><strong>Safari 安装</strong>　Mac、iPhone 和 iPad 版 YouTweak</summary>
 
 Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 **YouTweak 仅在中国大陆以外地区的 App Store 上架。**
 
-在 [App Store](https://apps.apple.com/us/app/youtweak/id6788401713) 安装 **YouTweak**，打开应用，按提示在 Safari 中启用扩展并允许访问 YouTube。iPad 用户可以对照[图文指引](help/ios.md#safari-enable)操作。扩展只在网页上生效，不影响 YouTube App。App Store 版的更新可能晚于其他浏览器版本。
+在 [App Store](https://apps.apple.com/us/app/youtweak/id6788401713) 安装 **YouTweak**，打开应用，按提示在 Safari 中启用扩展并允许访问 YouTube。iPhone 和 iPad 用户可以对照[图文指引](help/ios.md#safari-enable)操作。扩展只在网页上生效，不影响 YouTube App。App Store 版的更新可能晚于其他浏览器版本。
 
 </details>
 
@@ -219,8 +235,8 @@ npm run dev
 
 - **Chrome**　运行 `npm run build`。在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，选中 `.output/chrome-mv3`。
 - **Edge**　运行 `npm run build:edge`。在 `edge://extensions` 开启开发人员模式，加载 `.output/edge-mv3`。
-- **Firefox**　运行 `npm run build:firefox`。在 `about:debugging` 的「此 Firefox」中[临时加载](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) `.output/firefox-mv2/manifest.json`。重启浏览器后需重新加载。
-- **Mac 上的 Safari**　运行 `npm run build:safari`。在「Safari 浏览器 → 设置 → 开发者」中选择[添加临时扩展](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)，选中 `.output/safari-mv2`。无需 Xcode，退出 Safari 或满 24 小时后需重新加载。iPad 不支持这种加载方式。
+- **桌面版 Firefox**　运行 `npm run build:firefox`。在 `about:debugging` 的「此 Firefox」中[临时加载](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) `.output/firefox-mv2/manifest.json`。重启浏览器后需重新加载。
+- **Mac 上的 Safari**　运行 `npm run build:safari`。在「Safari 浏览器 → 设置 → 开发者」中选择[添加临时扩展](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)，选中 `.output/safari-mv2`。无需 Xcode，退出 Safari 或满 24 小时后需重新加载。iPhone 和 iPad 不支持这种加载方式。
 
 Chrome 本地加载无需签名。运行 `npm run build` 时，如果找不到签名私钥，构建会正常结束，保留 `.output/chrome-mv3` 目录。提供私钥后，构建还会生成签名的 CRX 文件。
 

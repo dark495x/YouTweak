@@ -14,8 +14,8 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="docs/en/images/install-chrome.svg" width="23%" alt="Get YouTweak from the Chrome Web Store" /></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="docs/en/images/install-edge.svg" width="23%" alt="Get YouTweak from Microsoft Edge Add-ons" /></a>
-  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="docs/en/images/install-firefox.svg" width="23%" alt="Get YouTweak from Firefox Add-ons" /></a>
-  <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="docs/en/images/install-safari.svg" width="23%" alt="Get YouTweak for Safari on Mac and iPad from the App Store" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="docs/en/images/install-firefox.svg" width="23%" alt="Get YouTweak for Firefox on desktop and Android" /></a>
+  <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="docs/en/images/install-safari.svg" width="23%" alt="Get YouTweak for Safari on Mac, iPhone and iPad from the App Store" /></a>
 </p>
 
 <p align="center">
@@ -26,19 +26,35 @@
   <a href="https://github.com/dark495x/YouTweak/issues">Feedback</a>
 </p>
 
-Choose your browser above, install the extension, and reload any open YouTube tabs. Open YouTweak from your browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
+Choose your browser above, install the extension, and reload any open YouTube tabs. On desktop, open YouTweak from the browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
 
 The interactive demo uses sample data. **Changes only apply inside the demo.**
 
+**Mobile support in YouTweak 3.3.0** · Use Safari on iPhone or iPad, or Firefox on Android. Open [YouTube](https://m.youtube.com/) in the browser. The extension only affects the website.
+
 <details>
-<summary><strong>Safari on Mac and iPad</strong> · Installation and setup</summary>
+<summary><strong>Firefox on Android 142+ and desktop 140+</strong></summary>
+
+Android requires YouTweak 3.3.0 or later. If the store still lists an older version, check back after the update.
+
+Firefox for Android stores YouTweak settings and playback preferences on this device only. To move them to another device, [export your settings](FUNCTIONS.md#general-config-export) and import them there.
+
+1. In Firefox for Android, open [YouTweak on Firefox Add-ons](https://addons.mozilla.org/android/addon/youtube-tweak/). Tap **Add to Firefox**, review the permissions and tap **Add**.
+2. Open or reload [YouTube](https://m.youtube.com/) in Firefox. Tap **⋮ → Extensions → YouTweak** to open settings.
+
+On desktop, use the Firefox button above and reload any open YouTube tabs.
+
+</details>
+
+<details>
+<summary><strong>Safari on Mac, iPhone and iPad</strong> · Installation and setup</summary>
 
 Look for the clapperboard icon on the App Store to find the Safari edition.
 
 **YouTweak is only available in App Store regions outside mainland China.**
 
 1. Install [YouTweak from the App Store](https://apps.apple.com/us/app/youtweak/id6788401713) and open the app.
-2. Follow the prompts to enable the extension in Safari and allow access to YouTube. On iPad, see the [illustrated setup guide](docs/en/help/ios.md#safari-enable).
+2. Follow the prompts to enable the extension in Safari and allow access to YouTube. On iPhone or iPad, see the [illustrated setup guide](docs/en/help/ios.md#safari-enable).
 3. Open YouTube in Safari. The extension works on the website only. It can’t change playback in the YouTube app.
 
 App Store updates may arrive later than updates for other browsers.
@@ -225,8 +241,8 @@ After installing dependencies, run the command for your browser. You can load th
 
 - **Chrome** — Run `npm run build`. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `.output/chrome-mv3`.
 - **Edge** — Run `npm run build:edge`. Open `edge://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `.output/edge-mv3`.
-- **Firefox** — Run `npm run build:firefox`. In `about:debugging`, select **This Firefox → [Load Temporary Add-on](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)** and open `.output/firefox-mv2/manifest.json`. Reload it after restarting Firefox.
-- **Safari on Mac** — Run `npm run build:safari`. In **Safari → Settings → Developer**, choose [Add Temporary Extension](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) and select `.output/safari-mv2`. This works without Xcode. Load it again after quitting Safari or after 24 hours. Temporary loading is unavailable on iPad.
+- **Firefox on desktop** — Run `npm run build:firefox`. In `about:debugging`, select **This Firefox → [Load Temporary Add-on](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)** and open `.output/firefox-mv2/manifest.json`. Reload it after restarting Firefox.
+- **Safari on Mac** — Run `npm run build:safari`. In **Safari → Settings → Developer**, choose [Add Temporary Extension](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) and select `.output/safari-mv2`. This works without Xcode. Load it again after quitting Safari or after 24 hours. Temporary loading is unavailable on iPhone and iPad.
 
 Chrome can load the unpacked extension without a signing key. If the key is missing, `npm run build` skips CRX signing and keeps the unpacked extension. With a valid key, it also produces a signed CRX file.
 

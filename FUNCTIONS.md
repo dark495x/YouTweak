@@ -4,11 +4,24 @@
 
 [中文](/docs/zh-cn/FUNCTIONS.md) | [English](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
 
-YouTweak works on the desktop YouTube site. Click the extension icon in the browser toolbar to open settings. Hover over an option with help and click the question mark to read its guide. The defaults below are the values used after resetting settings.
+This guide covers **YouTweak 3.3.0** on desktop and mobile YouTube and YouTube Music. Features depend on the site and browser. Select the extension icon on desktop to open settings. Select a question mark for help. Defaults refer to the settings after a reset.
 
 <a name="settings"></a>
 
 ## Using the settings panel
+
+<a name="settings-mobile"></a>
+
+### Open settings on a phone or tablet
+
+- **iPhone and iPad** — Follow the [Safari setup guide](/docs/en/help/ios.md#safari-enable). Open YouTube in Safari and select **YouTweak** from the page menu.
+- **Android** — In Firefox 142 or later, install [YouTweak](https://addons.mozilla.org/android/addon/youtube-tweak/), reload the YouTube tab and choose **⋮ → Extensions → YouTweak**. Desktop Firefox requires version 140 or later.
+
+Open [mobile YouTube](https://m.youtube.com/) in your browser. The extension does not run inside the YouTube app. On narrow screens, choose a category at the bottom, tap an item and use the back button at the top to return to the list.
+
+On the mobile site, select **All settings** in the menu to see desktop options, then **Compact view** to return. Showing an option does not enable desktop features such as the mini player on the mobile site.
+
+Start with [touch controls](#player-mobile-controls), [subtitle languages](#player-subtitle-priority), [subtitle styles](#player-subtitle-style) or [videos per row](#other-home-video-per-row). To use the desktop site instead, see [Force desktop YouTube](#other-force-desktop).
 
 <a name="settings-navigation"></a>
 
@@ -102,6 +115,8 @@ Notes:
 - Restoring either global or per-channel speed memory requires the extension to identify the channel that owns the current video.
 - Memory data can be exported together with settings from the general settings.
 - If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
+
+On regular videos and Shorts, holding to speed up temporarily leaves the saved speed unchanged. Channel-specific speed and caption settings follow the channel across both types of video.
 
 <a name="player-speed-button-music"></a>
 
@@ -998,6 +1013,8 @@ Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
 
 Under Other → Content filters, add a comment author rule and enter one handle starting with @ per line. Existing blocked handles are converted to rules automatically.
 
+On mobile YouTube, filters also apply to video lists and comments. Open a video or comment menu to add a rule. Use [comment translation](#translate-comment) to read comments in your preferred language.
+
 <a name="other-filter-rules"></a>
 
 ### Filter by keyword and channel
@@ -1013,6 +1030,12 @@ You can also block an author or channel from a comment or video menu. Select Und
 <a name="other-anti-ad"></a>
 
 ## Ad Blocking
+
+<a name="other-hide-app-banner"></a>
+
+### Hide the app download banner in Safari
+
+On iPhone and iPad, turn on **Other → Ad Block → Hide the app download banner** and reload the page. This is off by default. If YouTube is installed, Safari’s **Open** banner cannot be hidden.
 
 <a name="other-anti-ad-image"></a>
 
@@ -1238,11 +1261,13 @@ Default: `On` | Version: `v3.2.0 (2026-12-21)`
 
 Click Save and select several playlists in the same dialog. Close the dialog when you are done.
 
+On mobile YouTube, the save sheet stays open after each selection. Tap each playlist you want, then dismiss the sheet.
+
 <a name="other-auto-skip-warning"></a>
 
 ### Automatically skip video warnings
 
-Default: `Off` | Version: _`Unreleased`_
+Default: `Off` | Version: `v3.3.0 (2026-12-28)`
 
 When enabled, YouTweak automatically clicks YouTube’s continue button on sensitive-content or viewer-discretion warning screens so playback starts without manual confirmation or a full page reload. Prompts that require signing in or cannot be dismissed directly are left untouched.
 
@@ -1259,6 +1284,8 @@ Turning this off leaves existing tabs unchanged. Open a link without `app=deskto
 <a name="other-shortcuts"></a>
 
 ## Shortcuts
+
+The shortcut editor is hidden when the settings window is 560 pixels wide or narrower. On mobile YouTube, shortcuts for volume boost, zoom, the mini player and theater mode are unavailable. Clearing visible shortcuts preserves hidden bindings.
 
 <a name="other-shortcuts-custom"></a>
 
@@ -1319,6 +1346,8 @@ Default: `Both off` | Version: `v3.2.0 (2026-12-21)`
 
 Open a widget by name under Other → Widgets. Both can run only on music videos. The experimental metronome estimates the tempo and clicks along with playback. Its estimate can be inaccurate. Adjust the spectrum position, height, palette and lighting in the visualizer. It freezes when paused. Add the buttons in player settings and drag to reorder them.
 
+On mobile YouTube, tap a widget in the list to configure it. Use the corresponding button below the video to toggle it during playback.
+
 <a name="other-custom-css"></a>
 
 ## Custom CSS
@@ -1353,7 +1382,9 @@ Notes:
 
 # Insights
 
-Open a video or a desktop Short, then open Insights to check its details, formats, viewing restrictions and language versions.
+Open a video or a Short, then open Insights to check its details, formats, viewing restrictions and language versions.
+
+Video and audio formats appear as cards when the settings window is 560 pixels wide or narrower. Choose a field above the list and use the arrow to reverse the sort order. Tap a format to see its details.
 
 <a name="insights-info"></a>
 
@@ -1599,6 +1630,8 @@ Notes:
 - If the browser does not support manual update checks, the extension prompts you to check the extension store.
 - If checks are too frequent, the browser may temporarily limit further checks.
 
+When manual checks are unavailable in Safari or Firefox, the update notice compares your installed version with the latest changelog entry. Follow the store link to check availability. The store may still show the previous release.
+
 <a name="general-language"></a>
 
 ## Preferences
@@ -1716,6 +1749,8 @@ Recommendation:
 Default: `Export regular settings only; memory excluded` | Version: `v1.0.1 (2025-06-09)`
 
 Copy your current settings as text or download a JSON file to back them up, transfer them to another browser, or share them with others.
+
+**Firefox for Android** does not sync extension data across devices, even when you sign in to your Mozilla account. To transfer saved speeds and subtitle preferences, select **Also export memory** and confirm the memory import on the other device.
 
 Configurable options:
 
