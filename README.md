@@ -2,17 +2,22 @@
 
 ## Latest · [v3.3.0](releases/v3.3.0.md)
 
-**0/5 stores live** · Released 2026-12-28 11:46 UTC · [GitHub Release](https://github.com/dark495x/YouTweak/releases/tag/v3.3.0)
+**1/5 stores live** · Released 2026-12-28 11:46 UTC · [GitHub Release](https://github.com/dark495x/YouTweak/releases/tag/v3.3.0)
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
 | Chrome | Pending | 2026-12-28 11:46 | — | — |
 | Edge | Submitted · not live yet | 2026-12-28 11:47 | — | — |
-| Firefox | unreviewed | 2026-12-28 11:47 | — | — |
-| iOS | prepare for submission | — | — | — |
-| macOS | Not submitted | — | — | — |
+| Firefox | ✅ Live | 2026-12-28 11:47 | 2026-12-28 11:51 | 4m |
+| iOS | Waiting for review | 2026-12-28 11:53 | — | — |
+| macOS | Waiting for review | 2026-12-28 11:53 | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
+
+| Download | Status | Uploaded (UTC) | Notary submission (UTC) |
+| --- | --- | --- | --- |
+| [iOS (IPA)](https://github.com/dark495x/YouTweak/releases/download/v3.3.0/youtweak-3.3.0-ios-unsigned.ipa) | Unsigned · self-sign before installing | 2026-12-28 11:53 | — |
+| [macOS (DMG)](https://github.com/dark495x/YouTweak/releases/download/v3.3.0/youtweak-3.3.0-macos.dmg) | ✅ Notarized | 2026-12-28 11:53 | 2026-12-28 11:53 |
 
 ## Release history
 
