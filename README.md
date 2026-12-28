@@ -9,7 +9,7 @@
 | Chrome | Pending | 2026-12-28 11:46 | — | — |
 | Edge | ✅ Live | 2026-12-28 11:47 | ≤ 2026-12-28 13:58 | 2h 11m |
 | Firefox | ✅ Live | 2026-12-28 11:47 | 2026-12-28 11:51 | 4m |
-| iOS | Waiting for review | 2026-12-28 11:53 | — | — |
+| iOS | In review | 2026-12-28 11:53 | — | — |
 | macOS | Waiting for review | 2026-12-28 11:53 | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
