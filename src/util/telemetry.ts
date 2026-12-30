@@ -15,7 +15,7 @@ export const TELEMETRY_CONFIG_DEBOUNCE_MS = 25 * 1000;
 
 export type TelemetryLevel = 0 | 1 | 2;
 export type TelemetryBrowser = "chrome" | "edge" | "firefox" | "safari" | "other";
-export type TelemetryOS = "windows" | "macos" | "linux" | "ipados" | "android" | "other";
+export type TelemetryOS = "windows" | "macos" | "linux" | "ios" | "ipados" | "android" | "other";
 export type TelemetryTrigger = "consent" | "heartbeat" | "config_change";
 export type FirefoxTelemetryPermissionState = "granted" | "denied" | "unsupported" | "unavailable";
 
@@ -202,14 +202,16 @@ export function detectTelemetryBrowser(
 	return "other";
 }
 
-export function isAppleMobile(userAgent = navigator.userAgent, maxTouchPoints = navigator.maxTouchPoints) {
-	return /iPhone|iPod/i.test(userAgent) || detectTelemetryOS(userAgent, maxTouchPoints) === "ipados";
+export function isAppleMobile(userAgent?: string, maxTouchPoints?: number) {
+	const os = detectTelemetryOS(userAgent, maxTouchPoints);
+	return os === "ios" || os === "ipados";
 }
 
 export function detectTelemetryOS(
 	userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "",
 	maxTouchPoints = typeof navigator !== "undefined" ? navigator.maxTouchPoints || 0 : 0,
 ): TelemetryOS {
+	if (/iPhone|iPod/i.test(userAgent)) return "ios";
 	if (/iPad/i.test(userAgent) || (/Macintosh/i.test(userAgent) && maxTouchPoints > 1)) return "ipados";
 	if (/Android/i.test(userAgent)) return "android";
 	if (/Windows/i.test(userAgent)) return "windows";

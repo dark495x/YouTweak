@@ -14,6 +14,7 @@ import {
 	detectTelemetryOS,
 	getFirefoxTelemetryPermission,
 	hashTelemetryConfig,
+	isAppleMobile,
 	requestFirefoxTelemetryPermission,
 	sanitizeConfigForTelemetry,
 	type TelemetryPayload,
@@ -328,9 +329,22 @@ test("buildTelemetryPayload omits config for level 1 and includes sanitized conf
 	assert.equal(detectTelemetryBrowser("Mozilla/5.0 Chrome/140.0 Edg/140.0", false), "edge");
 	assert.equal(detectTelemetryBrowser("Mozilla/5.0 Chrome/140.0 Safari/537.36", false), "chrome");
 	assert.equal(detectTelemetryBrowser("Mozilla/5.0 Safari/605.1.15", true), "safari");
+	assert.equal(detectTelemetryOS("Mozilla/5.0 (iPod touch; CPU OS 15_0 like Mac OS X)", 5), "ios");
+	assert.equal(detectTelemetryOS("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)", 5), "ipados");
 	assert.equal(detectTelemetryOS("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), "ipados");
 	assert.equal(detectTelemetryOS("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0), "macos");
 	assert.equal(detectTelemetryOS("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 0), "windows");
+});
+
+test("iPhone telemetry previews and reports use iOS despite the Mac OS X compatibility token", async (t) => {
+	const { fetchImpl, requests } = mockTelemetry(t);
+	Object.assign(navigator, { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1", maxTouchPoints: 5 });
+	const service = createTelemetryService({ fetchImpl });
+	t.after(service.dispose);
+	assert.equal(isAppleMobile(), true);
+	assert.equal((await service.getPreview())?.os, "ios");
+	assert.equal(await service.maybeSendHeartbeat(), true);
+	assert.equal(requests[0].os, "ios");
 });
 
 test("telemetry service stores level & clientId only in sync key, never resurrects cleared ID, throttles 12h heartbeats, and surfaces save failures", async (t) => {
