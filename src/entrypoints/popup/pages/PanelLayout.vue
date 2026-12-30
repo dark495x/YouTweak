@@ -142,7 +142,6 @@ function selectPanel(title: string) {
 			text-align: start;
 			overflow-wrap: anywhere;
 			cursor: pointer;
-			@include selection.menu-transition;
 
 			svg {
 				flex: none;
@@ -159,6 +158,10 @@ function selectPanel(title: string) {
 			&[aria-current] {
 				@include selection.menu;
 				font-weight: 600;
+
+				@media (prefers-reduced-motion: no-preference) {
+					transition: background-color 180ms ease;
+				}
 			}
 		}
 		@media (max-width: 560px) {
