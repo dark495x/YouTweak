@@ -1,10 +1,25 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { extensionMessages, injectMessages } from "../build/injectMessages";
+import { fillMissingTranslations } from "../modules/i18n-check";
 import en from "../src/assets/i18n/en-US.json";
 import { resolveLocale } from "../src/entrypoints/popup/util/i18n";
 import { packLocale, popupMessages, unpackLocale } from "../src/util/popupLocale";
+
+test("translation checks refresh adjacent placeholders without moving later translations", (t) => {
+	mkdirSync(".output", { recursive: true });
+	const dir = mkdtempSync(".output/i18n-test-");
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	t.mock.method(console, "error", () => {});
+	writeFileSync(dir + "/zh-CN.json", JSON.stringify({ tips: ["A", "B", "C", "D"] }));
+	const file = dir + "/fr-FR.json";
+	writeFileSync(file, JSON.stringify({ tips: ["Un", "__NEED_TRANSLATE__: old", "__NEED_TRANSLATE__", "Quatre"] }));
+	for (let i = 0; i < 2; i++) {
+		fillMissingTranslations(dir);
+		assert.deepEqual(JSON.parse(readFileSync(file, "utf8")).tips, ["Un", "__NEED_TRANSLATE__: B", "__NEED_TRANSLATE__: C", "Quatre"]);
+	}
+});
 
 test("production popup translations round-trip in every locale without extension-only messages", () => {
 	const template = popupMessages(en);

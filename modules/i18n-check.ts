@@ -18,17 +18,10 @@ function clearPlaceholders(obj: LangContent) {
 			continue;
 		}
 
-		if (v && typeof v === "object") {
-			if (Array.isArray(v)) {
-				for (const kk of v) {
-					if (kk.startsWith(placeholder)) {
-						v.splice(v.indexOf(kk), 1);
-					}
-				}
-			} else {
-				clearPlaceholders(v);
-				if (Object.keys(v).length === 0) delete obj[k];
-			}
+		// flattenKeys skips array placeholders so setDeep can refill them at their original indices.
+		if (v && typeof v === "object" && !Array.isArray(v)) {
+			clearPlaceholders(v);
+			if (Object.keys(v).length === 0) delete obj[k];
 		}
 	}
 }
