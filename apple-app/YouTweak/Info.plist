@@ -12,6 +12,34 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar-SA</string>
+		<string>bn-BD</string>
+		<string>de-DE</string>
+		<string>en-US</string>
+		<string>es-ES</string>
+		<string>fa-IR</string>
+		<string>fr-FR</string>
+		<string>hi-IN</string>
+		<string>id-ID</string>
+		<string>it-IT</string>
+		<string>ja-JP</string>
+		<string>ko-KR</string>
+		<string>mr-IN</string>
+		<string>ms-MY</string>
+		<string>pa-PK</string>
+		<string>pt-BR</string>
+		<string>ru-RU</string>
+		<string>ta-IN</string>
+		<string>te-IN</string>
+		<string>th-TH</string>
+		<string>tr-TR</string>
+		<string>uk-UA</string>
+		<string>vi-VN</string>
+		<string>zh-CN</string>
+		<string>zh-TW</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>

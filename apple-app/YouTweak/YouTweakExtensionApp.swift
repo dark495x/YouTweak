@@ -58,33 +58,7 @@ private enum AppDebugLog {
 }
 
 private enum L10n {
-    static let supportedLanguages = [
-        "ar-SA",
-        "bn-BD",
-        "de-DE",
-        "en-US",
-        "es-ES",
-        "fa-IR",
-        "fr-FR",
-        "hi-IN",
-        "id-ID",
-        "it-IT",
-        "ja-JP",
-        "ko-KR",
-        "mr-IN",
-        "ms-MY",
-        "pa-PK",
-        "pt-BR",
-        "ru-RU",
-        "ta-IN",
-        "te-IN",
-        "th-TH",
-        "tr-TR",
-        "uk-UA",
-        "vi-VN",
-        "zh-CN",
-        "zh-TW",
-    ]
+    static let supportedLanguages = Bundle.main.object(forInfoDictionaryKey: "CFBundleLocalizations") as? [String] ?? [fallbackLanguage]
 
     static let defaultLanguageCode = preferredLanguageCode()
 

@@ -14,6 +14,13 @@ spec.loader.exec_module(package)
 
 
 class ApplePackageTest(unittest.TestCase):
+    def test_host_declares_all_bundled_localizations(self):
+        host = Path(__file__).parents[1] / "apple-app/YouTweak"
+        info = plistlib.loads((host / "Info.plist").read_bytes())
+        languages = [path.stem for path in (host / "assets/i18n").glob("*.json")]
+        self.assertIn("zh-CN", languages)
+        self.assertCountEqual(info["CFBundleLocalizations"], languages)
+
     def setUp(self):
         self.data = bytearray(256)
         struct.pack_into("<6I", self.data, 0, 0xfeedfacf, 0x100000c, 0, 2, 3, 112)
