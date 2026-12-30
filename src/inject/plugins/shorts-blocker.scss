@@ -1,7 +1,9 @@
 body.yttweak-shorts-blocker-index {
-	ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer[is-shorts],
-	ytd-rich-grid-renderer #contents ytd-rich-section-renderer:has(ytd-rich-shelf-renderer) {
-		display: none !important;
+	ytd-browse[page-subtype="home"] {
+		ytd-rich-shelf-renderer[is-shorts],
+		ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]) {
+			display: none !important;
+		}
 	}
 
 	&.yttweak-mobile :is(ytm-browse, ytm-search) {
@@ -34,7 +36,9 @@ body.yttweak-shorts-blocker-menu {
 	ytd-mini-guide-renderer #items > ytd-mini-guide-entry-renderer:has(a[title="Shorts"]) {
 		display: none !important;
 	}
-	&.yttweak-mobile ytm-pivot-bar-renderer ytm-pivot-bar-item-renderer:nth-child(2) {
-		display: none;
+	&.yttweak-mobile ytm-pivot-bar-renderer {
+		ytm-pivot-bar-item-renderer:has(.pivot-bar-item-tab:is(.shorts, .pivot-shorts), a[href="/shorts"], a[href^="/shorts/"]) {
+			display: none;
+		}
 	}
 }
