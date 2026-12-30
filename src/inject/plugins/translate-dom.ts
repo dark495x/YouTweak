@@ -113,6 +113,14 @@ function affectsTitle({ type, target, addedNodes }: MutationRecord, title: HTMLE
 	return Array.from(addedNodes).some((node) => node !== translated && node instanceof Element && node.matches(selector));
 }
 
+function placeTranslation(element: HTMLElement, translation: HTMLElement, translationClass: string) {
+	const next = element.nextElementSibling;
+	if (next === translation) return;
+	// Never fight another observer for the same slot. Keep our node for reuse if the slot opens up.
+	if (next?.classList.contains(translationClass)) translation.remove();
+	else element.after(translation);
+}
+
 async function translateTextElement(element: HTMLElement, translationClass: string, signal: AbortSignal) {
 	const source = element.textContent?.trim() ?? "";
 	const currentTranslation = renderedText.get(element);
@@ -125,7 +133,7 @@ async function translateTextElement(element: HTMLElement, translationClass: stri
 	const targetLanguage = getTargetLanguage();
 	const key = `${targetLanguage}\n${source}`;
 	if (element.dataset.yttweakTranslation === key) {
-		if (currentTranslation && element.nextElementSibling !== currentTranslation) element.after(currentTranslation);
+		if (currentTranslation) placeTranslation(element, currentTranslation, translationClass);
 		return;
 	}
 
@@ -148,7 +156,7 @@ async function translateTextElement(element: HTMLElement, translationClass: stri
 		translation.className = translationClass;
 		translation.textContent = translatedText;
 		renderedText.set(element, translation);
-		element.after(translation);
+		placeTranslation(element, translation, translationClass);
 	} catch {
 		if (!signal.aborted && element.dataset.yttweakTranslation === key) delete element.dataset.yttweakTranslation;
 	}

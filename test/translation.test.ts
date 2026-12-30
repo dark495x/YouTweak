@@ -180,6 +180,81 @@ test("title translation follows list mutations without polling and resumes on mo
 	assert.equal(sent.mock.callCount(), 0);
 });
 
+test("list translations yield to an existing sibling and recover when it disappears", async (t) => {
+	let notify!: (records: unknown[]) => void;
+	class Card {
+		isConnected = true;
+		classList = { toggle() {}, remove() {} };
+		contains = () => true;
+		closest = () => null;
+		querySelector = () => title;
+	}
+	const card = new Card();
+	const other = { classList: { contains: (name: string) => name === "yttweak-video-list-title-translate" } };
+	const translation = {
+		remove() {
+			if (title.nextElementSibling === translation) title.nextElementSibling = null;
+		},
+	};
+	const title = {
+		textContent: "un titre",
+		dataset: {},
+		parentNode: card,
+		parentElement: card,
+		isConnected: true,
+		nextElementSibling: other as object | null,
+		contains: () => false,
+		closest: () => null,
+		after: t.mock.fn((node: object) => {
+			title.nextElementSibling = node;
+		}),
+	};
+	const globals = {
+		__IS_DEV__: false,
+		window: new EventTarget(),
+		Element: Card,
+		HTMLElement: Card,
+		document: Object.assign(new EventTarget(), {
+			body: {},
+			documentElement: { lang: "en" },
+			querySelectorAll: () => [card],
+			createElement: () => translation,
+		}),
+		MutationObserver: class {
+			constructor(callback: typeof notify) {
+				notify = callback;
+			}
+			observe() {}
+			disconnect() {}
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const { default: plugins } = await import("../src/inject/plugins/translate-dom");
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const request = t.mock.method(globalThis, "fetch", async () => ({ json: async () => [["a title"], ["fr"]] }));
+	const plugin = plugins["translate.enable.videoListTitle"];
+	plugin.enable?.();
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(title.after.mock.callCount(), 0);
+	for (let i = 0; i < 2; i++) {
+		title.nextElementSibling = null;
+		notify([{ target: card, addedNodes: [], removedNodes: [other] }]);
+		assert.equal(title.nextElementSibling, translation);
+		title.nextElementSibling = other;
+		notify([{ target: card, addedNodes: [other], removedNodes: [] }]);
+		assert.equal(title.nextElementSibling, other);
+	}
+	assert.equal(title.after.mock.callCount(), 2);
+	assert.equal(request.mock.callCount(), 1);
+	plugin.disable?.();
+	assert.equal(title.nextElementSibling, other);
+	assert.deepEqual(title.dataset, {});
+});
+
 test("unrelated watch mutations skip the cached title but still refresh the description", async (t) => {
 	const text = {};
 	const title = { textContent: "", dataset: {}, contains: (node: unknown) => node === text };
