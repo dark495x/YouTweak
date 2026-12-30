@@ -26,6 +26,7 @@ const BUTTON_VISIBILITY_CLASSES: Array<[keyof Config, string, string]> = [
 ];
 const MIN_PROGRESS_HEIGHT = 1;
 const MAX_PROGRESS_HEIGHT = 20;
+const PROGRESS_INTERVAL_MS = 300;
 
 let videoProgressTimer: number | null = null;
 
@@ -42,6 +43,7 @@ function updateVideoProgress() {
 		progress.className = "yttweak-player-progress";
 		progressPercent = document.createElement("div");
 		progressPercent.className = "yttweak-player-progress-percent";
+		progressPercent.style.setProperty("--yttweak-progress-interval", `${PROGRESS_INTERVAL_MS}ms`);
 		progress.appendChild(progressPercent);
 		updateProgressStyle();
 	}
@@ -72,10 +74,15 @@ function updateVideoProgress() {
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
 	if (showProgress) {
-		// Both transforms share one sample. Don't continuously animate between timer ticks.
-		const ratio = String(duration > 0 ? Math.min(currentTime / duration, 1) : 0);
-		if (progressPercent.style.getPropertyValue("--yttweak-progress-ratio") !== ratio)
-			progressPercent.style.setProperty("--yttweak-progress-ratio", ratio);
+		const ratio = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
+		const previous = progressPercent.style.getPropertyValue("--yttweak-progress-ratio");
+		if (previous !== String(ratio)) {
+			// Allow one late tick at the current speed, but snap on seeks and long gaps.
+			const delta = (ratio - Number(previous)) * duration;
+			const step = (PROGRESS_INTERVAL_MS / 1000) * (activePlayer.videoStream?.playbackRate ?? 1);
+			progressPercent.classList.toggle("yttweak-progress-smooth", previous !== "" && delta > 0 && delta <= 2 * step);
+			progressPercent.style.setProperty("--yttweak-progress-ratio", String(ratio));
+		}
 	}
 	if (!showTime) return;
 	const text = player.querySelector(".ytp-live")
@@ -101,7 +108,7 @@ export function registerVideoProgressTimer() {
 		videoProgressTimer = null;
 		return;
 	}
-	if (videoProgressTimer === null) videoProgressTimer = window.setInterval(updateVideoProgress, 300);
+	if (videoProgressTimer === null) videoProgressTimer = window.setInterval(updateVideoProgress, PROGRESS_INTERVAL_MS);
 	updateVideoProgress();
 }
 

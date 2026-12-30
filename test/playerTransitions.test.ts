@@ -1683,8 +1683,8 @@ test("mobile reattachment keeps page bytes and quality is only applied once on s
 	assert.equal(clear.mock.callCount(), 2);
 });
 
-test("progress shares a bounded ratio between the gradient and round cap without rewriting paused frames", async (t) => {
-	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+test("progress smooths normal playback at each speed, snaps on seeks and skips unchanged frames", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
 	const previous = config.config;
@@ -1692,10 +1692,12 @@ test("progress shares a bounded ratio between the gradient and round cap without
 	let time = 30;
 	const player = Object.assign(new Control(), { isConnected: true, getDuration: () => 120, getCurrentTime: () => time });
 	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	videoPlayer.videoStream = video as unknown as HTMLVideoElement;
 	config.config = { ...previous, "player.ui.progress.enable": true, "player.ui.progress.enableTag": false };
 	try {
 		registerVideoProgressTimer();
 		const bar = player.querySelector(".yttweak-player-progress-percent")!;
+		const toggle = t.mock.method(bar.classList, "toggle");
 		let value = "";
 		Object.assign(bar.style, { getPropertyValue: () => value });
 		const write = t.mock.method(bar.style, "setProperty", (_key: string, next: string) => {
@@ -1703,8 +1705,22 @@ test("progress shares a bounded ratio between the gradient and round cap without
 		});
 		registerVideoProgressTimer();
 		assert.equal(value, "0.25");
+		assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["yttweak-progress-smooth", false]);
 		registerVideoProgressTimer();
 		assert.equal(write.mock.callCount(), 1);
+		assert.equal(toggle.mock.callCount(), 1);
+		for (const [next, rate, smooth] of [
+			[30.3, 1, true],
+			[31.5, 4, true],
+			[75, 4, false],
+			[74.9, 1, false],
+			[75.2, 1, true],
+		] as const) {
+			time = next;
+			video.playbackRate = rate;
+			registerVideoProgressTimer();
+			assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["yttweak-progress-smooth", smooth]);
+		}
 		time = 130;
 		registerVideoProgressTimer();
 		assert.equal(value, "1");
@@ -1712,7 +1728,7 @@ test("progress shares a bounded ratio between the gradient and round cap without
 		registerVideoProgressTimer();
 		assert.equal(value, "0");
 	} finally {
-		videoPlayer.player = null;
+		videoPlayer.player = videoPlayer.videoStream = null;
 		registerVideoProgressTimer();
 		config.config = previous;
 	}

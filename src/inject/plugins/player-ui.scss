@@ -66,16 +66,22 @@ body.yttweak-hide-ce_element {
 			background: linear-gradient(to right, #f03 80%, #ff2791 100%);
 			transform-origin: right center;
 			transform: scaleX(var(--yttweak-progress-ratio));
+			transition: inherit;
 		}
 	}
 }
 body.yttweak-player-progress-enable {
-	#movie_player.ytp-autohide .yttweak-player-progress {
-		opacity: 1 !important;
-	}
+	#movie_player.ytp-autohide,
+	&.yttweak-mobile #movie_player {
+		&:not(:has(.ytp-live)) {
+			.yttweak-player-progress {
+				opacity: 1 !important;
+			}
 
-	#movie_player:has(.ytp-live) .yttweak-player-progress {
-		opacity: 0 !important;
+			&.playing-mode .yttweak-progress-smooth {
+				transition: transform var(--yttweak-progress-interval) linear;
+			}
+		}
 	}
 	ytd-watch-flexy[rounded-player] #ytd-player.ytd-watch-flexy {
 		border-bottom-left-radius: 0 !important;
@@ -152,7 +158,6 @@ body.yttweak-mobile {
 			min-width: 0;
 		}
 	}
-	&.yttweak-player-progress-enable #movie_player .yttweak-player-progress,
 	&.yttweak-player-progress-enable-tag #movie_player .yttweak-player-progress-tag {
 		opacity: 1;
 	}
