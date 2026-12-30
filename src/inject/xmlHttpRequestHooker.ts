@@ -5,11 +5,6 @@ export type Hook = {
 	rewriteUrl?: (url: string) => string;
 };
 
-type Listener = {
-	type: string;
-	listener: EventListenerOrEventListenerObject;
-};
-
 const xmlHttpRequestHooker = {
 	hooks: {} as Record<string, Hook>,
 	addHook(name: string, hook: Hook) {
@@ -24,7 +19,7 @@ const xmlHttpRequestHooker = {
 		const OriginalXHR = window.XMLHttpRequest;
 		const hooksRef = this.hooks;
 
-		class HookedXHR {
+		class HookedXHR extends EventTarget {
 			private _inner: XMLHttpRequest;
 			private _method = "GET";
 			private _url = "";
@@ -35,48 +30,36 @@ const xmlHttpRequestHooker = {
 			private _responseType: XMLHttpRequestResponseType = "";
 			private _responseOverride: any = undefined;
 			private _responseTextOverride: string | undefined = undefined;
-			private _listeners: Listener[] = [];
 			private _matchedHooks: Hook[] = [];
 			private _generation = 0;
 			private _phase: "idle" | "loading" | "transforming" | "done" = "idle";
 
-			onreadystatechange: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onload: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onerror: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onabort: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			ontimeout: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onloadend: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onloadstart: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
-			onprogress: ((this: XMLHttpRequest, ev: ProgressEvent<EventTarget>) => any) | null = null;
-
 			constructor() {
+				super();
 				this._inner = new OriginalXHR();
 
-				this._inner.addEventListener("load", () => {
+				this._inner.addEventListener("load", (event) => {
 					const generation = this._generation;
-					this._handleLoad(generation).catch((error) => {
+					this._handleLoad(generation, event).catch((error) => {
 						if (this._generation !== generation || this._phase !== "transforming") return;
 						console.error("HookedXHR transform failed, using the original response", error);
-						this._finish("load");
+						this._finish(event);
 					});
 				});
 				for (const kind of ["error", "timeout", "abort"] as const) {
-					this._inner.addEventListener(kind, () => this._finish(kind));
+					this._inner.addEventListener(kind, (event) => this._finish(event));
 				}
 				this._inner.addEventListener("readystatechange", () => {
 					const state = this._inner.readyState;
 					if (this._phase === "loading" && (state === 2 || state === 3)) {
 						this._readyState = state;
-						this._fire("readystatechange");
+						this.dispatchEvent(new Event("readystatechange"));
 					}
 				});
-				this._inner.addEventListener("loadstart", (ev) => {
-					this._fire("loadstart", ev);
-				});
-
-				this._inner.addEventListener("progress", (ev) => {
-					this._fire("progress", ev);
-				});
+				// An event still dispatching on the native XHR cannot be redispatched on the wrapper.
+				for (const kind of ["loadstart", "progress"] as const) {
+					this._inner.addEventListener(kind, (event) => this.dispatchEvent(new ProgressEvent(kind, event)));
+				}
 			}
 
 			get readyState(): number {
@@ -158,7 +141,7 @@ const xmlHttpRequestHooker = {
 				this._inner.open(this._method, this._url, async, username ?? undefined, password ?? undefined);
 				this._responseType = this._inner.responseType || "";
 				this._readyState = 1;
-				this._fire("readystatechange");
+				this.dispatchEvent(new Event("readystatechange"));
 			}
 
 			send(body?: Document | XMLHttpRequestBodyInit | null) {
@@ -178,7 +161,7 @@ const xmlHttpRequestHooker = {
 				const generation = this._generation;
 				this._inner.abort();
 				// Native load may already be complete while an async hook is still running.
-				if (generation === this._generation && this._phase === "transforming") this._finish("abort");
+				if (generation === this._generation && this._phase === "transforming") this._finish(new ProgressEvent("abort"));
 			}
 
 			setRequestHeader(name: string, value: string) {
@@ -197,22 +180,9 @@ const xmlHttpRequestHooker = {
 				this._inner.overrideMimeType(mime);
 			}
 
-			addEventListener(type: string, listener: EventListenerOrEventListenerObject, _options?: boolean | AddEventListenerOptions) {
-				this._listeners.push({ type, listener });
-			}
-
-			removeEventListener(type: string, listener: EventListenerOrEventListenerObject, _options?: boolean | EventListenerOptions) {
-				this._listeners = this._listeners.filter((l) => !(l.type === type && l.listener === listener));
-			}
-
-			dispatchEvent(event: Event): boolean {
-				this._fire(event.type, event);
-				return true;
-			}
-
-			private async _handleLoad(generation: number) {
+			private async _handleLoad(generation: number, event: ProgressEvent) {
 				if (this._phase !== "loading") return;
-				if (!this._matchedHooks.length) return this._finish("load");
+				if (!this._matchedHooks.length) return this._finish(event);
 				this._phase = "transforming";
 
 				const ct = (this._inner.getResponseHeader("content-type") || "").toLowerCase();
@@ -243,7 +213,7 @@ const xmlHttpRequestHooker = {
 
 				if (!hasMutator) {
 					await Promise.all(this._matchedHooks.map((h) => Promise.resolve(h.handler(data, this._url, this as any))));
-					if (generation === this._generation) this._finish("load");
+					if (generation === this._generation) this._finish(event);
 					return;
 				}
 
@@ -268,47 +238,43 @@ const xmlHttpRequestHooker = {
 
 				this._responseOverride = isJSON && this.responseType === "json" ? data : text;
 				this._responseTextOverride = text;
-				this._finish("load");
+				this._finish(event);
 			}
 
-			private _finish(kind: "load" | "error" | "timeout" | "abort") {
+			private _finish(event: ProgressEvent) {
 				if (this._phase === "idle" || this._phase === "done") return;
 				const generation = this._generation;
 				this._phase = "done";
 				this._status = this._inner.status;
 				this._statusText = this._inner.statusText;
 				this._readyState = 4;
-				this._fire("readystatechange");
-				if (generation === this._generation) this._fire(kind);
-				if (generation === this._generation) this._fire("loadend");
+				this.dispatchEvent(new Event("readystatechange"));
+				if (generation === this._generation) this.dispatchEvent(new ProgressEvent(event.type, event));
+				if (generation === this._generation) this.dispatchEvent(new ProgressEvent("loadend", event));
 			}
+		}
 
-			private _fire(type: string, existingEvent?: Event) {
-				const event = existingEvent || new Event(type);
-
-				const prop = ("on" + type) as keyof this;
-				const handler = (this as any)[prop];
-				if (typeof handler === "function") {
-					try {
-						handler.call(this, event);
-					} catch (e) {
-						console.error("HookedXHR handler error", e);
-					}
-				}
-
-				for (const { type: t, listener } of this._listeners) {
-					if (t !== type) continue;
-					try {
-						if (typeof listener === "function") {
-							listener.call(this, event);
-						} else if (listener && typeof (listener as any).handleEvent === "function") {
-							(listener as any).handleEvent.call(this, event);
-						}
-					} catch (e) {
-						console.error("HookedXHR listener error", e);
-					}
-				}
+		// Replacing an on* handler keeps its position among listeners until the property is cleared.
+		for (const type of ["readystatechange", "loadstart", "progress", "load", "error", "abort", "timeout", "loadend"]) {
+			const handlers = new WeakMap<HookedXHR, (event: Event) => unknown>();
+			function invoke(this: HookedXHR, event: Event) {
+				if (handlers.get(this)?.call(this, event) === false) event.preventDefault();
 			}
+			Object.defineProperty(HookedXHR.prototype, "on" + type, {
+				configurable: true,
+				enumerable: true,
+				get(this: HookedXHR) {
+					return handlers.get(this) ?? null;
+				},
+				set(this: HookedXHR, handler) {
+					if (typeof handler === "function") {
+						if (!handlers.has(this)) this.addEventListener(type, invoke);
+						handlers.set(this, handler);
+					} else if (handlers.delete(this)) {
+						this.removeEventListener(type, invoke);
+					}
+				},
+			});
 		}
 
 		(HookedXHR as any).UNSENT = (OriginalXHR as any).UNSENT;
