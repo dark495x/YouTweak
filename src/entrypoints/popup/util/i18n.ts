@@ -4,7 +4,7 @@ import en from "@/assets/i18n/en-US.json";
 import { unpackLocale } from "@/util/popupLocale";
 import { UI_LOCALE_STORAGE_KEY, isExtensionIncognito } from "@/util/telemetry";
 
-const i18n = createI18n<[typeof en], string>({
+export const i18n = createI18n<[typeof en], string>({
 	locale: "en-US",
 	fallbackLocale: "en-US",
 	messages: { "en-US": en },

@@ -1,4 +1,5 @@
 import useConfigStore from "@/entrypoints/popup/util/config";
+import { i18n } from "@/entrypoints/popup/util/i18n";
 import type { SubtitleRequest } from "@/util/subtitleExport";
 import { buildTelemetryPayload, type TelemetryLevel, type TelemetryTrigger } from "@/util/telemetry";
 import { getBranding } from "../branding";
@@ -89,7 +90,11 @@ export const demoBrowser = {
 			}
 		},
 	},
-	i18n: {},
+	i18n: {
+		getMessage(key: string) {
+			return key === "reload_notice_on_toggle" ? i18n.global.t("reloadNotice.onToggle") : "";
+		},
+	},
 	tabs: {
 		query: async () => [tab],
 		get: async () => tab,
