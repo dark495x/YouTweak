@@ -54,6 +54,8 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 	});
 	const { default: init } = await import("../src/inject/isolatedWorld");
 	init();
+	init();
+	assert.deepEqual(window.__YT_TWEAK__, { WORLD: "isolated", enabled: { isolatedWorld: true } });
 	assert.deepEqual(
 		calls.filter((args) => args.length !== 1),
 		[["reload_notice_chrome_api_offline", "Test"]],

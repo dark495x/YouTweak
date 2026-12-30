@@ -1,4 +1,5 @@
 import { site } from "./shared/site";
+import { isEnabled } from "./shared/contentScript";
 import { i18n } from "./i18n";
 import { buttonSettings } from "../util/functionButtons";
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
@@ -64,6 +65,7 @@ function initTelemetryPageHeartbeat() {
 
 export default function isolatedWorld() {
 	if (!(site.desktop || site.mobile || site.music)) return;
+	if (isEnabled("isolatedWorld")) return;
 
 	logger.log("Initializing isolated world...");
 
@@ -335,7 +337,5 @@ export default function isolatedWorld() {
 		},
 	});
 
-	window.__YT_TWEAK__ = {
-		WORLD: "isolated",
-	};
+	window.__YT_TWEAK__ = { ...window.__YT_TWEAK__, WORLD: "isolated" };
 }

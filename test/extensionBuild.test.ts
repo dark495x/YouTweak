@@ -5,6 +5,23 @@ import { test } from "node:test";
 import { crc32, inflateRawSync } from "node:zlib";
 import { createManifest, devScripts, extensionTarget } from "../build/manifest";
 import { createZip } from "../build/zip";
+import { isEnabled } from "../src/inject/shared/contentScript";
+
+test("Safari script entries run once per window without blocking each other", (t) => {
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "window");
+	});
+	Object.assign(globalThis, { window: {} });
+	assert.equal(isEnabled("metronome"), false);
+	assert.equal(isEnabled("mainWorld"), false);
+	assert.equal(isEnabled("mainWorld"), true);
+	assert.equal(isEnabled("metronome"), true);
+	assert.deepEqual(window.__YT_TWEAK__?.enabled, { metronome: true, mainWorld: true });
+
+	Object.assign(globalThis, { window: { __YT_TWEAK__: { WORLD: "main" } } });
+	assert.equal(isEnabled("mainWorld"), false);
+	assert.equal(window.__YT_TWEAK__?.WORLD, "main");
+});
 
 test("ZIP entries are deterministic and readable through the central directory", (t) => {
 	mkdirSync(".output", { recursive: true });
@@ -83,7 +100,8 @@ for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 		if (browser === "safari") {
 			const loader = scripts.shift()!;
 			assert.deepEqual(loader.js, ["metronome.js"]);
-			assert.deepEqual(loader.matches, ["https://www.youtube.com/*", "https://m.youtube.com/*"]);
+			assert.deepEqual(loader.matches, scripts[0].matches);
+			assert.deepEqual(loader.exclude_matches, scripts[0].exclude_matches);
 			assert.equal(loader.world, "MAIN");
 			assert.equal(loader.all_frames, false);
 			assert.equal(loader.run_at, "document_start");

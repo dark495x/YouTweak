@@ -1,4 +1,5 @@
 import { commentRoot } from "./shared/comments";
+import { isEnabled } from "./shared/contentScript";
 import { watchVideoId } from "../util/watchVideoId";
 import { site, supportsPlugin } from "./shared/site";
 import { syncPitch } from "./util/pitch";
@@ -22,7 +23,8 @@ import { showReloadNotice } from "./util/reloadNotice";
 declare global {
 	interface Window {
 		__YT_TWEAK__?: {
-			WORLD: string;
+			WORLD?: string;
+			enabled?: Record<string, boolean>;
 			plugins?: Record<string, Plugin>;
 			videoPlayer?: typeof videoPlayer;
 			metadata?: typeof metadata;
@@ -174,6 +176,9 @@ const YouTweakApp = {
 };
 
 export default async function mainWorld() {
+	if (!(site.desktop || site.mobile || music)) return;
+	if (isEnabled("mainWorld")) return;
+
 	if (music) {
 		wirelessRedstone.init("main");
 		// Run before Music's unload handler, but read the live setting only on navigation.
@@ -186,10 +191,8 @@ export default async function mainWorld() {
 		);
 		initMusicInsights();
 		if (!(await YouTweakApp.init())) return;
-		window.__YT_TWEAK__ = { WORLD: "main", plugins };
-		return;
-	}
-	if (site.desktop || site.mobile) {
+		window.__YT_TWEAK__ = { ...window.__YT_TWEAK__, WORLD: "main", plugins };
+	} else {
 		for (const init of pluginsDocumentStart) init();
 
 		const fetchAtDocumentStart = !!localStorage.getItem("YTTweak-EnableFetchHooker");
@@ -249,6 +252,7 @@ export default async function mainWorld() {
 		if (!Object.keys(xmlHttpRequestHooker.hooks).length) localStorage.removeItem("YTTweak-EnableXMLHttpRequestHooker");
 
 		window.__YT_TWEAK__ = {
+			...window.__YT_TWEAK__,
 			WORLD: "main",
 			plugins,
 			videoPlayer,

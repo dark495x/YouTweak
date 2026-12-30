@@ -1,4 +1,5 @@
 import { mount } from "../inject/plugins/other-metronome/index";
+import { isEnabled } from "../inject/shared/contentScript";
 import { site } from "../inject/shared/site";
 import styles from "../inject/plugins/other-metronome.scss?inline";
 
@@ -22,7 +23,7 @@ function register(request: string, labels: Record<string, string>) {
 }
 
 if (__PRELOAD_METRONOME__) {
-	if (window === window.top && (site.desktop || site.mobile)) {
+	if (window === window.top && location.protocol === "https:" && (site.desktop || site.mobile) && !isEnabled("metronome")) {
 		document.addEventListener("yttweak-load-metronome", (event) => {
 			if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
 			try {

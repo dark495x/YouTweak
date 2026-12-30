@@ -47,11 +47,10 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 		...script,
 		css: !origin && script.world === "MAIN" ? ["content-scripts/mainWorld.css"] : undefined,
 	}));
-	// Safari blocks extension script URLs under YouTube's CSP. Preload only on top-level SPA entry pages.
+	// Reuse the same match pattern: overlapping Safari grants can inject every script twice.
 	if (browser === "safari") {
 		scripts.unshift({
 			...injection,
-			matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"],
 			all_frames: false,
 			world: "MAIN",
 			js: ["metronome.js"],
