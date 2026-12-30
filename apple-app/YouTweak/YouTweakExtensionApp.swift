@@ -62,7 +62,7 @@ private enum L10n {
 
     static let defaultLanguageCode = preferredLanguageCode()
 
-    private static let fallbackLanguage = "zh-CN"
+    private static let fallbackLanguage = "en-US"
     private static let bundledStrings = Dictionary(
         uniqueKeysWithValues: supportedLanguages.compactMap { language -> (String, [String: String])? in
             guard let strings = loadStrings(for: language) else { return nil }
