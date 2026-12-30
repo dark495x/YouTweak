@@ -372,7 +372,8 @@
 				"hideAppBanner": "Sembunyikan banner unduhan aplikasi",
 				"enable": "Blokir iklan native gambar+teks",
 				"enableMerch": "Blokir merchandise kanal",
-				"enableSurvey": "Sembunyikan survei penilaian video"
+				"enableSurvey": "Sembunyikan survei penilaian video",
+				"enablePlayables": "Sembunyikan game di Beranda"
 			},
 			"tips": {
 				"hideAppBanner": "Banner “Buka” tidak bisa disembunyikan jika YouTube terpasang. Hapus aplikasi dan muat ulang halaman untuk menyembunyikan banner unduhan.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "Bagaimana pendapat Anda tentang video ini?",
+				"playables": "Game",
 				"sponsored": "Bersponsor",
 				"visit": "Kunjungi situs",
 				"shirt": "Kaus",

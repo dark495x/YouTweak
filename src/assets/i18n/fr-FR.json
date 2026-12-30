@@ -372,7 +372,8 @@
 				"hideAppBanner": "Masquer la bannière de téléchargement de l’app",
 				"enable": "Bloquer les publicités natives (image et texte)",
 				"enableMerch": "Bloquer les prospections des auteurs du canal",
-				"enableSurvey": "Masquer les sondages sur les vidéos"
+				"enableSurvey": "Masquer les sondages sur les vidéos",
+				"enablePlayables": "Masquer les jeux sur la page d’accueil"
 			},
 			"tips": {
 				"hideAppBanner": "Impossible de masquer la bannière « Ouvrir » si YouTube est installée. Désinstallez l’app et rechargez la page pour masquer la bannière de téléchargement.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "Que pensez-vous de cette vidéo ?",
+				"playables": "Jeux",
 				"sponsored": "Sponsorisé",
 				"visit": "Voir le site",
 				"shirt": "T-shirt",

@@ -372,7 +372,8 @@
 				"hideAppBanner": "隱藏 App 下載橫幅",
 				"enable": "屏蔽圖文廣告",
 				"enableMerch": "刪除頻道商品推薦",
-				"enableSurvey": "隱藏影片評分問卷"
+				"enableSurvey": "隱藏影片評分問卷",
+				"enablePlayables": "隱藏首頁的迷你遊戲"
 			},
 			"tips": {
 				"hideAppBanner": "已安裝 YouTube 時，無法隱藏「打開」橫幅。移除 App 後重新整理頁面，即可隱藏下載橫幅。",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "你對這部影片有何看法？",
+				"playables": "迷你遊戲",
 				"sponsored": "贊助廣告",
 				"visit": "前往網站",
 				"shirt": "T 恤",

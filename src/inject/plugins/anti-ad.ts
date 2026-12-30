@@ -7,6 +7,7 @@ export default {
 	"other.antiAD.enable": bodyClass("yttweak-anti-ad"),
 	"other.antiAD.enableMerch": bodyClass("yttweak-anti-ad-merch"),
 	"other.antiAD.enableSurvey": bodyClass("yttweak-anti-ad-survey"),
+	"other.antiAD.enablePlayables": bodyClass("yttweak-anti-ad-playables"),
 	"other.premiumLogo.enable": {
 		options: {
 			reloadOnToggle: true,

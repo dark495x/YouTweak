@@ -372,7 +372,8 @@
 				"hideAppBanner": "Hide the app download banner",
 				"enable": "Block image-and-text native ads",
 				"enableMerch": "Block channel merchandise",
-				"enableSurvey": "Hide video rating surveys"
+				"enableSurvey": "Hide video rating surveys",
+				"enablePlayables": "Hide Playables on the Home page"
 			},
 			"tips": {
 				"hideAppBanner": "The “Open” banner can’t be hidden while YouTube is installed. Uninstall the app and reload to hide the download banner.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "What did you think of this video?",
+				"playables": "Playables",
 				"sponsored": "Sponsored",
 				"visit": "Visit site",
 				"shirt": "T-shirt",

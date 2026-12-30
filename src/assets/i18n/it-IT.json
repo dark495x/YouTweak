@@ -372,7 +372,8 @@
 				"hideAppBanner": "Nascondi il banner per scaricare l’app",
 				"enable": "Blocca annunci nativi immagine+testo",
 				"enableMerch": "Blocca merchandising del canale",
-				"enableSurvey": "Nascondi i sondaggi sui video"
+				"enableSurvey": "Nascondi i sondaggi sui video",
+				"enablePlayables": "Nascondi i giochi nella pagina Home"
 			},
 			"tips": {
 				"hideAppBanner": "Con YouTube installata non puoi nascondere il banner “Apri”. Disinstalla l’app e ricarica la pagina per nascondere il banner di download.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "Cosa ne pensi di questo video?",
+				"playables": "Giochi",
 				"sponsored": "Sponsorizzato",
 				"visit": "Visita il sito",
 				"shirt": "Maglietta",

@@ -25,7 +25,7 @@ body.yttweak-anti-ad {
 		display: none !important;
 	}
 
-	ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-mini-game-card-view-model, ytd-brand-video-shelf-renderer),
+	ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer),
 	ytd-rich-grid-renderer ytd-rich-section-renderer:has(ytd-statement-banner-renderer yt-button-shape a[href*="/premium"]) {
 		display: none !important;
 	}
@@ -36,6 +36,13 @@ body.yttweak-anti-ad {
 	// tp-yt-paper-dialog:has(a[href*="/premium"]) {
 	// 	display: none !important;
 	// }
+}
+
+body.yttweak-anti-ad-playables {
+	ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-mini-game-card-view-model, mini-game-card-view-model),
+	&.yttweak-mobile [tab-identifier="FEwhat_to_watch"] ytm-rich-section-renderer:has(mini-game-card-view-model) {
+		display: none !important;
+	}
 }
 
 body.yttweak-anti-ad-survey {

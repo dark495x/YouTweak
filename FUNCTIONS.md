@@ -1079,6 +1079,12 @@ Notes:
 
 Off by default. Hides the entire video rating survey row in the Home feed without hiding the surrounding recommendations.
 
+<a name="other-anti-ad-playables"></a>
+
+### Hide Playables on the Home page
+
+Off by default. This hides the Playables shelf on Home. The display ad and Shorts settings work independently of this switch.
+
 <a name="other-shorts"></a>
 
 ## Shorts

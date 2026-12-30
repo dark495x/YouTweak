@@ -372,7 +372,8 @@
 				"hideAppBanner": "隐藏 App 下载横幅",
 				"enable": "屏蔽图文广告",
 				"enableMerch": "屏蔽频道主商品推荐",
-				"enableSurvey": "屏蔽视频评分问卷"
+				"enableSurvey": "屏蔽视频评分问卷",
+				"enablePlayables": "屏蔽首页游戏大本营"
 			},
 			"tips": {
 				"hideAppBanner": "已安装 YouTube 时，无法隐藏“打开”横幅。卸载 App 后刷新页面，即可隐藏下载横幅。",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "你对这个视频有何看法？",
+				"playables": "游戏大本营",
 				"sponsored": "赞助商广告",
 				"visit": "访问网站",
 				"shirt": "T 恤",

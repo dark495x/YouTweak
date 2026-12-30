@@ -372,7 +372,8 @@
 				"hideAppBanner": "Ẩn biểu ngữ tải ứng dụng",
 				"enable": "Chặn quảng cáo bản địa dạng hình ảnh và văn bản",
 				"enableMerch": "Chặn hàng hóa kênh",
-				"enableSurvey": "Ẩn khảo sát đánh giá video"
+				"enableSurvey": "Ẩn khảo sát đánh giá video",
+				"enablePlayables": "Ẩn trò chơi trên trang chủ"
 			},
 			"tips": {
 				"hideAppBanner": "Không thể ẩn biểu ngữ “Mở” khi đã cài YouTube. Gỡ ứng dụng rồi tải lại trang để ẩn biểu ngữ tải xuống.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "Bạn nghĩ gì về video này?",
+				"playables": "Trò chơi",
 				"sponsored": "Được tài trợ",
 				"visit": "Truy cập web",
 				"shirt": "Áo thun",

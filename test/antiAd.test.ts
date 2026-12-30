@@ -29,7 +29,7 @@ test("legacy video ad settings are cleared without changing player data or disab
 	assert.equal(metadata.video, response);
 });
 
-test("display ads toggle through the body class without timers or inline DOM changes", async (t) => {
+test("display ads and Playables can be toggled independently without changing Shorts", async (t) => {
 	const classes = new Set(["existing"]);
 	Object.assign(globalThis, {
 		__IS_DEV__: false,
@@ -40,13 +40,21 @@ test("display ads toggle through the body class without timers or inline DOM cha
 		Reflect.deleteProperty(globalThis, "document");
 	});
 	const { default: plugins } = await import("../src/inject/plugins/anti-ad");
-	const plugin = plugins["other.antiAD.enable"];
-	for (let i = 0; i < 2; i++) {
-		plugin.enable!();
-		assert.ok(classes.has("yttweak-anti-ad"));
-		plugin.disable!();
-		assert.deepEqual([...classes], ["existing"]);
-	}
+	const { default: shorts } = await import("../src/inject/plugins/shorts-blocker");
+	const { default: defaults } = await import("../src/defaultConfig");
+	const ads = plugins["other.antiAD.enable"];
+	const games = plugins["other.antiAD.enablePlayables"];
+	assert.equal(defaults["other.antiAD.enablePlayables"], false);
+	shorts["shorts-blocker.enable.index"].enable!();
+	ads.enable!();
+	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index", "yttweak-anti-ad"]);
+	games.enable!();
+	ads.disable!();
+	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index", "yttweak-anti-ad-playables"]);
+	games.disable!();
+	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index"]);
+	shorts["shorts-blocker.enable.index"].disable!();
+	assert.deepEqual([...classes], ["existing"]);
 });
 
 test("logo hooks preserve original responses when there is nothing to change", async (t) => {

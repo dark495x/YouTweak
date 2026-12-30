@@ -24,13 +24,43 @@
 			<HomePreview
 				v-else-if="preview !== 'enableMerch'"
 				class="ad-preview"
-				:class="{ survey: preview === 'enableSurvey' }"
+				:class="{ survey: preview === 'enableSurvey', games: preview === 'enablePlayables' }"
 				:count="4"
 				:advert="!config[`other.antiAD.${preview}`]"
 			>
 				<div v-if="preview === 'enableSurvey'" class="rating">
 					<strong>{{ $t("other.antiAD.preview.question") }}</strong>
 					<span>☆ ☆ ☆ ☆ ☆</span>
+				</div>
+				<div v-else-if="preview === 'enablePlayables'" class="playables">
+					<strong>{{ $t("other.antiAD.preview.playables") }}</strong>
+					<svg viewBox="0 0 352 48" aria-hidden="true">
+						<rect width="64" height="48" rx="8" fill="#98e1d4" />
+						<path d="M15 29l3-12q1-4 6-4h16q5 0 6 4l3 12q1 9-6 6l-6-6H27l-6 6q-7 3-6-6" fill="#21455a" />
+						<path d="M21 21h9m-4.5-4.5v9" stroke="white" stroke-width="3" />
+						<circle cx="37" cy="23" r="2.5" fill="#faca55" />
+						<circle cx="42" cy="18" r="2.5" fill="#fb7c86" />
+						<rect x="72" width="64" height="48" rx="8" fill="#494389" />
+						<path d="M104 6l5 11 13 2-10 9 3 13-11-7-11 7 3-13-10-9 13-2Z" fill="#ffda5a" />
+						<rect x="144" width="64" height="48" rx="8" fill="#ffb39e" />
+						<path d="M159 19h21v21h-21z" fill="#bf4858" />
+						<path d="M181 9h12v20h-12zM159 9h20v9h-20z" fill="#fff2d0" />
+						<rect x="216" width="64" height="48" rx="8" fill="#ace0fc" />
+						<circle cx="248" cy="24" r="17" fill="#ed793c" />
+						<path d="M231 24h34m-17-17v34M237 11q14 13 0 26m22-26q-14 13 0 26" fill="none" stroke="#803724" stroke-width="2" />
+						<rect x="288" width="64" height="48" rx="8" fill="#372d62" />
+						<circle cx="320" cy="24" r="14" fill="#eb8eb3" />
+						<ellipse
+							cx="320"
+							cy="24"
+							rx="24"
+							ry="5"
+							transform="rotate(-25 320 24)"
+							fill="none"
+							stroke="#ffe7a3"
+							stroke-width="3"
+						/>
+					</svg>
 				</div>
 				<div v-else class="sponsor">
 					<svg viewBox="0 0 160 90" aria-hidden="true">
@@ -136,6 +166,7 @@ const controls = [
 	{ key: "enable", anchor: "other-anti-ad-image" },
 	{ key: "enableMerch", anchor: "other-anti-ad-merch" },
 	{ key: "enableSurvey", anchor: "other-anti-ad-survey" },
+	{ key: "enablePlayables", anchor: "other-anti-ad-playables" },
 ] as const;
 const preview = ref<(typeof controls)[number]["key"] | "hideAppBanner">("enable");
 const toast = inject(toastKey)!;
@@ -204,9 +235,29 @@ function onAppBannerChange() {
 			}
 		}
 	}
-	.ad-preview.survey {
-		:deep(.feed aside) {
-			grid-column: 1 / -1;
+	.ad-preview {
+		&.games {
+			width: min(100%, 320cqh);
+			margin-inline: auto;
+			:deep(.toolbar .search) {
+				position: static;
+				margin-inline-start: auto;
+			}
+		}
+		&.games,
+		&.survey {
+			:deep(.feed aside) {
+				grid-column: 1 / -1;
+			}
+		}
+		.playables {
+			color: #161616;
+			font-size: 12px;
+			svg {
+				display: block;
+				width: 100%;
+				margin-top: 6px;
+			}
 		}
 		.rating {
 			background: #f2f2f2;

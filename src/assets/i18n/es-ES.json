@@ -372,7 +372,8 @@
 				"hideAppBanner": "Ocultar el banner de descarga de la app",
 				"enable": "Bloquear anuncios nativos de imagen y texto",
 				"enableMerch": "Bloquear merchandising del canal",
-				"enableSurvey": "Ocultar encuestas de valoración de vídeos"
+				"enableSurvey": "Ocultar encuestas de valoración de vídeos",
+				"enablePlayables": "Ocultar los juegos en la página principal"
 			},
 			"tips": {
 				"hideAppBanner": "Si YouTube está instalada, no se puede ocultar el banner «Abrir». Desinstala la app y recarga la página para ocultar el de descarga.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "¿Qué te ha parecido este vídeo?",
+				"playables": "Juegos",
 				"sponsored": "Patrocinado",
 				"visit": "Visitar sitio",
 				"shirt": "Camiseta",

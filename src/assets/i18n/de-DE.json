@@ -372,7 +372,8 @@
 				"hideAppBanner": "App-Downloadbanner ausblenden",
 				"enable": "Bild- und Textanzeigen blockieren",
 				"enableMerch": "Kanal-Merchandising blockieren",
-				"enableSurvey": "Videoumfragen ausblenden"
+				"enableSurvey": "Videoumfragen ausblenden",
+				"enablePlayables": "Playables auf der Startseite ausblenden"
 			},
 			"tips": {
 				"hideAppBanner": "Bei installiertem YouTube lässt sich „Öffnen“ nicht ausblenden. Deinstalliere die App und lade die Seite neu, um das Downloadbanner auszublenden.",
@@ -380,6 +381,7 @@
 			},
 			"preview": {
 				"question": "Wie findest du dieses Video?",
+				"playables": "Playables",
 				"sponsored": "Gesponsert",
 				"visit": "Zur Website",
 				"shirt": "T-Shirt",
