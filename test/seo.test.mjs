@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const safari = process.env.YTT_BRAND === "safari";
@@ -7,11 +7,13 @@ const base = (process.env.YTT_SITE_URL || (safari ? "https://pineapple.youtweak.
 const urls = { en: "", "zh-CN": "zh.html", ja: "ja.html", "x-default": "" };
 const sitemap = readFileSync("dist/sitemap.xml", "utf8");
 
+const pageCount = 12 + 3 * readdirSync("dist/functions", { withFileTypes: true }).filter((entry) => entry.isDirectory()).length;
+
 test("robots and sitemap expose only canonical localized pages", () => {
 	assert.equal(readFileSync("dist/robots.txt", "utf8").trim(), `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml`);
 	const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-	assert.equal(locations.length, 12);
-	assert.equal(new Set(locations).size, 12);
+	assert.equal(locations.length, pageCount);
+	assert.equal(new Set(locations).size, pageCount);
 	assert.doesNotMatch(sitemap, /index\.html|\/demo\/|\.md</);
 	assert.match(readFileSync("dist/demo/index.html", "utf8"), /name="robots" content="noindex, follow"/);
 });

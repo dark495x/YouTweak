@@ -87,7 +87,7 @@ export default defineConfig({
 						});
 					}
 				}
-				for (const [fileName, source] of Object.entries(discoveryFiles(docs, version))) {
+				for (const [fileName, source] of Object.entries(discoveryFiles(docs, version, ids))) {
 					this.emitFile({ type: "asset", fileName, source });
 				}
 				for (const name of Object.keys(stores)) {

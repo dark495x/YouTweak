@@ -47,9 +47,9 @@ export function pageUrl(lang: Language, section: Section, id?: string) {
 	return siteUrl + (section === "home" ? "" : section + "/") + (id ? id + "/" : "") + content[lang].file;
 }
 
-export function alternates(section: Section) {
+export function alternates(section: Section, id?: string) {
 	return [...languages, "x-default" as const].map(
-		(code) => `rel="alternate" hreflang="${code}" href="${pageUrl(code === "x-default" ? "en" : code, section)}"`,
+		(code) => `rel="alternate" hreflang="${code}" href="${pageUrl(code === "x-default" ? "en" : code, section, id)}"`,
 	);
 }
 
@@ -119,7 +119,7 @@ export function renderMetadata(
 	return `<title>${escape(title)}</title>
 	<meta name="description" content="${escape(description)}">
 	<link rel="canonical" href="${url}">
-	${alternates(section)
+	${alternates(section, guide?.id)
 		.map((attrs) => `<link ${attrs}>`)
 		.join("\n\t")}
 	<meta property="og:type" content="${section === "functions" ? "article" : "website"}">
