@@ -161,7 +161,7 @@ const directory = document.querySelector<HTMLElement>(".guide-index");
 if (directory || guide) attachScrollbar(document.documentElement, document.body);
 if (directory) {
 	const search = directory.querySelector<HTMLInputElement>('input[type="search"]')!;
-	const demos = directory.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+	const demos = directory.querySelector<HTMLInputElement>('input[type="checkbox"]');
 	const filters = [...directory.querySelectorAll<HTMLButtonElement>("[data-group]")];
 	const categories = [...directory.querySelectorAll<HTMLElement>(".guide-category")];
 	const empty = directory.querySelector<HTMLElement>('[role="status"]')!;
@@ -175,7 +175,7 @@ if (directory) {
 				for (const card of group.querySelectorAll<HTMLAnchorElement>(".guide-card")) {
 					const text = headings + " " + card.dataset.path + " " + card.textContent;
 					card.hidden =
-						(demos.checked && !card.querySelector(".player")) ||
+						(demos?.checked && !card.querySelector(".player")) ||
 						(!matchTopic(card, query) && !text.toLowerCase().includes(query));
 				}
 				group.hidden = !group.querySelector(".guide-card:not([hidden])");
@@ -186,7 +186,7 @@ if (directory) {
 	}
 	function reset() {
 		search.value = "";
-		demos.checked = false;
+		if (demos) demos.checked = false;
 		category = "";
 		filter();
 	}
@@ -197,7 +197,7 @@ if (directory) {
 		};
 	empty.querySelector("button")!.onclick = reset;
 	search.oninput = filter;
-	demos.onchange = filter;
+	if (demos) demos.onchange = filter;
 	function followAnchor() {
 		const target = document.getElementById(location.hash.slice(1));
 		if (!target || !directory?.contains(target)) return;

@@ -3,6 +3,7 @@ import { readSource } from "./documents.ts";
 import { icon } from "./icons.ts";
 import { content, repo } from "./content.ts";
 import { siteUrl, type Language } from "./seo/metadata.ts";
+import published from "./demos.json" with { type: "json" };
 import translations from "./guide.json" with { type: "json" };
 
 const locales = { en: "en-US", "zh-CN": "zh-CN", ja: "ja-JP" };
@@ -11,6 +12,27 @@ const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "
 
 function parseFeature(lang: Language, id: string, source: string, file: string) {
 	const labels = translations[lang];
+	// Only link to demos available in the selected language.
+	source = source.replace(/<video [^\n]+<\/video>\n\n\[.+\]\(https:\/\/raw\.githubusercontent\.com\/.*\.webm\)\n*/g, "");
+	const available = new Set<string>(published[lang]);
+	source = source
+		.split(/\n\n(?=<a name=")/)
+		.map((part) => {
+			const scenes = anchors(part).filter((key) => available.has(key));
+			if (!scenes.length) return part;
+			const title = part.match(/^#{1,3} (.+)$/m)?.[1] ?? id;
+			const demos = scenes
+				.map((key) => {
+					const url =
+						"https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/" + key + "/" + locales[lang] + ".webm";
+					return `<video src="${url}" controls playsinline preload="metadata" aria-label="${escape(title)}"></video>\n\n[${labels.fallback}](${url})`;
+				})
+				.join("\n\n");
+			const table = part.match(/^\|.*\n\|.*\n\|.*$/m);
+			if (!table) return part.replace(/^(#{2,3} .+\n\n[^\n]+)/m, (intro) => intro + "\n\n" + demos);
+			return part.replace(table[0], () => table[0] + "\n\n" + demos);
+		})
+		.join("\n\n");
 	const start = source.search(/^# /m);
 	const aliases = anchors(source);
 	const top = anchors(source.slice(0, start));
@@ -127,7 +149,9 @@ export function renderGuides(lang: Language) {
 	const labels = translations[lang];
 	const folder = "docs/functions/" + lang.toLowerCase() + "/";
 	const file = content[lang].file || "index.html";
-	const index = readSource(folder + "README.md").replaceAll("\r", "");
+	const index = readSource(folder + "README.md")
+		.replaceAll("\r", "")
+		.replaceAll("- ▶ [", "- [");
 	const groups: { title: string; id: string; sections: { title: string; ids: string[]; pages: ReturnType<typeof parseFeature>[] }[] }[] =
 		[];
 	let pending: string[] = [];
@@ -189,7 +213,7 @@ export function renderGuides(lang: Language) {
 	<div class="guide-filters">
 		<label>${icon("search")}<input type="search" placeholder="${labels.search}" aria-label="${labels.search}"></label>
 		<nav aria-label="${labels.contents}"><button type="button" data-group="" aria-pressed="true">${labels.all}</button>${filters}</nav>
-		<label><input type="checkbox" role="switch">${labels.video}</label>
+		${entries.some((page) => page.video) ? `<label><input type="checkbox" role="switch">${labels.video}</label>` : ""}
 	</div>
 	<div hidden role="status">${labels.empty} <button type="button">${labels.reset}</button></div>
 	${cards}</main>`;

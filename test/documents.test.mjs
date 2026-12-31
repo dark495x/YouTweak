@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { setImmediate } from "node:timers/promises";
 
+const published = JSON.parse(readFileSync("src/demos.json", "utf8"));
 const script = readFileSync("dist/assets/script/main.js", "utf8");
 
 for (const [file, lang, locale] of [
@@ -38,6 +39,8 @@ for (const [file, lang, locale] of [
 						for (const [, anchor] of legacy.matchAll(/<a name="([\w-]+)"><\/a>/g)) assert.ok(ids.includes(anchor), anchor);
 					}
 					assert.ok(!html.includes("<video"));
+					assert.equal(html.includes('role="switch"'), Boolean(published[lang].length));
+					const demos = [];
 					for (const [, id] of cards) {
 						const page = readFileSync("dist/functions/" + id + "/" + file, "utf8");
 						assert.ok(page.includes('<html lang="' + lang + '"'), id);
@@ -55,6 +58,7 @@ for (const [file, lang, locale] of [
 						for (const [, url, scene] of page.matchAll(
 							/<source type="video\/webm" src="(https:\/\/raw\.githubusercontent\.com\/dark495x\/YouTweak-Media\/main\/functions\/([\w-]+)\/[^"]+)"/g,
 						)) {
+							demos.push(scene);
 							assert.ok(
 								headings.includes(scene) && url.endsWith("/" + locale + ".webm") && page.includes('href="' + url + '"'),
 								id,
@@ -62,6 +66,7 @@ for (const [file, lang, locale] of [
 						}
 						assert.equal(page.includes("<video"), card.includes('class="icon player"'), id);
 					}
+					assert.deepEqual(demos.sort(), [...published[lang]].sort());
 				} else assert.ok(html.includes("<table>"));
 				assert.ok(ids.includes("player-speed-button") && ids.includes("player-speed-button-save"));
 			} else {

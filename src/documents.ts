@@ -15,6 +15,7 @@ const main =
 
 export function hasGuideIndex() {
 	const path = "docs/functions/en/README.md";
+	if (existsSync("guides/en/README.md")) return true;
 	if (main) return existsSync(join(main, path));
 	for (const ref of ["refs/heads/main", "refs/remotes/origin/main"]) {
 		try {
@@ -28,6 +29,9 @@ export function hasGuideIndex() {
 }
 
 export function readSource(file: string) {
+	// Use the website snapshot until the release includes the split guides.
+	if (file.startsWith("docs/functions/") && (!main || !existsSync(join(main, "docs/functions/en/README.md"))))
+		return readFileSync(join("guides", file.slice("docs/functions/".length)), "utf8");
 	if (main) return readFileSync(join(main, file), "utf8");
 	for (const ref of ["refs/heads/main", "refs/remotes/origin/main"]) {
 		try {
