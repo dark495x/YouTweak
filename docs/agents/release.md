@@ -162,9 +162,11 @@ gh workflow run publish-stores.yml --ref vX.Y.Z -f stores=edge -f dry_run=false
 
 更换 CRX 签名密钥会影响本地签名身份，需同时核对 build/store/artifact.ts 中固定的签名公钥指纹。Google 服务账号密钥只用于商店接口认证。
 
-## 商店审核通知（可选）
+## 商店审核通知（旧流程，已停用）
 
-`.github/workflows/store-monitor.yml` 仅接受 `workflow_dispatch`。创建正式 Release 后，发布工作流立即触发一次检查。后续每 10 分钟的轮询由 Cloudflare Worker 触发。只跟踪最新正式版本，发布下一个正式版本后停止跟踪旧版。
+商店通知已迁出本仓库。常规发布跳过本节。旧的 GitHub 工作流已停用，仓库变量 `STORE_MONITOR_ENABLED=false`。保留 Cloudflare Worker `youtubetweak-store-monitor`，其线上计划和 `build/store/cron/wrangler.toml` 均为 `crons = []`。以下说明仅供维护旧流程时参考。
+
+`.github/workflows/store-monitor.yml` 仅接受 `workflow_dispatch`。工作流和仓库变量均启用时，创建正式 Release 会触发一次检查。后续轮询取决于 Cloudflare 定时配置。只跟踪最新正式版本，发布下一个正式版本后停止跟踪旧版。
 
 定时检查成功后，独立的 `cleanup` 任务使用 `actions: write` 清理本工作流在 main 上更早的定时运行记录。保留本次运行和最近三次失败，删除更早的成功记录和超出保留数量的失败记录及其日志。手动触发（含发布流程触发）、取消、跳过、尚未完成的记录和其他工作流不受影响。Telegram 消息 ID 和通知状态保存在提交状态中，清理运行记录不会重置通知。
 
@@ -191,9 +193,9 @@ Chrome 和 Edge 从对应标签和提交上首次成功的正式送审任务结�
 
 本地执行 `node build/store/monitor.mjs` 只读检查，使用 `.secret/stores.json`、Chrome 服务账号文件、`.secret/apple.json` 和对应的 p8。加 `--test` 会读取 `.secret/telegram.json` 的 token、chatId，发送一条五端汇总测试消息，不写 GitHub 状态。不要提交密钥或在日志中输出 Bot URL。
 
-### Cloudflare 定时触发
+### Cloudflare 定时触发（已停用）
 
-`build/store/cron/worker.mjs` 每小时第 8、18、28、38、48、58 分钟通过 GitHub `workflow_dispatch` 触发 main 的 `store-monitor.yml`，传入 `notify=true` 和 `cloudflare=true`。Worker 仅有定时入口，商店凭据和 Telegram Token 仍留在 GitHub。发布工作流和人工操作都不要勾选 cloudflare，以免运行记录被当作定时检查清理。
+旧计划 `8,18,28,38,48,58 * * * *` 曾每 10 分钟调用 `build/store/cron/worker.mjs`，通过 GitHub `workflow_dispatch` 触发 main 的 `store-monitor.yml`，传入 `notify=true` 和 `cloudflare=true`。Worker 仅有定时入口，商店凭据和 Telegram Token 仍留在 GitHub。发布工作流和人工操作都不要勾选 cloudflare，以免运行记录被当作定时检查清理。
 
 本地验证无需登录，不会发消息或部署。
 
@@ -212,14 +214,14 @@ wrangler whoami
 wrangler secret put GITHUB_DISPATCH_TOKEN --config build/store/cron/wrangler.toml
 ```
 
-3. 将移除 `on.schedule` 并支持 cloudflare 输入的工作流推送到 main，保持工作流启用。随后立即部署 Worker，避免两个定时器并行。切换期间可以用 `gh workflow run store-monitor.yml --ref main -f notify=true` 补跑。
+3. 如需恢复旧计划，先确认不会与现有通知系统重复运行，启用 GitHub 工作流并在 `wrangler.toml` 中恢复对应的 `crons`，然后部署 Worker。切换期间可以用 `gh workflow run store-monitor.yml --ref main -f notify=true` 补跑。
 
 ```sh
 wrangler deploy --config build/store/cron/wrangler.toml
 ```
 
 4. 等待 [Cron Trigger 生效](https://developers.cloudflare.com/workers/configuration/cron-triggers/)（最多约 15 分钟），在下一计划时间查看 Actions 中名为 `Store review monitor (Cloudflare cron)` 的运行，确认 check 和 cleanup 成功。Worker 成功只代表 GitHub 已接受请求。
-5. 回退时先将 Worker 的 `crons` 改成空数组并重新部署，再恢复 GitHub 定时配置及原有的 schedule 通知和清理条件。
+5. 停用时将 `crons` 改为空数组并同步到线上，确认该 Worker 没有剩余计划，关闭仓库变量并停用旧工作流。
 
 ## 官网部署
 
