@@ -438,7 +438,8 @@ private struct SetupSteps: View {
 
     private func step(_ number: Int, icon: String, key: String, anchor: String) -> some View {
         Button {
-            UIApplication.shared.open(documentationURL("help/ios.md#\(anchor)", language: languageCode))
+            let directory = languageCode.hasPrefix("zh") ? "zh-cn" : languageCode.hasPrefix("ja") ? "ja" : "en"
+            UIApplication.shared.open(URL(string: "\(githubRepositoryURL.absoluteString)/blob/main/docs/\(directory)/help/ios.md#\(anchor)")!)
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: icon)
@@ -782,20 +783,6 @@ private enum ExtensionIconSource {
     }
 }
 
-private func documentationURL(_ path: String, language: String) -> URL {
-    let directory: String
-    if language.hasPrefix("zh") {
-        directory = "docs/zh-cn/"
-    } else if language.hasPrefix("ja") {
-        directory = "docs/ja/"
-    } else if path.hasPrefix("help/") {
-        directory = "docs/en/"
-    } else {
-        directory = ""
-    }
-    return URL(string: "\(githubRepositoryURL.absoluteString)/blob/main/\(directory)\(path)")!
-}
-
 private struct HomeButtonStyle: ButtonStyle {
     enum Kind { case settings, shortcut, version }
 
@@ -850,15 +837,20 @@ private struct FooterLinksView: View {
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-            link("functions", icon: "book", to: documentationURL("FUNCTIONS.md", language: languageCode))
-            link("changelog", icon: "clock.arrow.circlepath", to: documentationURL("CHANGELOG.md", language: languageCode))
+            link("functions", icon: "book", to: websiteURL("functions/"))
+            link("changelog", icon: "clock.arrow.circlepath", to: websiteURL("changelog/"))
             link("reportIssue", icon: "bubble.left", to: githubRepositoryURL.appendingPathComponent("issues"))
             link("github", icon: "chevron.left.forwardslash.chevron.right", to: githubRepositoryURL)
-            link("website", icon: "globe", to: URL(string: "https://pineapple.youtweak.org")!)
-            link("privacy", icon: "hand.raised", to: URL(string: "https://pineapple.youtweak.org/privacy")!)
+            link("website", icon: "globe", to: websiteURL())
+            link("privacy", icon: "hand.raised", to: websiteURL("privacy/"))
         }
         .padding(roomy ? 20 : 12)
         .background(PanelBackground(primary: false))
+    }
+
+    private func websiteURL(_ path: String = "") -> URL {
+        let file = languageCode.hasPrefix("zh") ? "zh.html" : languageCode.hasPrefix("ja") ? "ja.html" : ""
+        return URL(string: "https://pineapple.youtweak.org/\(path)\(file)")!
     }
 
     private func link(_ key: String, icon: String, to url: URL) -> some View {

@@ -73,7 +73,11 @@
 		<section v-if="!mobileSettings">
 			<h2>YouTube Music</h2>
 			<div class="card">
-				<SettingSwitch v-model="config['translate.enable.lyrics']" label-key="translate.watch.checkbox.lyrics" />
+				<SettingSwitch
+					v-model="config['translate.enable.lyrics']"
+					label-key="translate.watch.checkbox.lyrics"
+					help="translate-watch-lyrics"
+				/>
 			</div>
 		</section>
 	</div>

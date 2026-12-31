@@ -30,9 +30,7 @@
 					<a v-else-if="store" :href="store.url" target="_blank" rel="noopener noreferrer">{{ store.name }} ↗</a>
 				</div>
 			</div>
-			<footer>
-				© {{ new Date().getFullYear() }} <a :href="branding.website" target="_blank" rel="noopener noreferrer">Dark495</a>
-			</footer>
+			<footer>© {{ new Date().getFullYear() }} <a :href="websiteUrl()" target="_blank" rel="noopener noreferrer">Dark495</a></footer>
 		</div>
 		<div class="side">
 			<Transition :css="!narrow" name="panel-slide" mode="out-in" @enter="restoreScroll">
@@ -93,7 +91,7 @@
 							><svg viewBox="0 0 24 24"><path d="M6 18H3V4h18v14h-9l-6 4zM8 9h8m-8 4h5" /></svg
 							>{{ $t("general.about.link.issue") }}</a
 						>
-						<a :href="branding.website + '/privacy'" target="_blank" rel="noopener noreferrer"
+						<a :href="websiteUrl('privacy')" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24">
 								<path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /></svg
 							>{{ $t("general.telemetry.privacyPolicy") }}</a
@@ -111,10 +109,7 @@
 						<div class="card">
 							<div id="general-language" class="form-item">
 								<span>{{ $t("general.interfaceLanguage") }}</span>
-								<a
-									:href="'https://github.com/dark495x/YouTweak/blob/main/docs/TRANSLATORS.md#' + locale"
-									target="_blank"
-									rel="noopener noreferrer"
+								<a :href="translatorsUrl" target="_blank" rel="noopener noreferrer"
 									>{{ $t("general.language.link.translator") }} ↗</a
 								>
 								<select
@@ -147,7 +142,9 @@
 		<Modal :open="changelogModalVisible" :title="changelogModalTitle" @close="changelogModalVisible = false">
 			<template #heading
 				><span class="subtitle">{{ changelogModalSubtitle }}</span
-				><a :href="changelogGithubUrl" target="_blank" rel="noopener noreferrer">CHANGELOG.md ↗</a></template
+				><a :href="websiteUrl('changelog')" target="_blank" rel="noopener noreferrer"
+					>{{ $t("general.changelog.manualTitle") }} ↗</a
+				></template
 			>
 			<div v-if="modalLoading" role="status">{{ $t("general.changelog.loading") }}</div>
 			<div v-else-if="modalError" class="load-error" role="alert">
@@ -204,7 +201,7 @@ import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import TelemetryCard from "./TelemetryCard.vue";
 import { locales, setLocale } from "../../util/i18n";
 import { useI18n } from "vue-i18n";
-import { branding, params } from "../../util/popup";
+import { branding, params, websiteUrl } from "../../util/popup";
 import { narrow, usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
@@ -355,10 +352,9 @@ const changelogModalSubtitle = computed(() => {
 	}
 	return t("general.changelog.currentSubtitle", { version: APP_INFO.version });
 });
-const changelogGithubUrl = computed(() => {
-	if (locale.value.startsWith("zh")) return "https://github.com/dark495x/YouTweak/blob/main/docs/zh-cn/CHANGELOG.md";
-	if (locale.value.startsWith("ja")) return "https://github.com/dark495x/YouTweak/blob/main/docs/ja/CHANGELOG.md";
-	return "https://github.com/dark495x/YouTweak/blob/main/CHANGELOG.md";
+const translatorsUrl = computed(() => {
+	const anchor = ["zh-CN", "zh-TW", "en-US", "ja-JP", "fr-FR"].includes(locale.value) ? locale.value.toLowerCase() : "other-languages";
+	return `https://github.com/dark495x/YouTweak/blob/main/docs/TRANSLATORS.md#${anchor}`;
 });
 
 function toBadgeType(type: ChangelogGroupType): ChangelogBadgeType {

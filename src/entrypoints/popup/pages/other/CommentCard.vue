@@ -51,7 +51,11 @@
 		<section v-if="!mobileSettings">
 			<h2>YouTube Music</h2>
 			<div class="card">
-				<SettingSwitch v-model="config['comment.hideMusic']" label-key="comment.context.checkbox.hideMusic" />
+				<SettingSwitch
+					v-model="config['comment.hideMusic']"
+					label-key="comment.context.checkbox.hideMusic"
+					help="other-comment-hide-music"
+				/>
 			</div>
 		</section>
 	</div>

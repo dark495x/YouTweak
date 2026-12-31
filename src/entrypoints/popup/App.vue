@@ -10,7 +10,7 @@
 			</template>
 			<template v-else>
 				<div v-if="!narrow" class="brand">
-					<a class="item logo" dir="ltr" :aria-label="branding.displayName" target="_blank" :href="branding.website">
+					<a class="item logo" dir="ltr" :aria-label="branding.displayName" target="_blank" :href="websiteUrl()">
 						<img :src="branding.logo" alt="logo" />
 						<span><small>You</small>Tweak</span>
 					</a>
@@ -47,7 +47,7 @@
 					<small v-else class="version" dir="ltr">v{{ version }}</small>
 					<template v-if="demo">
 						<span class="demo-label">Demo</span>
-						<a v-if="standaloneDemo" class="install-link" :href="branding.website" target="_blank" rel="noopener noreferrer">
+						<a v-if="standaloneDemo" class="install-link" :href="websiteUrl()" target="_blank" rel="noopener noreferrer">
 							{{ $t("installExtension") }}<span aria-hidden="true">↗</span>
 						</a>
 					</template>
@@ -82,7 +82,17 @@ import { narrow } from "./util/navigation";
 import { useFeedback, toastKey } from "./util/feedback";
 import useConfigStore, { initConfig, saveErrorKey } from "./util/config";
 import { useI18n } from "vue-i18n";
-import { branding, getActiveTab, mobileSettings, mobileSite, params, showAllSettings, sourceRevision, watchVideoId } from "./util/popup";
+import {
+	branding,
+	getActiveTab,
+	mobileSettings,
+	mobileSite,
+	params,
+	showAllSettings,
+	sourceRevision,
+	watchVideoId,
+	websiteUrl,
+} from "./util/popup";
 import { canOpenSettingsWindow } from "@/util/settingsWindow";
 import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";

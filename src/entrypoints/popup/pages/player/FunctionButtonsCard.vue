@@ -46,7 +46,11 @@
 		<section v-if="!mobileSettings">
 			<h2>{{ $t("player.functionButtons.position") }}</h2>
 			<div class="card">
-				<SettingSwitch v-model="config['player.ui.buttonsBelowPlayer']" label-key="player.functionButtons.checkbox.belowPlayer" />
+				<SettingSwitch
+					v-model="config['player.ui.buttonsBelowPlayer']"
+					label-key="player.functionButtons.checkbox.belowPlayer"
+					help="player-function-buttons-below"
+				/>
 			</div>
 		</section>
 		<section>
@@ -113,6 +117,7 @@
 										: 'player-function-buttons-' + item.icon
 							"
 						/>
+						<DocsHelpLink v-else-if="item.icon === 'subtitle-panel'" anchor="player-function-buttons-subtitle-panel" />
 						<svg v-if="item.icon !== 'in-page-fullscreen'" class="grip" viewBox="0 0 10 16" aria-hidden="true">
 							<path d="M3 3h.1M7 3h.1M3 8h.1M7 8h.1M3 13h.1M7 13h.1" />
 						</svg>

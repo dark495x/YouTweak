@@ -20,9 +20,9 @@
 
 <p align="center">
   <strong><a href="https://youtweak.org/zh.html#demo">在线试玩</a></strong> ·
-  <a href="FUNCTIONS.md">功能手册</a> ·
-  <a href="CHANGELOG.md">更新</a> ·
-  <a href="help/apple-privacy.md">隐私</a> ·
+  <a href="https://youtweak.org/functions/zh.html">功能手册</a> ·
+  <a href="https://youtweak.org/changelog/zh.html">更新</a> ·
+  <a href="https://youtweak.org/privacy/zh.html">隐私</a> ·
   <a href="https://github.com/dark495x/YouTweak/issues">反馈</a>
 </p>
 
@@ -35,7 +35,7 @@
 
 Android 需要 YouTweak 3.3.0 或更高版本。如果商店仍显示旧版，请等更新上架后再安装。
 
-Android 版 Firefox 只在当前设备上保存 YouTweak 设置和播放记忆。换设备时，请先[导出设置](FUNCTIONS.md#general-config-export)，再到另一台设备上导入。
+Android 版 Firefox 只在当前设备上保存 YouTweak 设置和播放记忆。换设备时，请先[导出设置](https://youtweak.org/functions/zh.html#general-config-export)，再到另一台设备上导入。
 
 1. 用 Android 版 Firefox 打开 [YouTweak 扩展页面](https://addons.mozilla.org/android/addon/youtube-tweak/)，点「添加到 Firefox」，查看权限后点「添加」。
 2. 在 Firefox 中打开或刷新 [YouTube](https://m.youtube.com/)，点「⋮ → 扩展 → YouTweak」打开设置。
@@ -68,13 +68,13 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 <details>
 <summary><strong>布局回退与首页</strong>　把简介移回播放器下方，缩小推荐图，调整每行视频数</summary>
 
-在「其他 → [回退](FUNCTIONS.md#other-rollback)」里，按需开启「恢复旧版视频描述」「恢复旧版推荐列表（小图）」「恢复旧版标题字体」和「恢复旧版侧边栏」。下图保留了新版标题字体，其余三项都已开启。
+在「其他 → [回退](https://youtweak.org/functions/zh.html#other-rollback)」里，按需开启「恢复旧版视频描述」「恢复旧版推荐列表（小图）」「恢复旧版标题字体」和「恢复旧版侧边栏」。下图保留了新版标题字体，其余三项都已开启。
 
 [![回退预览中，简介位于播放器下方，推荐列表使用小图，侧边栏恢复旧版，标题字体保持不变](images/rollback.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.rollback.title)
 
 开关旁的日期对应 YouTube 的改版时间。实际效果还取决于窗口大小和当前账号的页面布局。
 
-在「其他 → 每行数量」开启「锁定首页推荐视频每行数量」，拖动滑块预览缩略图大小。[每行可选 1 到 15 个视频](FUNCTIONS.md#other-home-video-per-row)，下图设为每行 6 个。窗口较窄时，一行可能放不下指定数量的视频。
+在「其他 → 每行数量」开启「锁定首页推荐视频每行数量」，拖动滑块预览缩略图大小。[每行可选 1 到 15 个视频](https://youtweak.org/functions/zh.html#other-home-video-per-row)，下图设为每行 6 个。窗口较窄时，一行可能放不下指定数量的视频。
 
 [![扩展内置的首页布局预览，滑块设为每行 6 个视频](images/home.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.index.title)
 
@@ -86,7 +86,7 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 **想让教程用 1.5×、访谈用 2×，听歌时回到原速？**
 
 1. 在「播放器 → 调速控件」开启「显示倍速按钮/倍速滑块」，保留 1.5× 和 2×，再开启「音乐视频加载时使用 1×」。
-2. 在「播放器 → 播放选项」确认「记住播放器速度」和「[为每个频道分别记住播放速度](FUNCTIONS.md#player-speed-button-save)」都已开启。
+2. 在「播放器 → 播放选项」确认「记住播放器速度」和「[为每个频道分别记住播放速度](https://youtweak.org/functions/zh.html#player-speed-button-save)」都已开启。
 3. 分别打开两个频道的视频，用扩展的倍速按钮选好速度。以后再看同一频道的视频，只要能识别频道，扩展就会恢复上次的速度。
 
 [![调速控件的效果预览、常用倍速、音乐视频原速选项和倍速滑块](images/player.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.playbackSpeed.tips.controls)
@@ -95,18 +95,18 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 | 想做什么               | 可以这样设置                                                                                                                                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 优先看 4K              | 在「播放器 → 播放选项」开启[自动切换画质](FUNCTIONS.md#player-quality-auto-switch)，首选画质设为「4K (2160p)」。没有 4K 时，扩展会选择低于 4K 的最高可用画质。                                         |
-| 精细调速               | 从 0.25× 到 10× 的[倍速档位](FUNCTIONS.md#player-speed-button-show)中挑出常用倍速。启用滑块并保留至少两档，即可拖动滑块或滚动滚轮，在选定的最低和最高倍速之间微调。                                    |
-| 看清教程里的小字       | 开启滚轮缩放后，在画面中央用滚轮[放大画面](FUNCTIONS.md#player-video-zoom-wheel)，最高 4 倍，拖动即可查看局部。需要做笔记时，用[截图按钮](FUNCTIONS.md#player-function-buttons-screenshot)截取当前帧。 |
-| 边看视频边翻评论       | 滚过播放器后，视频缩成[悬浮小窗](FUNCTIONS.md#player-mini-player-scroll)。拖动小窗改变位置，拖动任一角调整大小，点击返回按钮回到主播放器。                                                             |
-| 减少视频间的音量落差   | 开启[音量均衡](FUNCTIONS.md#player-volume-balance)。如果 YouTube 没有提供响度信息且本地没有缓存，扩展会额外加载完整音轨进行分析。                                                                      |
-| 单独调整音量           | [音量增强](FUNCTIONS.md#player-volume-booster-gain)最高支持 5× 增益。允许[音量衰减](FUNCTIONS.md#player-volume-reduction)后，还能用滚轮把增益降到 0.25×。                                              |
-| 让控制栏更顺手         | 添加[旋转、镜像和页内全屏](FUNCTIONS.md#player-function-buttons)等按钮，按需折叠，或隐藏不常用的[原生按钮](FUNCTIONS.md#player-button-display-native)。                                                |
-| 隐藏控制栏后仍能看进度 | 在[画面显示](FUNCTIONS.md#player-ui)里单独开启底部进度条、角落时间、实时网速和流量估算。还可以让片尾推荐半透明，减少遮挡。                                                                             |
+| 优先看 4K              | 在「播放器 → 播放选项」开启[自动切换画质](https://youtweak.org/functions/zh.html#player-quality-auto-switch)，首选画质设为「4K (2160p)」。没有 4K 时，扩展会选择低于 4K 的最高可用画质。                                         |
+| 精细调速               | 从 0.25× 到 10× 的[倍速档位](https://youtweak.org/functions/zh.html#player-speed-button-show)中挑出常用倍速。启用滑块并保留至少两档，即可拖动滑块或滚动滚轮，在选定的最低和最高倍速之间微调。                                    |
+| 看清教程里的小字       | 开启滚轮缩放后，在画面中央用滚轮[放大画面](https://youtweak.org/functions/zh.html#player-video-zoom-wheel)，最高 4 倍，拖动即可查看局部。需要做笔记时，用[截图按钮](https://youtweak.org/functions/zh.html#player-function-buttons-screenshot)截取当前帧。 |
+| 边看视频边翻评论       | 滚过播放器后，视频缩成[悬浮小窗](https://youtweak.org/functions/zh.html#player-mini-player-scroll)。拖动小窗改变位置，拖动任一角调整大小，点击返回按钮回到主播放器。                                                             |
+| 减少视频间的音量落差   | 开启[音量均衡](https://youtweak.org/functions/zh.html#player-volume-balance)。如果 YouTube 没有提供响度信息且本地没有缓存，扩展会额外加载完整音轨进行分析。                                                                      |
+| 单独调整音量           | [音量增强](https://youtweak.org/functions/zh.html#player-volume-booster-gain)最高支持 5× 增益。允许[音量衰减](https://youtweak.org/functions/zh.html#player-volume-reduction)后，还能用滚轮把增益降到 0.25×。                                              |
+| 让控制栏更顺手         | 添加[旋转、镜像和页内全屏](https://youtweak.org/functions/zh.html#player-function-buttons)等按钮，按需折叠，或隐藏不常用的[原生按钮](https://youtweak.org/functions/zh.html#player-button-display-native)。                                                |
+| 隐藏控制栏后仍能看进度 | 在[画面显示](https://youtweak.org/functions/zh.html#player-ui)里单独开启底部进度条、角落时间、实时网速和流量估算。还可以让片尾推荐半透明，减少遮挡。                                                                             |
 
-在「其他 → [快捷键](FUNCTIONS.md#other-shortcuts-custom)」里，可以给长按临时加速、快进指定秒数、逐帧查看、截图、复制带时间的视频链接等操作绑定单键或组合键。录制时会提示按键冲突，在搜索框或评论框里打字时会自动跳过。
+在「其他 → [快捷键](https://youtweak.org/functions/zh.html#other-shortcuts-custom)」里，可以给长按临时加速、快进指定秒数、逐帧查看、截图、复制带时间的视频链接等操作绑定单键或组合键。录制时会提示按键冲突，在搜索框或评论框里打字时会自动跳过。
 
-设置面板里带有[效果预览](FUNCTIONS.md#settings-preview)的选项可以边调边看。想对照正在播放的视频，还可以[在独立窗口打开面板](FUNCTIONS.md#settings-window)。
+设置面板里带有[效果预览](https://youtweak.org/functions/zh.html#settings-preview)的选项可以边调边看。想对照正在播放的视频，还可以[在独立窗口打开面板](https://youtweak.org/functions/zh.html#settings-window)。
 
 </details>
 
@@ -117,35 +117,35 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 如果视频已有中文字幕，可以开启「优先使用视频自带的字幕」，缺少时再自动翻译。视频至少要有一条可用字幕，YouTube 自动生成的字幕也能用。
 
-开启双语翻译后，在「播放器 → [字幕样式](FUNCTIONS.md#player-subtitle-style)」打开「字幕美化」。想让两行字幕大小不同，请切到「副字幕」，关闭「跟随主字幕样式」，再单独设置字号。带有特殊排版的字幕会保留原有样式。
+开启双语翻译后，在「播放器 → [字幕样式](https://youtweak.org/functions/zh.html#player-subtitle-style)」打开「字幕美化」。想让两行字幕大小不同，请切到「副字幕」，关闭「跟随主字幕样式」，再单独设置字号。带有特殊排版的字幕会保留原有样式。
 
 [![字幕样式面板内置的双语预览、主副字幕切换和样式预设](images/translation.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.subtitles.style.title)
 
-- 在[高级模式](FUNCTIONS.md#player-subtitle-mode)下，可以给**主、副字幕分别设置语言优先级**，选用原文或自动翻译。启用播放器里的字幕面板按钮后，还能切换来源、交换上下位置。
-- 扩展可以[按频道记住字幕开关](FUNCTIONS.md#player-subtitle-save-status)，也可以[按视频记住手动选择的字幕语言](FUNCTIONS.md#player-subtitle-save-language)。为一节课手动选过的字幕语言，不会改变其他视频的语言偏好。
-- 视频列表标题、播放页标题、简介、摘要和评论可以[分别开启翻译](FUNCTIONS.md#translate)。在「翻译 → 评论」里，可以让**译文逐行显示在原文下方**，熟悉的语言可以[跳过自动翻译](FUNCTIONS.md#translate-settings-never-translate)。
+- 在[高级模式](https://youtweak.org/functions/zh.html#player-subtitle-mode)下，可以给**主、副字幕分别设置语言优先级**，选用原文或自动翻译。启用播放器里的字幕面板按钮后，还能切换来源、交换上下位置。
+- 扩展可以[按频道记住字幕开关](https://youtweak.org/functions/zh.html#player-subtitle-save-status)，也可以[按视频记住手动选择的字幕语言](https://youtweak.org/functions/zh.html#player-subtitle-save-language)。为一节课手动选过的字幕语言，不会改变其他视频的语言偏好。
+- 视频列表标题、播放页标题、简介、摘要和评论可以[分别开启翻译](https://youtweak.org/functions/zh.html#translate)。在「翻译 → 评论」里，可以让**译文逐行显示在原文下方**，熟悉的语言可以[跳过自动翻译](https://youtweak.org/functions/zh.html#translate-settings-never-translate)。
 
 </details>
 
 <details>
 <summary><strong>推荐、评论与 Shorts</strong>　按频道或关键词过滤内容，选择在哪里隐藏 Shorts</summary>
 
-- 在「其他 → [内容过滤](FUNCTIONS.md#other-filter-rules)」里，按频道或标题关键词隐藏视频，按用户名或关键词隐藏评论。追剧时可以暂时过滤剧名，追完再停用这条规则。关键词匹配原文，点击隐藏提示可以临时展开评论。
+- 在「其他 → [内容过滤](https://youtweak.org/functions/zh.html#other-filter-rules)」里，按频道或标题关键词隐藏视频，按用户名或关键词隐藏评论。追剧时可以暂时过滤剧名，追完再停用这条规则。关键词匹配原文，点击隐藏提示可以临时展开评论。
 - **从视频或评论菜单直接屏蔽频道或用户**，误操作时可以就地撤销。过滤只改变你看到的页面，不会删除评论或拉黑对方。
-- 在账号名旁[显示频道昵称](FUNCTIONS.md#other-comment-nickname)，[自动展开长评论](FUNCTIONS.md#other-comment-auto-more)，读长文时少点几次「展开」。
-- **Shorts** 在首页与搜索结果中的推荐、播放页推荐和侧边栏入口可以[分开隐藏](FUNCTIONS.md#other-shorts)。喜欢看短视频，也可以在[桌面版 Shorts](FUNCTIONS.md#other-shorts-controls) 里使用倍速、截图、旋转、镜像、音量增强和快捷键，把字幕移到底部。
-- 保存视频时，可以在同一个窗口里[连续勾选多个播放列表](FUNCTIONS.md#other-multi-save)。
+- 在账号名旁[显示频道昵称](https://youtweak.org/functions/zh.html#other-comment-nickname)，[自动展开长评论](https://youtweak.org/functions/zh.html#other-comment-auto-more)，读长文时少点几次「展开」。
+- **Shorts** 在首页与搜索结果中的推荐、播放页推荐和侧边栏入口可以[分开隐藏](https://youtweak.org/functions/zh.html#other-shorts)。喜欢看短视频，也可以在[桌面版 Shorts](https://youtweak.org/functions/zh.html#other-shorts-controls) 里使用倍速、截图、旋转、镜像、音量增强和快捷键，把字幕移到底部。
+- 保存视频时，可以在同一个窗口里[连续勾选多个播放列表](https://youtweak.org/functions/zh.html#other-multi-save)。
 
 </details>
 
 <details>
 <summary><strong>YouTube Music</strong>　单独记住倍速和音量，对照双语歌词练歌</summary>
 
-打开「播放器 → 播放选项」，向下滚动到 [YouTube Music](FUNCTIONS.md#player-music-controls)。这一组开关默认关闭。开启「显示倍速控件」后，就能在 [YouTube Music](https://music.youtube.com/) 的播放栏里调速。
+打开「播放器 → 播放选项」，向下滚动到 [YouTube Music](https://youtweak.org/functions/zh.html#player-music-controls)。这一组开关默认关闭。开启「显示倍速控件」后，就能在 [YouTube Music](https://music.youtube.com/) 的播放栏里调速。
 
 [![播放选项中的 YouTube Music 分组，包含倍速、音调、音量和增益记忆](images/music.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.playbackOptions&target=music-playback)
 
-- **练歌**时，想放慢速度又保持原调，可以在设置里显示音调按钮，让播放栏里的[音调跟随倍速](FUNCTIONS.md#player-speed-pitch)保持关闭。打开跟随后，音调会随速度升降。
+- **练歌**时，想放慢速度又保持原调，可以在设置里显示音调按钮，让播放栏里的[音调跟随倍速](https://youtweak.org/functions/zh.html#player-speed-pitch)保持关闭。打开跟随后，音调会随速度升降。
 - **听歌**时，开启「在音量控件上滚动调节音量」即可用滚轮微调。倍速、音量和增益倍率可以分别记住，这些数值保存在当前浏览器的 YouTube Music 网站数据中。
 - **看歌词**时，在「翻译 → 播放页」开启「翻译歌词」。曲目提供歌词时，可以对照原文阅读译文，也可以在「洞察」里复制或导出歌词。
 - **找歌**时，可以翻译列表标题、过滤不想看的内容，也可以在评论区查看昵称和译文。
@@ -161,11 +161,11 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 [![官网示例视频的画质列表，列出分辨率、编码、帧率、HDR 和码率](images/insights.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=insights&panel=videoFormats)
 
-- 查看[视频编码、帧率、HDR 和码率](FUNCTIONS.md#insights-video-formats)，对照[音频格式](FUNCTIONS.md#insights-audio-formats)、采样率、声道和[不同语言的音轨](FUNCTIONS.md#insights-audio-tracks)。
-- 查看[播放限制](FUNCTIONS.md#insights-restrictions)和[地区可用性](FUNCTIONS.md#insights-regions)，分批对比不同语言下的[封面、标题与简介](FUNCTIONS.md#insights-language-versions)。这些信息不会改变视频的访问权限。
-- 排查问题时，可以[查找、复制或下载原始 JSON](FUNCTIONS.md#insights-raw)，对比当前页面和匿名访问的播放器、观看页数据。分享前请检查个人信息和临时链接。
+- 查看[视频编码、帧率、HDR 和码率](https://youtweak.org/functions/zh.html#insights-video-formats)，对照[音频格式](https://youtweak.org/functions/zh.html#insights-audio-formats)、采样率、声道和[不同语言的音轨](https://youtweak.org/functions/zh.html#insights-audio-tracks)。
+- 查看[播放限制](https://youtweak.org/functions/zh.html#insights-restrictions)和[地区可用性](https://youtweak.org/functions/zh.html#insights-regions)，分批对比不同语言下的[封面、标题与简介](https://youtweak.org/functions/zh.html#insights-language-versions)。这些信息不会改变视频的访问权限。
+- 排查问题时，可以[查找、复制或下载原始 JSON](https://youtweak.org/functions/zh.html#insights-raw)，对比当前页面和匿名访问的播放器、观看页数据。分享前请检查个人信息和临时链接。
 
-**想把字幕导入剪辑软件？** 在「洞察 → [字幕](FUNCTIONS.md#insights-subtitles-export)」中，点击所需字幕右侧的下载图标。选择翻译方式和 SRT 或 VTT 格式，点击「下载」保留时间轴。「复制文本」只复制纯文本，不含时间戳。
+**想把字幕导入剪辑软件？** 在「洞察 → [字幕](https://youtweak.org/functions/zh.html#insights-subtitles-export)」中，点击所需字幕右侧的下载图标。选择翻译方式和 SRT 或 VTT 格式，点击「下载」保留时间轴。「复制文本」只复制纯文本，不含时间戳。
 
 [![从官网示例视频打开的导出字幕窗口，当前选择仅原文和 SRT](images/export.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=insights&panel=subtitles)
 
@@ -183,14 +183,14 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 <details>
 <summary><strong>外观、小组件与配置</strong>　自定义界面和频谱样式，备份设置、倍速与字幕记忆</summary>
 
-在「其他 → [小组件](FUNCTIONS.md#other-widgets)」中，点击「音频可视化」可以挑选频谱样式、配色和显示方向，也能限制为只在音乐视频中启用。另一个实验性小组件是跟随播放打拍的节拍器。
+在「其他 → [小组件](https://youtweak.org/functions/zh.html#other-widgets)」中，点击「音频可视化」可以挑选频谱样式、配色和显示方向，也能限制为只在音乐视频中启用。另一个实验性小组件是跟随播放打拍的节拍器。
 
 [![音频可视化设置，包含频谱样式、配色、频谱方向和最大高度](images/spectrum.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.widgets.title&target=other.widgets.club)
 
-- **长时间播放**时，扩展可以帮你处理 YouTube 弹出的[「视频已暂停，继续播放？」提示](FUNCTIONS.md#player-other-nonstop)。
-- 在「其他 → [外观](FUNCTIONS.md#other-appearance)」里，可以更改 Logo 旁的地区标识，或仅将 Logo 换成 Premium 样式。还可以为 YouTube 和 YouTube Music 分别开关[自定义 CSS](FUNCTIONS.md#other-custom-css-inject)。
-- **灰度测试开关**可以[对比当前页面与匿名访客的实验配置](FUNCTIONS.md#other-experiments-flags)。修改后如果页面异常，可在「通用 → 配置管理」重置当前站点的实验设置。
-- **换浏览器或备份**时，在「通用 → 配置管理」[导出 JSON](FUNCTIONS.md#general-config-export)。要带走倍速和字幕记忆，请勾选「同时导出云端与本地记忆」。[导入前](FUNCTIONS.md#general-config-import)可以预览改动数量，确认导入的记忆会替换对应的旧记录。
+- **长时间播放**时，扩展可以帮你处理 YouTube 弹出的[「视频已暂停，继续播放？」提示](https://youtweak.org/functions/zh.html#player-other-nonstop)。
+- 在「其他 → [外观](https://youtweak.org/functions/zh.html#other-appearance)」里，可以更改 Logo 旁的地区标识，或仅将 Logo 换成 Premium 样式。还可以为 YouTube 和 YouTube Music 分别开关[自定义 CSS](https://youtweak.org/functions/zh.html#other-custom-css-inject)。
+- **灰度测试开关**可以[对比当前页面与匿名访客的实验配置](https://youtweak.org/functions/zh.html#other-experiments-flags)。修改后如果页面异常，可在「通用 → 配置管理」重置当前站点的实验设置。
+- **换浏览器或备份**时，在「通用 → 配置管理」[导出 JSON](https://youtweak.org/functions/zh.html#general-config-export)。要带走倍速和字幕记忆，请勾选「同时导出云端与本地记忆」。[导入前](https://youtweak.org/functions/zh.html#general-config-import)可以预览改动数量，确认导入的记忆会替换对应的旧记录。
 
 </details>
 
@@ -201,14 +201,14 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 - **使用情况统计默认关闭**。主动开启后，可以只分享随机统计 ID、扩展版本、浏览器、系统和界面语言等基础信息，也可以额外分享经过筛选的功能配置。统计不包含观看记录、视频 ID、账号、播放记忆、过滤词或自定义 CSS 原文。
 - 在提供统计选项的版本中，打开「通用 → 使用情况统计」可**预览发送内容或随时退出**。隐私浏览时不发送统计。统计请求只发往 `analytics.youtweak.org`，单独屏蔽该域名不会影响扩展功能。
 
-[查看完整隐私政策、权限用途与网络请求说明](help/apple-privacy.md)
+[查看完整隐私政策、权限用途与网络请求说明](https://youtweak.org/privacy/zh.html)
 
 ## 反馈与参与
 
 YouTube 会分批调整页面，同一功能在不同账号或浏览器上可能表现不同。遇到问题时，可以先[搜索已有 Issue](https://github.com/dark495x/YouTweak/issues)，再[报告问题或提出建议](https://github.com/dark495x/YouTweak/issues/new/choose)。请附上浏览器和扩展版本、相关设置和复现步骤，截图中请遮住个人信息。
 
 - 在 [Telegram 讨论组](https://t.me/YouTubeTweak) 交流用法，或通过[发布频道](https://t.me/YTTweak)关注各商店更新进度。
-- 在 [GitHub Releases](https://github.com/dark495x/YouTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](CHANGELOG.md)。
+- 在 [GitHub Releases](https://github.com/dark495x/YouTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](https://youtweak.org/changelog/zh.html)。
 - 可以从[界面语言文件](../../src/assets/i18n)开始改进翻译，也欢迎向[项目仓库](https://github.com/dark495x/YouTweak)提交代码、文档或使用建议。
 
 ### 本地开发

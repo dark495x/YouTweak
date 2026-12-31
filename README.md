@@ -20,13 +20,13 @@
 
 <p align="center">
   <strong><a href="https://youtweak.org/demo/?lang=en-US">Try the interactive demo</a></strong> ·
-  <a href="FUNCTIONS.md">Feature guide</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="docs/en/help/apple-privacy.md">Privacy</a> ·
+  <a href="https://youtweak.org/functions/">Feature guide</a> ·
+  <a href="https://youtweak.org/changelog/">Changelog</a> ·
+  <a href="https://youtweak.org/privacy/">Privacy</a> ·
   <a href="https://github.com/dark495x/YouTweak/issues">Feedback</a>
 </p>
 
-Choose your browser above, install the extension, and reload any open YouTube tabs. On desktop, open YouTweak from the browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
+Choose your browser above, install the extension, and reload any open YouTube tabs. On desktop, open YouTweak from the browser toolbar. To change the [interface language](https://youtweak.org/functions/#general-language-switch), go to **General → Preferences**.
 
 The interactive demo uses sample data. **Changes only apply inside the demo.**
 
@@ -37,7 +37,7 @@ The interactive demo uses sample data. **Changes only apply inside the demo.**
 
 Android requires YouTweak 3.3.0 or later. If the store still lists an older version, check back after the update.
 
-Firefox for Android stores YouTweak settings and playback preferences on this device only. To move them to another device, [export your settings](FUNCTIONS.md#general-config-export) and import them there.
+Firefox for Android stores YouTweak settings and playback preferences on this device only. To move them to another device, [export your settings](https://youtweak.org/functions/#general-config-export) and import them there.
 
 1. In Firefox for Android, open [YouTweak on Firefox Add-ons](https://addons.mozilla.org/android/addon/youtube-tweak/). Tap **Add to Firefox**, review the permissions and tap **Add**.
 2. Open or reload [YouTube](https://m.youtube.com/) in Firefox. Tap **⋮ → Extensions → YouTweak** to open settings.
@@ -78,25 +78,25 @@ Open **Other → Rollback**. If the description has moved to the side, turn on *
 
 [![Rollback preview with the description below the player, compact recommendations and the classic sidebar enabled](docs/en/images/rollback.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.rollback.title)
 
-The [four layout switches](FUNCTIONS.md#other-rollback) work independently. The dates next to the switches identify the YouTube redesigns they address. The result can vary with your window size and the layout YouTube serves to your account.
+The [four layout switches](https://youtweak.org/functions/#other-rollback) work independently. The dates next to the switches identify the YouTube redesigns they address. The result can vary with your window size and the layout YouTube serves to your account.
 
-On **Home**, open **Other → Videos per row**, turn on **Lock number of videos per row**, and drag the slider. Try six on a wide screen or three for larger thumbnails. You can [choose from 1 to 15](FUNCTIONS.md#other-home-video-per-row), subject to the available width.
+On **Home**, open **Other → Videos per row**, turn on **Lock number of videos per row**, and drag the slider. Try six on a wide screen or three for larger thumbnails. You can [choose from 1 to 15](https://youtweak.org/functions/#other-home-video-per-row), subject to the available width.
 
 [![Home page preview showing six video thumbnails per row and the slider set to 6](docs/en/images/home.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.index.title)
 
-You can also [save a video to several playlists](FUNCTIONS.md#other-multi-save) in one visit to the Save dialog.
+You can also [save a video to several playlists](https://youtweak.org/functions/#other-multi-save) in one visit to the Save dialog.
 
 </details>
 
 <details>
 <summary><strong>Feeds, comments, and Shorts</strong> · Filter spoilers, hide channels, and choose where Shorts appear</summary>
 
-Open **Other → [Content filters](FUNCTIONS.md#other-filter-rules)** and select **Add rule**. Enter the show’s name under **Video · Title keyword**, then add it under **Comment · Keyword**. Matching ignores case and checks the original text before translation. Pause the rules when you catch up.
+Open **Other → [Content filters](https://youtweak.org/functions/#other-filter-rules)** and select **Add rule**. Enter the show’s name under **Video · Title keyword**, then add it under **Comment · Keyword**. Matching ignores case and checks the original text before translation. Pause the rules when you catch up.
 
 - **Channels and commenters.** Hide a channel or an author from a video or comment menu. Choose **Undo** if you change your mind. Filters affect your view only. You can reveal a hidden comment temporarily.
-- **Long threads.** [Show channel names](FUNCTIONS.md#other-comment-nickname) beside handles and [expand long comments](FUNCTIONS.md#other-comment-auto-more) automatically.
-- **Shorts.** [Control three placements independently](FUNCTIONS.md#other-shorts) — Home and search results, recommendations beside the player, and the sidebar shortcut. If you watch [desktop Shorts](FUNCTIONS.md#other-shorts-controls), you can move captions to the bottom and use speed controls, screenshots, rotation, mirroring, and volume boost.
-- **Other distractions.** [Hide product recommendations and rating surveys](FUNCTIONS.md#other-anti-ad) without changing your content filters.
+- **Long threads.** [Show channel names](https://youtweak.org/functions/#other-comment-nickname) beside handles and [expand long comments](https://youtweak.org/functions/#other-comment-auto-more) automatically.
+- **Shorts.** [Control three placements independently](https://youtweak.org/functions/#other-shorts) — Home and search results, recommendations beside the player, and the sidebar shortcut. If you watch [desktop Shorts](https://youtweak.org/functions/#other-shorts-controls), you can move captions to the bottom and use speed controls, screenshots, rotation, mirroring, and volume boost.
+- **Other distractions.** [Hide product recommendations and rating surveys](https://youtweak.org/functions/#other-anti-ad) without changing your content filters.
 
 </details>
 
@@ -105,7 +105,7 @@ Open **Other → [Content filters](FUNCTIONS.md#other-filter-rules)** and select
 
 1. In **Player → Speed controls**, turn on **Show speed buttons/speed slider**. Pick your presets. Enable **Start music videos at 1× speed** to override saved speeds for videos YouTube classifies as music.
 2. In **Player → Playback**, check that **Remember playback speed** and **Remember playback speed per channel** are both on.
-3. Open a video and use the extension’s buttons or slider to set the speed. The next time it recognizes that channel, the extension [restores your choice](FUNCTIONS.md#player-speed-button-save).
+3. Open a video and use the extension’s buttons or slider to set the speed. The next time it recognizes that channel, the extension [restores your choice](https://youtweak.org/functions/#player-speed-button-save).
 
 [![Speed controls with four presets, the music video override and the speed slider enabled](docs/en/images/player.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls)
 
@@ -113,14 +113,14 @@ YouTube’s speed menu and keyboard shortcuts also update your saved speed, even
 
 | To do this                           | Try this                                                                                                                                                                                                                                 |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start in 4K                          | Set [preferred quality](FUNCTIONS.md#player-quality-auto-switch) to **4K (2160p)** and enable automatic switching. If 4K is unavailable, the extension picks the highest lower quality.                                                  |
-| Fine-tune speed                      | Choose [presets from 0.25× to 10×](FUNCTIONS.md#player-speed-button-show). With at least two selected, drag the slider between them or adjust the wheel step.                                                                            |
-| Read small code or diagrams          | Enable [mouse wheel zoom](FUNCTIONS.md#player-video-zoom-wheel) to magnify the video up to 4×. Drag to pan. [Capture a frame](FUNCTIONS.md#player-function-buttons-screenshot) for your notes.                                           |
-| Keep watching while reading comments | Scroll past the video to open the [floating mini-player](FUNCTIONS.md#player-mini-player-scroll). It’s on by default. Drag it to move it or resize it from a corner.                                                                     |
-| Make quiet videos audible            | Use [volume boost](FUNCTIONS.md#player-volume-booster-gain) for up to 5× gain. [Normalization](FUNCTIONS.md#player-volume-balance) can reduce jumps between videos. It may fetch the full audio track if loudness data is missing.       |
-| Simplify the controls                | [Hide built-in buttons](FUNCTIONS.md#player-button-display-native), add [rotate, mirror, or in-page fullscreen](FUNCTIONS.md#player-function-buttons), and keep a [progress bar](FUNCTIONS.md#player-ui) visible when the controls fade. |
+| Start in 4K                          | Set [preferred quality](https://youtweak.org/functions/#player-quality-auto-switch) to **4K (2160p)** and enable automatic switching. If 4K is unavailable, the extension picks the highest lower quality.                                                  |
+| Fine-tune speed                      | Choose [presets from 0.25× to 10×](https://youtweak.org/functions/#player-speed-button-show). With at least two selected, drag the slider between them or adjust the wheel step.                                                                            |
+| Read small code or diagrams          | Enable [mouse wheel zoom](https://youtweak.org/functions/#player-video-zoom-wheel) to magnify the video up to 4×. Drag to pan. [Capture a frame](https://youtweak.org/functions/#player-function-buttons-screenshot) for your notes.                                           |
+| Keep watching while reading comments | Scroll past the video to open the [floating mini-player](https://youtweak.org/functions/#player-mini-player-scroll). It’s on by default. Drag it to move it or resize it from a corner.                                                                     |
+| Make quiet videos audible            | Use [volume boost](https://youtweak.org/functions/#player-volume-booster-gain) for up to 5× gain. [Normalization](https://youtweak.org/functions/#player-volume-balance) can reduce jumps between videos. It may fetch the full audio track if loudness data is missing.       |
+| Simplify the controls                | [Hide built-in buttons](https://youtweak.org/functions/#player-button-display-native), add [rotate, mirror, or in-page fullscreen](https://youtweak.org/functions/#player-function-buttons), and keep a [progress bar](https://youtweak.org/functions/#player-ui) visible when the controls fade. |
 
-Under **Other → [Shortcuts](FUNCTIONS.md#other-shortcuts-custom)**, assign keys to hold for a temporary speed boost, step through frames, skip a set number of seconds, or copy a timestamped link. The recorder flags conflicts and single-key shortcuts stay out of the way while you type in search or comments.
+Under **Other → [Shortcuts](https://youtweak.org/functions/#other-shortcuts-custom)**, assign keys to hold for a temporary speed boost, step through frames, skip a set number of seconds, or copy a timestamped link. The recorder flags conflicts and single-key shortcuts stay out of the way while you type in search or comments.
 
 </details>
 
@@ -133,20 +133,20 @@ Under **Other → [Shortcuts](FUNCTIONS.md#other-shortcuts-custom)**, assign key
 2. Set **Target language** to English. Turn on **Prefer subtitles provided with the video** to use an existing English track when available.
 3. Turn on Spanish captions in the player. The video needs at least one caption track. Auto-generated captions work too.
 
-With bilingual translation on, open **Player → [Subtitle style](FUNCTIONS.md#player-subtitle-style)** and enable styling. To make the translation easier to distinguish, open **Secondary subtitles**, turn off **Match primary style**, and change the size or color. Captions with custom layouts keep their original styling.
+With bilingual translation on, open **Player → [Subtitle style](https://youtweak.org/functions/#player-subtitle-style)** and enable styling. To make the translation easier to distinguish, open **Secondary subtitles**, turn off **Match primary style**, and change the size or color. Captions with custom layouts keep their original styling.
 
 [![Subtitle style preview with two lines of captions, separate primary and secondary tabs, and style presets](docs/en/images/translation.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.subtitles.style.title)
 
-- **Watch in several languages.** In [Advanced mode](FUNCTIONS.md#player-subtitle-mode), rank languages separately for each line. Use the optional subtitle panel in the player to switch sources or swap the rows.
-- **Pick up where you left off.** Remember [whether captions are on by channel](FUNCTIONS.md#player-subtitle-save-status) and [which language you picked for a specific video](FUNCTIONS.md#player-subtitle-save-language).
-- **Read the discussion.** Show [translated comments line by line](FUNCTIONS.md#translate-comment-line-by-line) beneath the original. Translate [titles, descriptions, and summaries](FUNCTIONS.md#translate) separately and [skip languages you already read](FUNCTIONS.md#translate-settings-never-translate).
+- **Watch in several languages.** In [Advanced mode](https://youtweak.org/functions/#player-subtitle-mode), rank languages separately for each line. Use the optional subtitle panel in the player to switch sources or swap the rows.
+- **Pick up where you left off.** Remember [whether captions are on by channel](https://youtweak.org/functions/#player-subtitle-save-status) and [which language you picked for a specific video](https://youtweak.org/functions/#player-subtitle-save-language).
+- **Read the discussion.** Show [translated comments line by line](https://youtweak.org/functions/#translate-comment-line-by-line) beneath the original. Translate [titles, descriptions, and summaries](https://youtweak.org/functions/#translate) separately and [skip languages you already read](https://youtweak.org/functions/#translate-settings-never-translate).
 
 </details>
 
 <details>
 <summary><strong>Insights and subtitle export</strong> · Save a transcript, compare codecs, and check audio tracks</summary>
 
-**Need a transcript for your notes?** Open a video, go to **Insights → [Subtitles](FUNCTIONS.md#insights-subtitles-export)**, and click the download icon beside a track. Choose **Copy text** for plain text without timestamps. To keep the timing, select **SRT** or **VTT** and choose **Download**.
+**Need a transcript for your notes?** Open a video, go to **Insights → [Subtitles](https://youtweak.org/functions/#insights-subtitles-export)**, and click the download icon beside a track. Choose **Copy text** for plain text without timestamps. To keep the timing, select **SRT** or **VTT** and choose **Download**.
 
 [![Export subtitles dialog for an English track, with Original only and SRT selected, plus Copy text and Download buttons](docs/en/images/export.webp)](https://youtweak.org/demo/?lang=en-US&tab=insights&panel=subtitles)
 
@@ -159,24 +159,24 @@ With bilingual translation on, open **Player → [Subtitle style](FUNCTIONS.md#p
 
 Translation options appear when the track supports translation and there’s a target language available. All five formats support a single language, either the original or the translation. Choose **SRT**, **VTT**, or **TXT** for both languages in one file.
 
-**Curious why two quality options look different?** In **Insights → [Video qualities](FUNCTIONS.md#insights-video-formats)**, compare resolution, codec, frame rate, HDR, and bitrate. In the sample below, 2160p uses VP9 at 60 fps and 1080p uses H.264 at 30 fps.
+**Curious why two quality options look different?** In **Insights → [Video qualities](https://youtweak.org/functions/#insights-video-formats)**, compare resolution, codec, frame rate, HDR, and bitrate. In the sample below, 2160p uses VP9 at 60 fps and 1080p uses H.264 at 30 fps.
 
 [![Video qualities for the demo clip, comparing 2160p, 1080p and 720p with the playing format expanded](docs/en/images/insights.webp)](https://youtweak.org/demo/?lang=en-US&tab=insights&panel=videoFormats)
 
-- Compare [audio formats](FUNCTIONS.md#insights-audio-formats) and see which [audio tracks](FUNCTIONS.md#insights-audio-tracks) are available in other languages.
-- Check [regional availability](FUNCTIONS.md#insights-regions) and [playback restrictions](FUNCTIONS.md#insights-restrictions). These views leave access restrictions in place.
-- Compare [localized thumbnails, titles, and descriptions](FUNCTIONS.md#insights-language-versions) across interface languages. For debugging, inspect [raw player and watch page data](FUNCTIONS.md#insights-raw). Remove personal details and temporary URLs before sharing.
+- Compare [audio formats](https://youtweak.org/functions/#insights-audio-formats) and see which [audio tracks](https://youtweak.org/functions/#insights-audio-tracks) are available in other languages.
+- Check [regional availability](https://youtweak.org/functions/#insights-regions) and [playback restrictions](https://youtweak.org/functions/#insights-restrictions). These views leave access restrictions in place.
+- Compare [localized thumbnails, titles, and descriptions](https://youtweak.org/functions/#insights-language-versions) across interface languages. For debugging, inspect [raw player and watch page data](https://youtweak.org/functions/#insights-raw). Remove personal details and temporary URLs before sharing.
 
 </details>
 
 <details>
 <summary><strong>YouTube Music</strong> · Practice at a slower tempo and follow translated lyrics</summary>
 
-In **Player → Playback**, scroll down to [YouTube Music](FUNCTIONS.md#player-music-controls). These options are off by default. Turn on **Show playback speed**. The speed control appears in the playback bar on [YouTube Music](https://music.youtube.com/).
+In **Player → Playback**, scroll down to [YouTube Music](https://youtweak.org/functions/#player-music-controls). These options are off by default. Turn on **Show playback speed**. The speed control appears in the playback bar on [YouTube Music](https://music.youtube.com/).
 
 [![YouTube Music settings with speed controls, volume adjustment by mouse wheel, and separate speed and volume memory](docs/en/images/music.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.playbackOptions&target=music-playback)
 
-- **Practice a tricky passage.** Enable **Show “Pitch follows playback speed” button** to add the [pitch toggle](FUNCTIONS.md#player-speed-pitch) to the playback bar. Leave the toggle off to slow down a song in its original key.
+- **Practice a tricky passage.** Enable **Show “Pitch follows playback speed” button** to add the [pitch toggle](https://youtweak.org/functions/#player-speed-pitch) to the playback bar. Leave the toggle off to slow down a song in its original key.
 - **Keep your listening settings.** Enable **Adjust volume with the mouse wheel** for fine control. You can save speed, volume, and gain independently. These values stay in YouTube Music’s local site storage in this browser.
 - **Follow the lyrics.** Enable **Translate → Watch page → Translate lyrics**. When lyrics are available, read the translation alongside the original or copy and export lyrics from Insights.
 
@@ -185,14 +185,14 @@ In **Player → Playback**, scroll down to [YouTube Music](FUNCTIONS.md#player-m
 <details>
 <summary><strong>Appearance, widgets, and backups</strong> · Customize each site and take your settings to another browser</summary>
 
-In **Other → [Widgets](FUNCTIONS.md#other-widgets)**, open **Audio Visualizer** and pick a spectrum style, palette, and direction. You can limit it to music videos. An experimental metronome can also mark the beat as you listen.
+In **Other → [Widgets](https://youtweak.org/functions/#other-widgets)**, open **Audio Visualizer** and pick a spectrum style, palette, and direction. You can limit it to music videos. An experimental metronome can also mark the beat as you listen.
 
 [![Audio Visualizer with four spectrum styles, color palettes, direction and maximum height controls](docs/en/images/spectrum.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.widgets.title&target=other.widgets.club)
 
-- **Long playlists.** Let the extension handle the [“Video paused. Continue watching?” prompt](FUNCTIONS.md#player-other-nonstop).
-- **Appearance.** Change the [region label beside the logo](FUNCTIONS.md#other-appearance-logo-country-code) or enable [custom CSS](FUNCTIONS.md#other-custom-css-inject) separately for YouTube and YouTube Music.
-- **Layout experiments.** Compare [experiment flags](FUNCTIONS.md#other-experiments-flags) for your page and a signed-out visitor. If a change breaks the layout, [reset the experiment settings](FUNCTIONS.md#general-config-reset-experiments) for that site.
-- **Moving browsers.** Go to **General → Manage settings → [Export settings](FUNCTIONS.md#general-config-export)** and save a JSON file. Select **Include cloud and local memory** to take channel speeds and subtitle choices with you. [Review the import](FUNCTIONS.md#general-config-import) before replacing saved preferences.
+- **Long playlists.** Let the extension handle the [“Video paused. Continue watching?” prompt](https://youtweak.org/functions/#player-other-nonstop).
+- **Appearance.** Change the [region label beside the logo](https://youtweak.org/functions/#other-appearance-logo-country-code) or enable [custom CSS](https://youtweak.org/functions/#other-custom-css-inject) separately for YouTube and YouTube Music.
+- **Layout experiments.** Compare [experiment flags](https://youtweak.org/functions/#other-experiments-flags) for your page and a signed-out visitor. If a change breaks the layout, [reset the experiment settings](https://youtweak.org/functions/#general-config-reset-experiments) for that site.
+- **Moving browsers.** Go to **General → Manage settings → [Export settings](https://youtweak.org/functions/#general-config-export)** and save a JSON file. Select **Include cloud and local memory** to take channel speeds and subtitle choices with you. [Review the import](https://youtweak.org/functions/#general-config-import) before replacing saved preferences.
 
 </details>
 
@@ -203,13 +203,13 @@ In **Other → [Widgets](FUNCTIONS.md#other-widgets)**, open **Audio Visualizer*
 - **Usage statistics are off by default.** Where available, **General → Usage Statistics** lets you preview the data, share basic information, optionally include filtered feature settings, or opt out. Basic information includes a random identifier, extension version, browser, operating system, and interface language.
 - Statistics exclude watch history, video IDs, accounts, saved playback preferences, filter keywords, and custom CSS text. The extension sends no statistics during private browsing. You can block `analytics.youtweak.org` without affecting other features.
 
-[Read the privacy policy, including permission use and network requests](docs/en/help/apple-privacy.md)
+[Read the privacy policy, including permission use and network requests](https://youtweak.org/privacy/)
 
 ## Feedback and contributions
 
 YouTube rolls out changes gradually, so two people can see different layouts on the same video. [Search existing issues](https://github.com/dark495x/YouTweak/issues) or [report a bug or suggest a feature](https://github.com/dark495x/YouTweak/issues/new/choose). Include your browser and extension versions, the site you’re using, relevant settings, and steps to reproduce the problem. Redact personal details from screenshots.
 
-- **Releases.** See [what changed](CHANGELOG.md) and [download release packages](https://github.com/dark495x/YouTweak/releases/latest). Store updates can arrive at different times.
+- **Releases.** See [what changed](https://youtweak.org/changelog/) and [download release packages](https://github.com/dark495x/YouTweak/releases/latest). Store updates can arrive at different times.
 - **Community.** Ask questions in the [Telegram group](https://t.me/YouTubeTweak) or follow the [announcement channel](https://t.me/YTTweak).
 - **Translations.** If a label sounds unnatural in your language, [find your locale](src/assets/i18n) and suggest a change. A screenshot and the menu path help reviewers see the phrase in context.
 
