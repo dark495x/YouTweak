@@ -1,14 +1,31 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked, Renderer } from "marked";
 import { content, repo } from "./content.ts";
 
 // A local main worktree can contain edits that aren't committed yet.
-const main = process.env.YTT_SOURCE_DIR || execFileSync("git", ["worktree", "list", "--porcelain", "-z"], { encoding: "utf8" })
-	.split("\0\0")
-	.find((entry) => entry.split("\0").includes("branch refs/heads/main"))
-	?.split("\0")[0].slice("worktree ".length);
+const main =
+	process.env.YTT_SOURCE_DIR ||
+	execFileSync("git", ["worktree", "list", "--porcelain", "-z"], { encoding: "utf8" })
+		.split("\0\0")
+		.find((entry) => entry.split("\0").includes("branch refs/heads/main"))
+		?.split("\0")[0]
+		.slice("worktree ".length);
+
+export function hasGuideIndex() {
+	const path = "docs/functions/en/README.md";
+	if (main) return existsSync(join(main, path));
+	for (const ref of ["refs/heads/main", "refs/remotes/origin/main"]) {
+		try {
+			execFileSync("git", ["cat-file", "-e", ref + ":" + path], { stdio: "ignore" });
+			return true;
+		} catch {
+			// Older release trees only contain FUNCTIONS.md.
+		}
+	}
+	return false;
+}
 
 export function readSource(file: string) {
 	if (main) return readFileSync(join(main, file), "utf8");
@@ -36,7 +53,8 @@ export function readMarkdown(lang: keyof typeof content, section: "functions" | 
 		.replace("，在 Safari 中名为 YouTweak", "")
 		.replace("Safari では YouTweak と表示されます。", "")
 		.replaceAll("YouTube Tweak", "YouTweak")
-		.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n")
+		.replace(/^\uFEFF/, "")
+		.replace(/\r\n/g, "\n")
 		.replace(/^\[.+\]\(.+(?:FUNCTIONS|apple-privacy)\.md\)\s*\|.*$/gm, "")
 		.replace(/\]\(\/docs\//g, "](" + repo + "/blob/main/docs/");
 }
@@ -60,8 +78,7 @@ export function renderDocument(lang: keyof typeof content, markdown: string) {
 		if (index > 1 && depth === 1) inCategory = true;
 		const level = inCategory ? Math.min(6, depth + 1) : depth;
 		if (index > 1 && depth <= 2) toc.push(`<a class="depth-${level}" href="#${id}">${label}</a>`);
-		return ids.map((alias) => `<span id="${alias}"></span>`).join("") +
-			`<h${level} id="${id}">${label}</h${level}>\n`;
+		return ids.map((alias) => `<span id="${alias}"></span>`).join("") + `<h${level} id="${id}">${label}</h${level}>\n`;
 	};
 	renderer.html = () => "";
 	renderer.link = (token) => {

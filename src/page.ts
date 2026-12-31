@@ -72,9 +72,13 @@ function renderHome(lang: keyof typeof content, version: string) {
 							<div class="description"><b>${t.stats}</b>${t.story}</div>
 							<div class="side-menu">${icon("player")}${icon("menu")}${icon("comments")}</div>
 							<div class="related">
-								${covers.slice(1, 6).map(([key, duration], i) =>
-									`<div><div class="cover ${key}"><span>${duration}</span></div><b>${t.titles[i + 1]}</b></div>`,
-								).join("")}
+								${covers
+									.slice(1, 6)
+									.map(
+										([key, duration], i) =>
+											`<div><div class="cover ${key}"><span>${duration}</span></div><b>${t.titles[i + 1]}</b></div>`,
+									)
+									.join("")}
 							</div>
 						</div>
 						<div class="recommendations" aria-hidden="true">
@@ -136,9 +140,7 @@ function renderHome(lang: keyof typeof content, version: string) {
 					<span class="skeleton" aria-hidden="true">
 						<span class="tabs">
 							<span><img src="./${productLogo}" width="29" height="29" alt=""><i></i></span>
-							${(["player", "translate", "columns", "chart", "sliders"] as const)
-								.map((name) => `<span>${icon(name)}<i></i></span>`)
-								.join("")}
+							${(["player", "translate", "columns", "chart", "sliders"] as const).map((name) => `<span>${icon(name)}<i></i></span>`).join("")}
 						</span>
 						<span class="sidebar">
 							${(["sliders", "translate", "columns", "mini", "keyboard", "hide", "rollback"] as const)
@@ -146,10 +148,20 @@ function renderHome(lang: keyof typeof content, version: string) {
 								.join("")}
 						</span>
 						<span class="settings">
-							${[["on", "select", "off"], ["on", "off", "select"], ["off", "on"]]
-								.map((rows) => `<span>${rows
-									.map((control) => `<span><i></i><b class="${control}">${control === "select" ? icon("down") : ""}</b></span>`)
-									.join("")}</span>`)
+							${[
+								["on", "select", "off"],
+								["on", "off", "select"],
+								["off", "on"],
+							]
+								.map(
+									(rows) =>
+										`<span>${rows
+											.map(
+												(control) =>
+													`<span><i></i><b class="${control}">${control === "select" ? icon("down") : ""}</b></span>`,
+											)
+											.join("")}</span>`,
+								)
 								.join("")}
 						</span>
 					</span>
@@ -181,12 +193,20 @@ function renderHome(lang: keyof typeof content, version: string) {
 	</main>`;
 }
 
-export function renderPage(lang: keyof typeof content, version: string, section: Section, markdown: string) {
+export function renderPage(
+	lang: keyof typeof content,
+	version: string,
+	section: Section,
+	markdown: string,
+	guide?: { html: string; id?: string; title?: string; description?: string },
+) {
 	const t = content[lang];
-	const root = section === "home" ? "./" : "../";
-	const home = section === "home" ? "" : root + t.file;
+	const root = guide?.id ? "../../" : section === "home" ? "./" : "../";
+	const home = section === "home" ? "" : root + (guide ? t.file || "index.html" : t.file);
 	let body: string;
-	if (section === "home") {
+	if (guide) {
+		body = guide.html;
+	} else if (section === "home") {
 		body = renderHome(lang, version);
 	} else if (section === "changelog") {
 		body = `<main class="history wrap" data-version="${version}"><h1>${t.nav.changelog}</h1>
@@ -203,7 +223,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	${renderMetadata(lang, section, version)}
+	${renderMetadata(lang, section, version, guide)}
 	<link rel="icon" type="image/svg+xml" href="${root}${productLogo}">
 	<link rel="stylesheet" href="${root}assets/style/style.css">
 	<script src="${root}assets/script/main.js" defer></script>
@@ -227,7 +247,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 						${Object.entries(content)
 							.map(
 								([code, page]) =>
-									`<a href="./${page.file}" lang="${code}" hreflang="${code}" ${lang === code ? 'aria-current="page"' : ""}>${page.language}${lang === code ? icon("check") : ""}</a>`,
+									`<a href="./${guide ? page.file || "index.html" : page.file}" lang="${code}" hreflang="${code}" ${lang === code ? 'aria-current="page"' : ""}>${page.language}${lang === code ? icon("check") : ""}</a>`,
 							)
 							.join("")}
 					</div>
@@ -242,7 +262,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 		<div class="wrap">
 			${logo}
 			<div class="links">
-				<a href="${root}functions/${t.file}">${t.help}</a>
+				<a href="${root}functions/${guide ? t.file || "index.html" : t.file}">${t.help}</a>
 				<a href="${root}privacy/${t.file}">${t.privacy}</a>
 				<a href="${repo}/issues">${t.issues}</a>
 				<a href="https://t.me/YouTubeTweak">Telegram</a>
@@ -255,8 +275,10 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 	<aside class="language-hint" hidden>
 		${Object.entries(content)
 			.filter(([code]) => code !== lang)
-			.map(([code, page]) =>
-				`<a href="./${page.file}" lang="${code}" hreflang="${code}" hidden>${icon("globe")}${page.switchLanguage}${icon("arrow")}</a>`)
+			.map(
+				([code, page]) =>
+					`<a href="./${guide ? page.file || "index.html" : page.file}" lang="${code}" hreflang="${code}" hidden>${icon("globe")}${page.switchLanguage}${icon("arrow")}</a>`,
+			)
 			.join("")}
 		<button type="button" aria-label="${t.dismissLanguage}" title="${t.dismissLanguage}">${icon("close")}</button>
 	</aside>

@@ -4,7 +4,8 @@ import { appName, content, isSafari, stores } from "./src/content.ts";
 import { renderPage } from "./src/page.ts";
 import { languages, sections } from "./src/seo/metadata.ts";
 import { discoveryFiles } from "./src/seo/discovery.ts";
-import { readMarkdown, readSource } from "./src/documents.ts";
+import { hasGuideIndex, readMarkdown, readSource } from "./src/documents.ts";
+import { renderGuides } from "./src/guide.ts";
 import site from "./package.json" with { type: "json" };
 
 export default defineConfig({
@@ -32,7 +33,11 @@ export default defineConfig({
 						fileName: "assets/img/pineapple.svg",
 						source: pineapple.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '),
 					});
-					this.emitFile({ type: "asset", fileName: "assets/img/logo_apple.svg", source: readSource("src/assets/img/logo_apple.svg") });
+					this.emitFile({
+						type: "asset",
+						fileName: "assets/img/logo_apple.svg",
+						source: readSource("src/assets/img/logo_apple.svg"),
+					});
 				}
 				// The demo selects its platform artwork from the root element.
 				const demo = readFileSync("public/demo/index.html", "utf8");
@@ -46,10 +51,30 @@ export default defineConfig({
 						.replace(/<title>.*?<\/title>/, `<title>${appName} · Demo</title>`),
 				});
 				const version = process.env.YTT_RELEASE || site.version;
+				const paged = hasGuideIndex();
+				let ids: string[] = [];
 				const docs: Record<string, string> = {};
 				for (const lang of languages) {
 					const file = content[lang].file || "index.html";
+					if (paged) {
+						const guides = renderGuides(lang);
+						if (ids.length && ids.join() !== guides.ids.join()) throw Error("Mismatched feature index: " + lang);
+						ids = guides.ids;
+						Object.assign(docs, guides.docs);
+						this.emitFile({
+							type: "asset",
+							fileName: "functions/" + file,
+							source: renderPage(lang, version, "functions", "", guides),
+						});
+						for (const page of guides.pages)
+							this.emitFile({
+								type: "asset",
+								fileName: "functions/" + page.id + "/" + file,
+								source: renderPage(lang, version, "functions", "", page),
+							});
+					}
 					for (const section of sections) {
+						if (paged && section === "functions") continue;
 						let markdown = "";
 						if (section === "functions" || section === "privacy") {
 							markdown = readMarkdown(lang, section);

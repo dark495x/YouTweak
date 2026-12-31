@@ -1,0 +1,47 @@
+{
+	"zh-CN": {
+		"index": "功能手册",
+		"search": "搜索功能",
+		"empty": "没有匹配的功能",
+		"previous": "上一个功能",
+		"next": "下一个功能",
+		"fallback": "无法播放演示，打开原视频",
+		"contents": "浏览全部功能",
+		"all": "全部功能",
+		"video": "仅看有演示的功能",
+		"demo": "视频演示",
+		"title": "探索 YouTweak 功能",
+		"reset": "清除筛选",
+		"onPage": "本页内容"
+	},
+	"en": {
+		"index": "Feature guide",
+		"search": "Search features",
+		"empty": "No matching features",
+		"previous": "Previous feature",
+		"next": "Next feature",
+		"fallback": "Video unavailable. Open the original",
+		"contents": "Browse all features",
+		"all": "All features",
+		"video": "Only features with demos",
+		"demo": "Video demo",
+		"title": "Explore YouTweak features",
+		"reset": "Clear filters",
+		"onPage": "On this page"
+	},
+	"ja": {
+		"index": "機能ガイド",
+		"search": "機能を検索",
+		"empty": "該当する機能はありません",
+		"previous": "前の機能",
+		"next": "次の機能",
+		"fallback": "動画を再生できません。元の動画を開く",
+		"contents": "すべての機能を見る",
+		"all": "すべて",
+		"video": "デモのある機能のみ",
+		"demo": "デモ動画",
+		"title": "YouTweak の機能を探す",
+		"reset": "絞り込みを解除",
+		"onPage": "このページの内容"
+	}
+}
