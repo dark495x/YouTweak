@@ -259,7 +259,13 @@ for (const video of guide?.querySelectorAll("video") ?? []) {
 	};
 	video.querySelector("source")!.onerror = fail;
 	video.onerror = fail;
-	if (video.networkState === video.NETWORK_NO_SOURCE && video.readyState === 0) fail();
+	// The browser can report NETWORK_NO_SOURCE while it is still selecting the source.
+	video.onloadedmetadata = () => {
+		video.hidden = false;
+		fallback.hidden = true;
+	};
+	if (video.error) fail();
+	else if (video.networkState === video.NETWORK_NO_SOURCE && video.readyState === 0) video.load();
 	let resume = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 	new IntersectionObserver(
 		([entry]) => {

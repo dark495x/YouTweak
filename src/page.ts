@@ -225,8 +225,8 @@ export function renderPage(
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	${renderMetadata(lang, section, version, guide)}
 	<link rel="icon" type="image/svg+xml" href="${root}${productLogo}">
-	<link rel="stylesheet" href="${root}assets/style/style.css">
-	<script src="${root}assets/script/main.js" defer></script>
+	<link rel="stylesheet" href="${root}assets/style/style.css?v=2">
+	<script src="${root}assets/script/main.js?v=2" defer></script>
 </head>
 <body id="top">
 	<header>
