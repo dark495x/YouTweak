@@ -1,4 +1,5 @@
 import { appName, content, isSafari, repo, productLogo, stores } from "./content.ts";
+import guideLabels from "./guide.json" with { type: "json" };
 import { renderFeatures } from "./showcase.ts";
 import { renderDocument } from "./documents.ts";
 import { icon } from "./icons.ts";
@@ -234,7 +235,7 @@ export function renderPage(
 		<div class="wrap">
 			${logo}
 			<nav id="navigation" aria-label="${t.menu}">
-				<a href="${guideIndex}">${t.nav.features}</a>
+				<a href="${guideIndex}">${guideLabels[lang].index}</a>
 				<a href="${home}#demo">${t.trial.title}</a>
 				<a href="${home}#install">${t.nav.install}</a>
 				<a href="${root}changelog/${t.file}">${t.nav.changelog}</a>
