@@ -11,6 +11,10 @@
 | ----------------------- | ------------------------------------------------------- | -------------- | ------------ |
 | `その他 → 1 行の動画数` | `PC 版はオフで 1 行 4 件、モバイル版はオフで 1 行 2 件` | `v1.0.0`       | `2025-05-19` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/ja-JP.webm" width="100%" controls playsinline preload="metadata" aria-label="ホームおすすめ動画の 1 行あたり表示数を固定"></video>
+
+[10 秒のデモを見る](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/ja-JP.webm)
+
 <a name="home-desktop"></a>
 
 ## PC

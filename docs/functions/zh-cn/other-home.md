@@ -11,6 +11,10 @@
 | ----------------- | ---------------------------------------------- | -------- | ------------ |
 | `其他 → 每行数量` | `桌面版关闭，每行 4 个。移动版关闭，每行 2 个` | `v1.0.0` | `2025-05-19` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/zh-CN.webm" width="100%" controls playsinline preload="metadata" aria-label="锁定首页推荐视频每行数量"></video>
+
+[观看 10 秒演示](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/zh-CN.webm)
+
 <a name="home-desktop"></a>
 
 ## PC

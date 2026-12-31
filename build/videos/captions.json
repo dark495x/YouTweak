@@ -1,0 +1,28 @@
+{
+	"other-home-video-per-row": {
+		"toggle": {
+			"zh-CN": "开启「锁定首页推荐视频每行数量」",
+			"en-US": "Turn on “Lock number of videos per row”",
+			"ja-JP": "1 行あたりの動画数を固定"
+		},
+		"drag": {
+			"zh-CN": "拖动滑块，把每行数量调到 6",
+			"en-US": "Drag the slider to 6",
+			"ja-JP": "スライダーを 6 に合わせる"
+		}
+	},
+	"other-shorts-home-search": {
+		"toggle": {
+			"zh-CN": "隐藏首页和搜索结果中的 Shorts",
+			"en-US": "Hide Shorts on Home and in search",
+			"ja-JP": "ホームと検索結果のショートを非表示に"
+		}
+	},
+	"translate-global-video-list-title": {
+		"toggle": {
+			"zh-CN": "开启视频列表标题翻译",
+			"en-US": "Turn on video title translation",
+			"ja-JP": "動画リストのタイトル翻訳をオンにする"
+		}
+	}
+}

@@ -11,6 +11,10 @@
 | ----------------- | ------ | -------- | ------------ |
 | `翻译 → 视频列表` | `关闭` | `v1.2.1` | `2026-07-21` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/translate-global-video-list-title/zh-CN.webm" width="100%" controls playsinline preload="metadata" aria-label="翻译视频列表标题"></video>
+
+[观看 10 秒演示](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/translate-global-video-list-title/zh-CN.webm)
+
 ## 保留英文标题，下面显示日文
 
 1. 在「翻译 → 语言偏好」把[翻译目标语言](translate-settings.md#translate-settings-target-language)设为日语。选择跟随 YouTube 时，英文界面的目标语言也会是英语。

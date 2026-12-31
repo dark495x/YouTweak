@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { output, web } from "../build/videos/config.ts";
+
 import { panels } from "../src/entrypoints/popup/pages/index.ts";
 
 const root = new URL("../docs/functions/", import.meta.url);
@@ -106,5 +109,38 @@ test("localized guides preserve index links, settings paths and release metadata
 		const legacy = await readFile(new URL(lang === "en" ? "../../FUNCTIONS.md" : "../" + lang + "/FUNCTIONS.md", root), "utf8");
 		for (const [, anchor] of legacy.matchAll(/<a name="([^"]+)"><\/a>/g))
 			if (!/^settings(?:-|$)/.test(anchor)) assert.ok(ids.has(anchor), lang + " " + anchor);
+	}
+});
+
+test("each localized demo embeds a 60 fps video and links the same file for GitHub", async () => {
+	assert.equal(output, join(process.cwd(), ".output/videos"));
+	assert.equal(web.fps, 60);
+	const scenes = await readdir(new URL("../build/videos/scenes/", import.meta.url));
+	for (const [lang, locale] of Object.entries(languages)) {
+		const index = await readFile(new URL(lang + "/README.md", root), "utf8");
+		const demos: string[] = [];
+		for (const [, marker, name] of index.matchAll(/^- (▶ )?\[.+?\]\(([\w-]+\.md)\)/gm)) {
+			const doc = await readFile(new URL(lang + "/" + name, root), "utf8");
+			const videos = [...doc.matchAll(/^<video src="([^"]+)"[^>]*><\/video>/gm)];
+			assert.equal(!!marker, videos.length > 0, name);
+			const links = Array.from(doc.matchAll(/^\[[^\]\r\n]+\]\(([^)\r\n]+\.webm)\)$/gm), (m) => m[1]);
+			assert.deepEqual(
+				links,
+				videos.map((m) => m[1]),
+				name,
+			);
+			for (const [player, url] of videos) {
+				const scene = url.split("/").at(-2)!;
+				assert.ok(doc.includes('<a name="' + scene + '"></a>'), scene);
+				assert.equal(
+					url,
+					"https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/" + scene + "/" + locale + ".webm",
+				);
+				assert.match(player, /\bcontrols\b/);
+				assert.match(player, /aria-label="[^"]+"/);
+				demos.push(scene + ".ts");
+			}
+		}
+		assert.deepEqual(demos.sort(), scenes.filter((f) => f.endsWith(".ts")).sort());
 	}
 });

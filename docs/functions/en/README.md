@@ -4,7 +4,7 @@
 
 # YouTweak feature guide
 
-Open YouTweak from your browser toolbar. The groups below follow the settings panel. Select a feature to see how it works, its default setting and where you can use it.
+Open YouTweak from your browser toolbar. The groups below follow the settings panel. Select a feature to see how it works, its default setting and where you can use it. ▶ marks pages with a video demo.
 
 [Player](#player) · [Translate](#translate) · [Other](#other) · [Insights](#insights) · [General](#general)
 
@@ -55,7 +55,7 @@ Open YouTweak from your browser toolbar. The groups below follow the settings pa
 
 ### Content
 
-- [Video lists](translate-global.md)
+- ▶ [Video lists](translate-global.md)
 - [Watch page](translate-watch.md)
 - [Comments](translate-comment.md)
 
@@ -63,11 +63,11 @@ Open YouTweak from your browser toolbar. The groups below follow the settings pa
 
 ## Other
 
-- [Videos per row](other-home.md)
+- ▶ [Videos per row](other-home.md)
 - [Comment](other-comment.md)
 - [Content filters](other-filters.md)
 - [Ad Block](other-anti-ad.md)
-- [YouTube Shorts](other-shorts.md)
+- ▶ [YouTube Shorts](other-shorts.md)
 - [Rollback](other-rollback.md)
 - [Experiment flags](other-experiments.md)
 - [Appearance](other-appearance.md)

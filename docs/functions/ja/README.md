@@ -4,7 +4,7 @@
 
 # YouTweak 機能ガイド
 
-ブラウザーのツールバーから YouTweak を開きます。設定パネルと同じ順番で機能を探せます。各項目を選ぶと使い方、初期設定、利用できる場面を確認できます。
+ブラウザーのツールバーから YouTweak を開きます。設定パネルと同じ順番で機能を探せます。各項目を選ぶと使い方、初期設定、利用できる場面を確認できます。▶ はデモ動画のあるページです。
 
 [プレイヤー](#player) · [翻訳](#translate) · [その他](#other) · [インサイト](#insights) · [全般](#general)
 
@@ -55,7 +55,7 @@
 
 ### 翻訳対象
 
-- [動画一覧](translate-global.md)
+- ▶ [動画一覧](translate-global.md)
 - [再生ページ](translate-watch.md)
 - [コメント](translate-comment.md)
 
@@ -63,11 +63,11 @@
 
 ## その他
 
-- [1 行の動画数](other-home.md)
+- ▶ [1 行の動画数](other-home.md)
 - [コメント](other-comment.md)
 - [フィルター](other-filters.md)
 - [広告ブロック](other-anti-ad.md)
-- [ショート (Shorts)](other-shorts.md)
+- ▶ [ショート (Shorts)](other-shorts.md)
 - [ロールバック](other-rollback.md)
 - [試験運用機能](other-experiments.md)
 - [外観](other-appearance.md)

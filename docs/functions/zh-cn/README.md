@@ -4,7 +4,7 @@
 
 # YouTweak 功能索引
 
-在浏览器工具栏中打开 YouTweak，按设置面板的分类查找功能。点功能名称可以查看操作步骤、默认值和使用限制。
+在浏览器工具栏中打开 YouTweak，按设置面板的分类查找功能。点功能名称可以查看操作步骤、默认值和使用限制。▶ 表示页面中有演示视频。
 
 [播放器](#player) · [翻译](#translate) · [其他](#other) · [洞察](#insights) · [通用](#general)
 
@@ -55,7 +55,7 @@
 
 ### 翻译内容
 
-- [视频列表](translate-global.md)
+- ▶ [视频列表](translate-global.md)
 - [播放页](translate-watch.md)
 - [评论](translate-comment.md)
 
@@ -63,11 +63,11 @@
 
 ## 其他
 
-- [每行数量](other-home.md)
+- ▶ [每行数量](other-home.md)
 - [评论](other-comment.md)
 - [内容过滤](other-filters.md)
 - [广告屏蔽](other-anti-ad.md)
-- [Shorts (短视频)](other-shorts.md)
+- ▶ [Shorts (短视频)](other-shorts.md)
 - [回退](other-rollback.md)
 - [灰度测试开关](other-experiments.md)
 - [外观](other-appearance.md)

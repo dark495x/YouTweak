@@ -16,6 +16,10 @@
 | ------------------------ | ------ | -------- | ------------ |
 | `其他 → Shorts (短视频)` | `关闭` | `v1.0.1` | `2025-06-09` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/zh-CN.webm" width="100%" controls playsinline preload="metadata" aria-label="屏蔽首页和搜索结果中的 Shorts"></video>
+
+[观看 10 秒演示](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/zh-CN.webm)
+
 ### 只保留普通视频推荐
 
 1. 找到带有一排 Shorts 的搜索结果，记住它上面和下面的普通视频。

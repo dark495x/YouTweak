@@ -11,6 +11,10 @@ Change the Home grid from three videos per row to six to fit more recommendation
 | ------------------------ | --------------------------------------------------------- | ------------- | ------------ |
 | `Other → Videos per row` | `Off on both sites, 4 per row on desktop and 2 on mobile` | `v1.0.0`      | `2025-05-19` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/en-US.webm" width="100%" controls playsinline preload="metadata" aria-label="Lock the Number of Recommended Videos per Row on the Home Page"></video>
+
+[Watch the 10-second demo](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/en-US.webm)
+
 <a name="home-desktop"></a>
 
 ## PC

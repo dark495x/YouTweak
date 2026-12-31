@@ -127,6 +127,8 @@ Markdown 链接中的显示文本可以按目标语言翻译。外部 URL、图�
 
 功能页的第一张表遵循[功能信息表](functions.md#功能信息表)的四列顺序。中文表头为「设置路径、默认值、首发版本、发布日期」，英文为「Settings path、Default、Introduced in、Release date」，日文为「設定の場所、初期設定、初出バージョン、リリース日」。第一列沿用对应语言的面板名称，保留路径分隔符 `→`。第二列翻译默认值说明。第三、四列原样保留版本号和发布日期。遇到 _`Unreleased`_ 时，第四列保持为空。
 
+`<video>` 的 `src` 和下方的普通 Markdown 链接指向同一个视频文件，保留功能 ID，中文使用 `https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/<id>/zh-CN.webm`，英文使用 `https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/<id>/en-US.webm`，日文使用 `https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/<id>/ja-JP.webm`。按目标语言翻译 `aria-label` 和链接文字。确认媒体仓库中对应语言的成片可访问后再添加入口。
+
 ## 功能页与 help/ios.md 的定位要求
 
 功能页和 `help/ios.md` 中包含用于文档定位的 HTML anchor，例如：

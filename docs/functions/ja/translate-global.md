@@ -11,6 +11,10 @@
 | ----------------- | -------- | -------------- | ------------ |
 | `翻訳 → 動画一覧` | `オフ`   | `v1.2.1`       | `2026-07-21` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/translate-global-video-list-title/ja-JP.webm" width="100%" controls playsinline preload="metadata" aria-label="動画一覧の動画タイトルを翻訳する"></video>
+
+[10 秒のデモを見る](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/translate-global-video-list-title/ja-JP.webm)
+
 ## 英語のタイトルの下に日本語を表示する
 
 1. 「翻訳 → 言語設定」で[翻訳先](translate-settings.md#translate-settings-target-language)を日本語にします。英語表示の YouTube に合わせる設定では、翻訳先も英語になります。

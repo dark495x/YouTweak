@@ -16,6 +16,10 @@ Hide the Shorts shelf to compare regular videos side by side. One switch control
 | ------------------------ | ------- | ------------- | ------------ |
 | `Other → YouTube Shorts` | `Off`   | `v1.0.1`      | `2025-06-09` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/en-US.webm" width="100%" controls playsinline preload="metadata" aria-label="Block Shorts on the Home Page and in Search Results"></video>
+
+[Watch the 10-second demo](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/en-US.webm)
+
 ### Keep regular recommendations in view
 
 1. Find a Shorts shelf in search results. Note the regular videos just above and below it.

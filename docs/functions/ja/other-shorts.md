@@ -16,6 +16,10 @@
 | ---------------------------- | -------- | -------------- | ------------ |
 | `その他 → ショート (Shorts)` | `オフ`   | `v1.0.1`       | `2025-06-09` |
 
+<video src="https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/ja-JP.webm" width="100%" controls playsinline preload="metadata" aria-label="ホームと検索結果の Shorts をブロック"></video>
+
+[10 秒のデモを見る](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-shorts-home-search/ja-JP.webm)
+
 ### 通常の動画を続けて表示する
 
 1. 検索結果でショートの棚を探し、そのすぐ上と下の動画を確認します。

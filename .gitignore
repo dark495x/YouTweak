@@ -20,6 +20,7 @@ dist-ssr
 *.local
 dist*.zip
 .output
+/video-assets/
 stats.html
 stats-*.json
 .wxt
