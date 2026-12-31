@@ -2,23 +2,23 @@
 
 ## 任务目标
 
-以 `docs/zh-cn` 目录中的中文母版文档为基准，将指定文件翻译并同步到以下目标语言目录：
+以 `docs/zh-cn` 和 `docs/functions/zh-cn` 目录中的中文母版文档为基准，将指定文件翻译并同步到以下目标语言目录：
 
 - 中文：`zh-cn`
 - 英文：`en`
 - 日文：`ja`
 
-中文目录 `docs/zh-cn` 是母版，不需要翻译，也不要修改。
+中文母版不作修改。三份旧 `FUNCTIONS.md` 永久冻结，不参与翻译和同步。
 
 ## 母版目录
 
-docs/zh-cn
+常规文档使用 `docs/zh-cn/`。功能页使用 `docs/functions/zh-cn/`，每个设置面板页面一个文件，按实际分组和标签页组织内容，同步各功能小节的锚点和信息表，更新同名译文和各语言目录的 `README.md`。以[中文索引](../functions/zh-cn/README.md)核对[英文](../functions/en/README.md)和[日文](../functions/ja/README.md)的分组、顺序和功能链接。
 
 ## 需要处理的文件
 
 ```text
 CHANGELOG.md
-FUNCTIONS.md
+/docs/functions/zh-cn/<id>.md
 README.md
 changelog.json
 help/ios.md
@@ -30,11 +30,11 @@ help/ios.md
 
 ```text
 /CHANGELOG.md (英语)
-/FUNCTIONS.md (英语)
+docs/functions/en/<id>.md (英语)
 /changelog.json (多语言)
 docs/en/help/ios.md (英语)
 docs/ja/CHANGELOG.md (日文)
-docs/ja/FUNCTIONS.md (日文)
+docs/functions/ja/<id>.md (日文)
 docs/ja/README.md (日文)
 docs/ja/help/ios.md (日文)
 ```
@@ -43,7 +43,7 @@ docs/ja/help/ios.md (日文)
 
 ## 核心要求
 
-1. 以 `docs/zh-cn` 中的文件为唯一母版来源。
+1. 以两处中文母版为对应文档的翻译来源。
 2. 翻译目标语言：
     - `en`：英文
     - `ja`：日文
@@ -60,7 +60,7 @@ docs/ja/help/ios.md (日文)
     - HTML 标签
 
 4. 文件名必须保持一致。
-5. 不要修改 `docs/zh-cn` 下的任何文件。
+5. 不要修改 `docs/zh-cn` 和 `docs/functions/zh-cn` 下的任何文件。
 6. 不要擅自新增、删除、重排母版中不存在的内容。
 7. 不要美化、改写、扩写原文含义，只做忠实翻译。
 8. 保持原文的技术文档风格、语气、术语和表达习惯。
@@ -79,7 +79,7 @@ docs/ja/help/ios.md (日文)
 以下技术内容必须原样保留，不得翻译、改写或破坏：
 
 - 文件路径，例如 `docs/zh-cn`
-- 文件名，例如 `FUNCTIONS.md`
+- 文件名，例如 `other-home-video-per-row.md`
 - 代码块中的程序代码、命令、配置及其技术字面量
 - 行内代码中的技术标识或必须原样输入的值，例如 `rcRows`、`true`、`npm run build`
 - 命令行内容
@@ -109,10 +109,10 @@ docs/ja/help/ios.md (日文)
 
 示例：
 
-| 中文母版 | 英文 | 日文 |
-| --- | --- | --- |
-| 点击 `管理扩展程序` | Click `Manage Extensions` | `拡張機能を管理` をクリックします |
-| 点击 `总是允许` | Click `Always Allow` | `常に許可` をクリックします |
+| 中文母版                       | 英文                                 | 日文                                 |
+| ------------------------------ | ------------------------------------ | ------------------------------------ |
+| 点击 `管理扩展程序`            | Click `Manage Extensions`            | `拡張機能を管理` をクリックします    |
+| 点击 `总是允许`                | Click `Always Allow`                 | `常に許可` をクリックします          |
 | 默认：`关闭；目标画质为 1080p` | Default: `Off; target quality 1080p` | デフォルト：`無効；目標画質は 1080p` |
 
 同一片段混有自然语言和技术内容时，只翻译自然语言，保留标识、数值、单位和版本日期。例如 `rcRows 为 2` 可译为 `rcRows is 2`；`true` 作为配置值不能改成 `开启` 或 `On`，而作为界面状态说明的 `开启` 应正常翻译。
@@ -123,37 +123,13 @@ docs/ja/help/ios.md (日文)
 
 Markdown 链接中的显示文本可以按目标语言翻译。外部 URL、图片资源、下载地址等必须原样保留；指向项目文档的普通导航链接，如果目标语言已有对应文档，应使用该语言入口，并保留对应 anchor。不要把已有正确的本语言文档链接机械替换成中文母版链接。
 
-例如 README 中的功能说明入口，英文使用 `/FUNCTIONS.md`，日文使用 `/docs/ja/FUNCTIONS.md`；更新日志入口同理。目标语言没有对应文档时，保留母版链接，不要编造路径。文档顶部的语言切换栏必须保留每种语言自己的名称和地址，不得将所有入口改为当前语言。
+项目 README 里的官网链接沿用对应语言的正式网址。功能手册的三份 `docs/functions/<语言>/README.md` 分别列出本语言的功能页。各页保留 `README.md#<分组>` 返回链接，索引和功能页的语言切换链接均指向另外两种语言的同名文件。跨功能链接使用当前语言下的相对路径。标题可翻译，ID 和文件名保持不变。
 
-对于无需切换语言的地址，例如：
+功能页的第一张表遵循[功能信息表](functions.md#功能信息表)的四列顺序。中文表头为「设置路径、默认值、首发版本、发布日期」，英文为「Settings path、Default、Introduced in、Release date」，日文为「設定の場所、初期設定、初出バージョン、リリース日」。第一列沿用对应语言的面板名称，保留路径分隔符 `→`。第二列翻译默认值说明。第三、四列原样保留版本号和发布日期。遇到 _`Unreleased`_ 时，第四列保持为空。
 
-```md
-[中文文本](../path/file.md)
-```
+## 功能页与 help/ios.md 的定位要求
 
-可以翻译为：
-
-```md
-[English text](../path/file.md)
-```
-
-但括号内地址不得改变。
-
-其中，切换不同语言的链接，括号内文字不要翻译，应当维持原样，例如
-
-```md
-[中文](/docs/zh-cn/FUNCTIONS.md) | [English](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
-```
-
-不要翻译成
-
-```md
-[中国](/docs/zh-cn/FUNCTIONS.md) | [英語](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
-```
-
-## FUNCTIONS.md、help/ios.md 特殊要求
-
-`FUNCTIONS.md` / `help/ios.md` 中包含用于文档定位的 HTML anchor，例如：
+功能页和 `help/ios.md` 中包含用于文档定位的 HTML anchor，例如：
 
 ```html
 <a name="xxxx"></a>
@@ -194,7 +170,7 @@ Markdown 链接中的显示文本可以按目标语言翻译。外部 URL、图�
 
 1. 读取母版文件：
     - `docs/zh-cn/CHANGELOG.md`
-    - `docs/zh-cn/FUNCTIONS.md`
+    - `docs/functions/zh-cn/*.md`
     - `docs/zh-cn/help/ios.md`
 
 2. 检查目标文件是否存在：
@@ -217,12 +193,12 @@ Markdown 链接中的显示文本可以按目标语言翻译。外部 URL、图�
 
 完成翻译后，必须确认：
 
-- `docs/zh-cn` 未被修改。
+- 两处中文母版均未被修改。
 - `/CHANGELOG.md` 已存在且内容完整。
-- `/FUNCTIONS.md` 已存在且内容完整。
+- `docs/functions/en/` 的文件与功能索引一一对应。
 - `docs/en/help/ios.md` 已存在且内容完整。
 - `docs/ja/CHANGELOG.md` 已存在且内容完整。
-- `docs/ja/FUNCTIONS.md` 已存在且内容完整。
+- `docs/functions/ja/` 的文件与功能索引一一对应。
 - `docs/ja/help/ios.md` 已存在且内容完整。
 - 所有目标文件的 Markdown 结构与母版一致。
 - 代码块和行内代码中的技术标识、命令、配置值、数值、单位及版本日期保持原样。
@@ -230,7 +206,7 @@ Markdown 链接中的显示文本可以按目标语言翻译。外部 URL、图�
 - 未将正确的已有译文替换回中文，未因反引号保护规则留下应翻译的中文。
 - 自动校验应区分技术字面量与自然语言；禁止将所有反引号片段与母版逐字比较，并以通过检查为由把译文改回中文。
 - 外部 URL、资源地址和语言切换栏保持原样；普通文档导航指向存在的对应语言文档，anchor 保持正确。
-- 所有 `<a name="xxxx"></a>` anchor 在 `FUNCTIONS.md` 中完整保留。
+- 所有 `<a name="xxxx"></a>` anchor 在对应功能文件或索引中完整保留。
 - 文件名、目录名和路径正确。
 - 已有目标文件是增量更新，而不是无意义整篇覆盖重译。
 

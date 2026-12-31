@@ -93,20 +93,20 @@ Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 即使隐藏扩展的倍速按钮，用 YouTube 原生菜单或快捷键调速也会更新记录。被 YouTube 归类为音乐的视频会优先以 1× 开始，播放后仍能手动调速。
 
-| 想做什么               | 可以这样设置                                                                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 优先看 4K              | 在「播放器 → 播放选项」开启[自动切换画质](https://youtweak.org/functions/zh.html#player-quality-auto-switch)，首选画质设为「4K (2160p)」。没有 4K 时，扩展会选择低于 4K 的最高可用画质。                                         |
-| 精细调速               | 从 0.25× 到 10× 的[倍速档位](https://youtweak.org/functions/zh.html#player-speed-button-show)中挑出常用倍速。启用滑块并保留至少两档，即可拖动滑块或滚动滚轮，在选定的最低和最高倍速之间微调。                                    |
+| 想做什么               | 可以这样设置                                                                                                                                                                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 优先看 4K              | 在「播放器 → 播放选项」开启[自动切换画质](https://youtweak.org/functions/zh.html#player-quality-auto-switch)，首选画质设为「4K (2160p)」。没有 4K 时，扩展会选择低于 4K 的最高可用画质。                                                                   |
+| 精细调速               | 从 0.25× 到 10× 的[倍速档位](https://youtweak.org/functions/zh.html#player-speed-button-show)中挑出常用倍速。启用滑块并保留至少两档，即可拖动滑块或滚动滚轮，在选定的最低和最高倍速之间微调。                                                              |
 | 看清教程里的小字       | 开启滚轮缩放后，在画面中央用滚轮[放大画面](https://youtweak.org/functions/zh.html#player-video-zoom-wheel)，最高 4 倍，拖动即可查看局部。需要做笔记时，用[截图按钮](https://youtweak.org/functions/zh.html#player-function-buttons-screenshot)截取当前帧。 |
-| 边看视频边翻评论       | 滚过播放器后，视频缩成[悬浮小窗](https://youtweak.org/functions/zh.html#player-mini-player-scroll)。拖动小窗改变位置，拖动任一角调整大小，点击返回按钮回到主播放器。                                                             |
-| 减少视频间的音量落差   | 开启[音量均衡](https://youtweak.org/functions/zh.html#player-volume-balance)。如果 YouTube 没有提供响度信息且本地没有缓存，扩展会额外加载完整音轨进行分析。                                                                      |
+| 边看视频边翻评论       | 滚过播放器后，视频缩成[悬浮小窗](https://youtweak.org/functions/zh.html#player-mini-player-scroll)。拖动小窗改变位置，拖动任一角调整大小，点击返回按钮回到主播放器。                                                                                       |
+| 减少视频间的音量落差   | 开启[音量均衡](https://youtweak.org/functions/zh.html#player-volume-balance)。如果 YouTube 没有提供响度信息且本地没有缓存，扩展会额外加载完整音轨进行分析。                                                                                                |
 | 单独调整音量           | [音量增强](https://youtweak.org/functions/zh.html#player-volume-booster-gain)最高支持 5× 增益。允许[音量衰减](https://youtweak.org/functions/zh.html#player-volume-reduction)后，还能用滚轮把增益降到 0.25×。                                              |
 | 让控制栏更顺手         | 添加[旋转、镜像和页内全屏](https://youtweak.org/functions/zh.html#player-function-buttons)等按钮，按需折叠，或隐藏不常用的[原生按钮](https://youtweak.org/functions/zh.html#player-button-display-native)。                                                |
-| 隐藏控制栏后仍能看进度 | 在[画面显示](https://youtweak.org/functions/zh.html#player-ui)里单独开启底部进度条、角落时间、实时网速和流量估算。还可以让片尾推荐半透明，减少遮挡。                                                                             |
+| 隐藏控制栏后仍能看进度 | 在[画面显示](https://youtweak.org/functions/zh.html#player-ui)里单独开启底部进度条、角落时间、实时网速和流量估算。还可以让片尾推荐半透明，减少遮挡。                                                                                                       |
 
 在「其他 → [快捷键](https://youtweak.org/functions/zh.html#other-shortcuts-custom)」里，可以给长按临时加速、快进指定秒数、逐帧查看、截图、复制带时间的视频链接等操作绑定单键或组合键。录制时会提示按键冲突，在搜索框或评论框里打字时会自动跳过。
 
-设置面板里带有[效果预览](https://youtweak.org/functions/zh.html#settings-preview)的选项可以边调边看。想对照正在播放的视频，还可以[在独立窗口打开面板](https://youtweak.org/functions/zh.html#settings-window)。
+设置面板里带有效果预览的选项可以边调边看。想对照正在播放的视频，还可以在独立窗口打开面板。
 
 </details>
 
