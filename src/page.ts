@@ -203,6 +203,7 @@ export function renderPage(
 	const t = content[lang];
 	const root = guide?.id ? "../../" : section === "home" ? "./" : "../";
 	const home = section === "home" ? "" : root + (guide ? t.file || "index.html" : t.file);
+	const guideIndex = `${root}functions/${guide ? t.file || "index.html" : t.file}`;
 	let body: string;
 	if (guide) {
 		body = guide.html;
@@ -233,7 +234,7 @@ export function renderPage(
 		<div class="wrap">
 			${logo}
 			<nav id="navigation" aria-label="${t.menu}">
-				<a href="${home}#features">${t.nav.features}</a>
+				<a href="${guideIndex}">${t.nav.features}</a>
 				<a href="${home}#demo">${t.trial.title}</a>
 				<a href="${home}#install">${t.nav.install}</a>
 				<a href="${root}changelog/${t.file}">${t.nav.changelog}</a>
@@ -262,7 +263,7 @@ export function renderPage(
 		<div class="wrap">
 			${logo}
 			<div class="links">
-				<a href="${root}functions/${guide ? t.file || "index.html" : t.file}">${t.help}</a>
+				<a href="${guideIndex}">${t.help}</a>
 				<a href="${root}privacy/${t.file}">${t.privacy}</a>
 				<a href="${repo}/issues">${t.issues}</a>
 				<a href="https://t.me/YouTubeTweak">Telegram</a>
