@@ -89,6 +89,19 @@ if (historyPage) loadChangelog(historyPage);
 const install = document.querySelector<HTMLAnchorElement>(".hero [data-add]");
 if (install) matchBrowser(install);
 
+const regionNotice = document.querySelector<HTMLDialogElement>("#safari-region");
+if (regionNotice?.showModal && /^zh(?:-|$)/i.test(navigator.languages?.[0] || navigator.language)) {
+	const proceed = regionNotice.querySelector("a")!;
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("main a[href]")) {
+		if (link.href !== proceed.href) continue;
+		link.addEventListener("click", (event) => {
+			event.preventDefault();
+			regionNotice.showModal();
+		});
+	}
+	proceed.onclick = () => regionNotice.close();
+}
+
 const feed = document.querySelector<HTMLElement>(".feed");
 if (feed) initFeed(feed);
 

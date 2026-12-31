@@ -56,6 +56,9 @@ for (const [file, lang] of [["zh.html", "zh-CN"], ["index.html", "en"], ["ja.htm
 			assert.ok(html.includes('href="https://' + host + '/'));
 		}
 		const nav = html.match(/<nav id="navigation"[\s\S]*?<\/nav>/)[0];
+		const guide = { "zh-CN": "功能手册", en: "Feature guide", ja: "機能ガイド" }[lang];
+		const link = `<a href="./functions/${lang === "en" ? "" : file}">${guide}</a>`;
+		assert.ok(nav.includes(link) && html.split("<footer>")[1].includes(link));
 		assert.match(nav, /privacy\//);
 		assert.match(nav, /github\.com/);
 		assert.doesNotMatch(nav, /#faq/);

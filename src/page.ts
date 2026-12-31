@@ -191,7 +191,16 @@ function renderHome(lang: keyof typeof content, version: string) {
 			<h2>${t.nav.faq}</h2>
 			${t.questions.map(([question, answer]) => `<details><summary>${question}${icon("plus")}</summary><p>${answer}</p></details>`).join("")}
 		</section>
-	</main>`;
+	</main>
+	<dialog id="safari-region" lang="zh-CN" aria-labelledby="region-title" aria-describedby="region-description">
+		<h2 id="region-title"><img width="32" height="32" src="./assets/img/safari.svg" alt="">Safari 版下载提示</h2>
+		<p id="region-description">YouTweak 暂未在中国大陆区 App Store 上架。使用中国大陆区 Apple 账户可能无法打开下载页面。</p>
+		<p>此链接将前往美区 App Store。</p>
+		<form method="dialog">
+			<button type="submit" autofocus>取消</button>
+			<a href="${stores.Safari}">继续前往美区</a>
+		</form>
+	</dialog>`;
 }
 
 export function renderPage(
@@ -227,8 +236,8 @@ export function renderPage(
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	${renderMetadata(lang, section, version, guide)}
 	<link rel="icon" type="image/svg+xml" href="${root}${productLogo}">
-	<link rel="stylesheet" href="${root}assets/style/style.css?v=2">
-	<script src="${root}assets/script/main.js?v=2" defer></script>
+	<link rel="stylesheet" href="${root}assets/style/style.css?v=3">
+	<script src="${root}assets/script/main.js?v=3" defer></script>
 </head>
 <body id="top">
 	<header>
@@ -264,7 +273,7 @@ export function renderPage(
 		<div class="wrap">
 			${logo}
 			<div class="links">
-				<a href="${guideIndex}">${t.help}</a>
+				<a href="${guideIndex}">${guideLabels[lang].index}</a>
 				<a href="${root}privacy/${t.file}">${t.privacy}</a>
 				<a href="${repo}/issues">${t.issues}</a>
 				<a href="https://t.me/YouTubeTweak">Telegram</a>
