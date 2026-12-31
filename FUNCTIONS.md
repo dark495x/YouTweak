@@ -4,7 +4,7 @@
 
 [中文](/docs/zh-cn/FUNCTIONS.md) | [English](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
 
-This guide covers **YouTweak 3.3.0** on desktop and mobile YouTube and YouTube Music. Features depend on the site and browser. Select the extension icon on desktop to open settings. Select a question mark for help. Defaults refer to the settings after a reset.
+This guide covers **YouTweak 3.3.1** on desktop and mobile YouTube and YouTube Music. Features depend on the site and browser. Select the extension icon on desktop to open settings. Select a question mark for help. Defaults refer to the settings after a reset.
 
 <a name="settings"></a>
 
@@ -13,6 +13,8 @@ This guide covers **YouTweak 3.3.0** on desktop and mobile YouTube and YouTube M
 <a name="settings-mobile"></a>
 
 ### Open settings on a phone or tablet
+
+Default: `Simplified settings on the mobile site` | Version: `v3.3.0 (2026-12-28)`
 
 - **iPhone and iPad** — Follow the [Safari setup guide](/docs/en/help/ios.md#safari-enable). Open YouTube in Safari and select **YouTweak** from the page menu.
 - **Android** — In Firefox 142 or later, install [YouTweak](https://addons.mozilla.org/android/addon/youtube-tweak/), reload the YouTube tab and choose **⋮ → Extensions → YouTweak**. Desktop Firefox requires version 140 or later.
@@ -112,8 +114,8 @@ Notes:
 - When both global memory and per-channel memory are enabled, per-channel memory has priority; restoring global memory does not automatically overwrite the current channel's per-channel memory.
 - You can hide the extension’s speed buttons and still save speeds through YouTube’s controls.
 - Dragging the speed slider saves the speed when you release the mouse; adjusting with the mouse wheel saves after a short pause or when leaving the page.
-- Restoring either global or per-channel speed memory requires the extension to identify the channel that owns the current video.
-- Memory data can be exported together with settings from the general settings.
+- On desktop watch pages, the channel must be identified before a saved speed can be restored. On Shorts and mobile, global speed memory can still apply if the channel is unknown.
+- Under General → Configuration, you can export saved YouTube speeds with your settings. YouTube Music stores its own speed on the site and it is not included in the export.
 - If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
 
 On regular videos and Shorts, holding to speed up temporarily leaves the saved speed unchanged. Channel-specific speed and caption settings follow the channel across both types of video.
@@ -166,6 +168,8 @@ Reduce volume differences between videos. The extension uses the video’s loudn
 
 ### Mobile player controls
 
+Default: `Video volume on, volume memory off` | Version: `v3.3.0 (2026-12-28)`
+
 On `m.youtube.com`, the standalone toolbar sits between the video and its title. It uses the same buttons, order and playback speeds as the desktop toolbar. In Shorts, tap a collapsed group to expand it.
 
 When the controls don't fit on one row, swipe sideways through the first row and tap the speed icon to show or hide a second row of speed and pitch controls. In-page fullscreen leaves room for the toolbar as it expands or collapses.
@@ -190,100 +194,13 @@ Under Player → Playback → Other, you can disable confirmation when closing Y
 
 For translated lyrics, turn on Translate → Watch page → Translate lyrics. Open Insights to view track details or export lyrics.
 
-<a name="player-subtitle"></a>
-
-## Subtitles
-
-<a name="player-subtitle-save-status"></a>
-
-### Remember Subtitle Enabled State
-
-Default: `On; remember by channel on` | Version: `v1.0.4 (2025-08-31)`
-
-After enabling this, the extension will record whether you turned subtitles on and try to restore the subtitle state in later videos.
-
-Suitable use cases:
-
-- You often watch foreign-language videos and want subtitles to stay enabled by default.
-- Some channels need subtitles while others do not.
-- You do not want to manually turn subtitles on or off for every video.
-
-Configurable options:
-
-- Remember subtitle enabled state: records the global subtitle state.
-- Remember subtitle enabled state separately for each channel: records subtitle state by channel.
-
-Notes:
-
-- Global and per-channel memory can be enabled independently. When both are enabled, the current channel's memory takes priority, with global memory used as a fallback.
-- Clicking the player's subtitle button, turning subtitles on or off in the player settings, or successfully toggling subtitles with YouTube's C key records the new state. Automatic restoration does not overwrite remembered manual choices.
-- If a video has no subtitles, the extension cannot force-generate YouTube subtitles.
-- Per-channel memory requires the extension to identify the channel that owns the current video.
-- If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
-
-<a name="player-subtitle-save-language"></a>
-
-### Remember the Manually Selected Subtitle Language for Each Video
-
-Default: `Off` | Version: `v2.0.3 (2026-10-14)`
-
-When enabled, manually clicking YouTube's player settings and selecting a different subtitle language on a normal video watch page saves that choice for the video. This is useful when you revisit a video and want to keep using particular subtitles without affecting other videos.
-
-Notes:
-
-- Only manual subtitle changes in the player settings menu are recorded, not automatic selections or restorations made by the extension. Simply turning subtitles on or off does not save a language.
-- Authored and auto-generated subtitles are distinguished. If you manually choose YouTube's auto-translate option, the target language is also remembered.
-- On your next visit, the language is restored only if subtitles are already on. Restoring a language will not turn subtitles on; their on/off state remains controlled by YouTube and "Remember subtitle on/off status".
-- The video's remembered language takes priority over "Preferred subtitle languages" below. If the original subtitles or translation target are no longer available, the priority list is tried instead.
-- These per-video memories are stored only in the extension's local storage in the current browser, without browser cloud sync. To migrate them, check "Also export memory" when exporting settings.
-- Turning this option off stops recording and restoring languages but does not delete existing memories.
-- If saving memory fails, a dismissible error notice appears at the bottom-right corner of the YouTube page.
-
-<a name="player-subtitle-priority"></a>
-
-### Preferred Subtitle Languages
-
-Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
-
-Set the order in which subtitle languages are selected on normal video watch pages. For example, after adding Chinese, English, and Japanese in that order, the extension first looks for Chinese subtitles, then English if Chinese is unavailable, and finally Japanese.
-
-Configurable options:
-
-- Add language: choose a language from the drop-down list. Names are displayed as "name in the current interface language (native name)", for example, "English (English)". Base languages and their regional variants appear in the same group.
-- Subtitle type: each language offers separate choices for authored subtitles and subtitles marked "Auto-generated". Both can be added and ordered independently. "Auto-generated" means subtitles recognized from speech by YouTube, not subtitles translated from another language.
-- Priority order: drag the handle on the left of an entry (or press the Up/Down arrow keys while it is focused), or click the move-up and move-down buttons. Entries higher in the list take priority.
-- Remove language: click the remove button on the right of an entry to stop automatically selecting it.
-
-Notes:
-
-- Candidate languages come from the extension's built-in language list, not the current video's subtitles. Adding a language does not mean that the video provides it.
-- Selecting a base language tries that language and its regional variants; selecting a specific variant narrows the match. Authored and auto-generated subtitles are not interchangeable and must be added separately.
-- Languages are selected only when subtitles are on. This does not change the subtitle on/off state or automatically enable YouTube auto-translate.
-- If the current video has a usable remembered manual language choice, that memory is restored first. The priority list is used only when no usable memory exists.
-- If no subtitles match, YouTube's existing selection is retained. After you manually change subtitles in the current video, the extension will not override the choice with the priority list.
-- In simple mode, set the source and translation languages separately.
-
-<a name="player-subtitle-mode"></a>
-
-### Choose primary and secondary subtitles
-
-Default: `Simple mode, prefer the video’s own tracks` | Version: `v3.2.0 (2026-12-21)`
-
-In simple mode, search and rank source languages, then choose bilingual or translation-only display. In advanced mode, rank languages separately for each track and choose original or automatic translation. Enable the subtitle panel button to switch sources or swap rows in the player. Priority changes apply across videos.
-
-<a name="player-subtitle-style"></a>
-
-### Subtitle styling
-
-Default: `Off` | Version: `v3.2.0 (2026-12-21)`
-
-Choose a preset or adjust the font, size, colors, background, outline and shadow. Secondary subtitles can inherit the primary style or use their own. Regular captions keep this style after you drag them or change player settings. Your browser may ask for permission to list local fonts.
-
 <a name="player-ui"></a>
 
 ## Video display
 
 Open “Video display” under “UI”. Use the tabs below the preview to switch between the progress bar, video time, network speed, end screen, and video zoom.
+
+On the mobile site, simplified settings show only the progress bar, time and network speed.
 
 <a name="player-ui-progress-bar"></a>
 
@@ -291,7 +208,7 @@ Open “Video display” under “UI”. Use the tabs below the preview to switc
 
 Default: `On; height 2px` | Version: `v1.0.8 (2025-11-14)`
 
-After enabling this, when the YouTube player control bar auto-hides, a simple progress bar appears at the bottom of the video.
+A thin bar at the bottom of the video lets you see playback progress without bringing up the controls.
 
 Suitable use cases:
 
@@ -305,7 +222,7 @@ Configurable options:
 
 Notes:
 
-- The progress bar is mainly shown when the player control bar is hidden.
+- On desktop the bar appears when the controls hide. On mobile it stays visible throughout regular videos. It is hidden on live streams.
 - Live videos do not show this progress bar.
 
 <a name="player-ui-time-tag"></a>
@@ -314,7 +231,7 @@ Notes:
 
 Default: `On; font size 12; bottom-left; margin 5px` | Version: `v1.0.8 (2025-11-14)`
 
-After enabling this, when the player control bar auto-hides, the corner of the player shows the current playback time and total duration.
+Show the current time and total duration in a corner of the video.
 
 Suitable use cases:
 
@@ -332,7 +249,7 @@ Configurable options:
 
 Notes:
 
-- The time badge is mainly shown when the player control bar is hidden.
+- On desktop the time appears when the controls hide. On mobile it stays visible.
 - Live videos usually only show the current playback time.
 
 <a name="player-ui-network-speed"></a>
@@ -345,7 +262,7 @@ Shows the current player transfer speed so you can tell when the video is loadin
 
 Configurable options:
 
-- Display location: off, control bar only, or both the bottom-right of the video and the control bar.
+- On desktop, turn it off, show it in the controls, or show it in both the controls and the lower right corner. On mobile, the speed appears at the top right of the video.
 - Rate unit: always show MB/s, or switch automatically between KB/s and MB/s.
 - Track page traffic: adds an estimated cumulative transfer total beside the speed. The total resets when you change videos, navigate to another page, or restart tracking.
 
@@ -462,9 +379,25 @@ With floating playback enabled, click the return button on the mini player to go
 
 Under “Function Buttons”, click an icon to add or remove that button. The preview shows the button layout. You can also click an extension button in the preview to remove it.
 
-Turn on “Always show extension buttons below the player” to keep the function, speed, pitch and in-page fullscreen controls above the video title. They stay expanded when the player controls disappear. In fullscreen or in-page fullscreen, the buttons return to the player until you exit.
+Drag buttons to reorder them on desktop. On narrow screens, enter reorder mode and drag the left handles or tap ↑ and ↓. In-page fullscreen has a fixed position. Right-click a supported extension button to open its settings.
 
 Show the booster button independently on YouTube and YouTube Music. Enabling either button reveals the shared preset and minimum volume settings.
+
+<a name="player-function-buttons-below"></a>
+
+### Show buttons below the player
+
+Default: `Off on desktop, always separate on mobile` | Version: `v3.3.0 (2026-12-28)`
+
+Turn on “Always show extension buttons below the player” to keep the function, speed, pitch and in-page fullscreen controls above the video title. They stay expanded when the player controls disappear. In fullscreen or in-page fullscreen, the buttons return to the player until you exit.
+
+<a name="player-function-buttons-subtitle-panel"></a>
+
+### Subtitle settings button
+
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
+
+Add this button to choose subtitle and translation languages while watching. On desktop you can also right-click YouTube’s own captions button to open the panel. See [primary and secondary subtitles](#player-subtitle-mode).
 
 <a name="player-function-buttons-rotate"></a>
 
@@ -626,6 +559,8 @@ Under Function Buttons, select Built-in buttons. Click an icon in the preview or
 - Force enable tries to keep the button visible.
 - Force disable hides the button.
 
+Simplified mobile settings list only autoplay, captions, settings and fullscreen. Each can use the default behavior or be hidden.
+
 Notes:
 
 - Showing a button cannot make an unavailable feature work. For example, showing the subtitles button does not add captions to a video without a subtitle track.
@@ -672,6 +607,132 @@ Default: `Button shown when speed controls are enabled, automatic mode for music
 
 Use the pitch button next to the speed controls to raise or lower pitch with playback speed. The choice can be remembered per channel. Enable automatic mode to apply the effect to music videos.
 
+<a name="player-subtitle"></a>
+
+## Subtitles
+
+<a name="player-subtitle-save-status"></a>
+
+### Remember Subtitle Enabled State
+
+Default: `On; remember by channel on` | Version: `v1.0.4 (2025-08-31)`
+
+After enabling this, the extension will record whether you turned subtitles on and try to restore the subtitle state in later videos.
+
+Suitable use cases:
+
+- You often watch foreign-language videos and want subtitles to stay enabled by default.
+- Some channels need subtitles while others do not.
+- You do not want to manually turn subtitles on or off for every video.
+
+Configurable options:
+
+- Remember subtitle enabled state: records the global subtitle state.
+- Remember subtitle enabled state separately for each channel: records subtitle state by channel.
+
+Notes:
+
+- Global and per-channel memory can be enabled independently. When both are enabled, the current channel's memory takes priority, with global memory used as a fallback.
+- Clicking the player's subtitle button, turning subtitles on or off in the player settings, or successfully toggling subtitles with YouTube's C key records the new state. Automatic restoration does not overwrite remembered manual choices.
+- If a video has no subtitles, the extension cannot force-generate YouTube subtitles.
+- Per-channel memory requires the extension to identify the channel that owns the current video.
+- If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
+
+<a name="player-subtitle-save-language"></a>
+
+### Remember the Manually Selected Subtitle Language for Each Video
+
+Default: `Off` | Version: `v2.0.3 (2026-10-14)`
+
+In simple mode you can remember subtitles for each regular video. For example, you can prefer English for a channel but keep watching one episode with the Japanese track you last selected.
+
+Notes:
+
+- Choosing a track in the player menu or subtitle panel, or cycling tracks with a shortcut, saves your choice. Automatic selection, restoration and toggling captions do not overwrite it.
+- Authored and auto-generated subtitles are distinguished. If you manually choose YouTube's auto-translate option, the target language is also remembered.
+- On your next visit, the language is restored only if subtitles are already on. Restoring a language will not turn subtitles on; their on/off state remains controlled by YouTube and "Remember subtitle on/off status".
+- The video's remembered language takes priority over "Preferred subtitle languages" below. If the original subtitles or translation target are no longer available, the priority list is tried instead.
+- These per-video memories are stored only in the extension's local storage in the current browser, without browser cloud sync. To migrate them, check "Also export memory" when exporting settings.
+- Turning this option off stops recording and restoring languages but does not delete existing memories.
+- If saving memory fails, a dismissible error notice appears at the bottom-right corner of the YouTube page.
+
+<a name="player-subtitle-priority"></a>
+
+### Preferred Subtitle Languages
+
+Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
+
+Set the order in which subtitle languages are selected on normal video watch pages. For example, after adding Chinese, English, and Japanese in that order, the extension first looks for Chinese subtitles, then English if Chinese is unavailable, and finally Japanese.
+
+Configurable options:
+
+- Add language: choose a language from the drop-down list. Names are displayed as "name in the current interface language (native name)", for example, "English (English)". Base languages and their regional variants appear in the same group.
+- Subtitle type: each language offers separate choices for authored subtitles and subtitles marked "Auto-generated". Both can be added and ordered independently. "Auto-generated" means subtitles recognized from speech by YouTube, not subtitles translated from another language.
+- Drag the handle on the left, or focus it and press ↑ or ↓. The first match wins.
+- Remove language: click the remove button on the right of an entry to stop automatically selecting it.
+
+Notes:
+
+- Search the built-in language list. With a video open, the picker also includes tracks from that video and translation languages when available. A listed language may not be available for every video.
+- Selecting a base language tries that language and its regional variants; selecting a specific variant narrows the match. Authored and auto-generated subtitles are not interchangeable and must be added separately.
+- Priorities apply only when captions are on. Simple mode selects original tracks. Advanced mode can also request automatic translations.
+- If the current video has a usable remembered manual language choice, that memory is restored first. The priority list is used only when no usable memory exists.
+- If no subtitles match, YouTube's existing selection is retained. After you manually change subtitles in the current video, the extension will not override the choice with the priority list.
+- In simple mode, set the source and translation languages separately.
+
+<a name="player-subtitle-mode"></a>
+
+### Choose primary and secondary subtitles
+
+Default: `Simple mode, prefer the video’s own tracks` | Version: `v3.2.0 (2026-12-21)`
+
+In simple mode, choose an original track and optionally turn on [subtitle translation](#translate-subtitle-enable). In advanced mode, set separate priorities for the primary and secondary lines, using original or automatically translated tracks. Swap the lines in the subtitle panel. A manual choice in advanced mode can change the priority order for future videos.
+
+Advanced mode starts with only the primary track. Enable secondary subtitles to see the second list. For example, choose English as the primary language and Chinese as the secondary language, then add automatic translation as a fallback.
+
+<a name="player-subtitle-style"></a>
+
+### Subtitle styling
+
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
+
+Choose a preset or adjust the font, size, colors, background, outline and shadow. Secondary subtitles can inherit the primary style or use their own. Regular captions keep this style after you drag them or change player settings. Your browser may ask for permission to list local fonts.
+
+<a name="translate-subtitle"></a>
+
+<a name="translate-subtitle-enable"></a>
+
+### Enable Subtitle Translation
+
+Default: `Off, bilingual mode preselected` | Version: `v1.1.3 (2025-12-03)`
+
+Turn this on in simple mode under Player → Subtitles to translate captions as YouTube loads them and show the translation in the player.
+
+Suitable use cases:
+
+- You need subtitle translation when watching foreign-language videos.
+- You want to keep the original subtitles while also seeing the translation.
+- You want to directly replace subtitles with the target language.
+
+Configurable options:
+
+- Enable subtitle translation: controls whether video subtitles are translated.
+- Translation mode: you can select "Bilingual translation" or "Show translation only".
+- Target language defaults to the global translation setting. You can also choose a separate language for subtitles.
+- Prefer the video’s own subtitles is on by default. The player uses an existing track in the target language when available and falls back to automatic translation.
+
+Translation mode descriptions:
+
+- Bilingual translation: shows both the translation and the original text in the subtitles.
+- Show translation only: only shows the translated content.
+
+Notes:
+
+- This feature requires the video itself to have available subtitles, and supports regular subtitles, auto-generated subtitles, and styled/positioned subtitles.
+- Simple mode skips the target language and languages on your exclusion list. Advanced mode follows the preferences for each line.
+- If subtitle content is too long or the translation service fails, the extension keeps the original subtitles.
+- Subtitle translation is a feature that adjusts page loading content. If the page behaves abnormally, you can first disable this feature for troubleshooting.
+
 <a name="translate"></a>
 
 # Translation
@@ -688,7 +749,7 @@ These features are used to translate video list titles, watch page text, subtitl
 
 Default: `Follow YouTube language` | Version: `v1.0.9 (2025-11-22)`
 
-This setting determines which language video lists, watch pages, subtitles, and comments are translated into.
+Set the translation language for video lists, watch page text, comments and YouTube Music lyrics. In simple mode, subtitles follow this setting unless you [choose a separate target language](#translate-subtitle-enable).
 
 Configurable options:
 
@@ -706,7 +767,7 @@ Notes:
 
 Default: `Empty list` | Version: `v1.1.2 (2025-11-26)`
 
-This setting is used to avoid automatically translating content in certain languages and applies to video list titles, watch page titles, descriptions, summaries, subtitles, and comments.
+Choose languages to skip when automatically translating video titles, descriptions, summaries, comments, YouTube Music lyrics and subtitles in simple mode.
 
 Suitable use cases:
 
@@ -719,7 +780,7 @@ Notes:
 
 - Language detection ignores regional differences within the same language. For example, after selecting English, content in other regional varieties of English is also skipped.
 - For comments in an excluded language that differs from the target language, a manual translation action is retained only when both "Translate comment content" and "Show a manual translation button for comments that do not need automatic translation" are enabled and a translation different from the original is available.
-- Video lists, watch page text, and subtitles do not provide a manual translation action; matching excluded languages retain the original text directly.
+- For excluded languages, video lists, watch page text, lyrics and simple-mode subtitles keep the original text. Advanced subtitles use the priority lists for each track.
 
 <a name="translate-global"></a>
 
@@ -752,7 +813,6 @@ Notes:
 - Translations use the "Translation Target Language" setting. When "Follow YouTube language" is selected, the current YouTube page language is used.
 - Original titles are retained, while translations appear below them with a dashed underline to distinguish them.
 - If a title is already in the target language, the translation is identical to the original, or translation fails, the extension does not display a duplicate translation.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-watch"></a>
 
@@ -776,7 +836,6 @@ Notes:
 - This feature only applies to regular video watch pages.
 - Translations use the "Translation Target Language" setting and do not depend on the description, summary, subtitle, or comment translation options.
 - If the title is already in the target language, the translation is identical to the original, or translation fails, the page retains the original title.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-watch-video-description"></a>
 
@@ -797,7 +856,6 @@ Notes:
 - Translations use the "Translation Target Language" setting and do not depend on the title, summary, subtitle, or comment translation options.
 - The original description is retained, while the translation appears in an area with a dashed border. Links, images, and other content that cannot be translated directly remain unchanged.
 - If the description contains no translatable text or translation fails, the page retains the original description.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-watch-video-summary"></a>
 
@@ -818,43 +876,16 @@ Notes:
 - The extension only translates existing summaries and does not automatically generate summaries for videos without one.
 - Translations use the "Translation Target Language" setting and do not depend on the title, description, subtitle, or comment translation options.
 - If the summary is already in the target language, the translation is identical to the original, or translation fails, the page retains the original summary.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
-<a name="translate-subtitle"></a>
+<a name="translate-watch-lyrics"></a>
 
-## Subtitles
+### Translate YouTube Music lyrics
 
-<a name="translate-subtitle-enable"></a>
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
 
-### Enable Subtitle Translation
+Turn on **Translate lyrics** under Translation → Watch page, play a song and open Lyrics. Translations appear below each original line. To copy or download the lyrics, open [Insights → Lyrics](#insights-lyrics).
 
-Default: `Off, bilingual mode preselected` | Version: `v1.1.3 (2025-12-03)`
-
-After enabling this, the extension translates subtitle content when YouTube loads subtitles and displays the translation in the player subtitles.
-
-Suitable use cases:
-
-- You need subtitle translation when watching foreign-language videos.
-- You want to keep the original subtitles while also seeing the translation.
-- You want to directly replace subtitles with the target language.
-
-Configurable options:
-
-- Enable subtitle translation: controls whether video subtitles are translated.
-- Translation mode: you can select "Bilingual translation" or "Show translation only".
-
-Translation mode descriptions:
-
-- Bilingual translation: shows both the translation and the original text in the subtitles.
-- Show translation only: only shows the translated content.
-
-Notes:
-
-- This feature requires the video itself to have available subtitles, and supports regular subtitles, auto-generated subtitles, and styled/positioned subtitles.
-- Translation is skipped if the subtitle language matches the target language or is listed under “Skip automatic translation”.
-- After enabling or disabling subtitle translation, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
-- If subtitle content is too long or the translation service fails, the extension keeps the original subtitles.
-- Subtitle translation is a feature that adjusts page loading content. If the page behaves abnormally, you can first disable this feature for troubleshooting.
+If at least half the lines with a detected language are in the target language or an excluded language, the original lyrics stay visible. Select **Translate lyrics** to show an available translation or to retry a failed request.
 
 <a name="translate-comment"></a>
 
@@ -887,7 +918,6 @@ Notes:
 - Translations preserve emoji, images, links, and text styling from the original comment wherever possible; video timestamp links in the translation remain clickable and jump to the corresponding time.
 - After comment sorting, loading more comments, or YouTube dynamically refreshing the comment area, the extension continues processing newly appearing comments.
 - If the translation service is unavailable, comments remain unchanged.
-- After enabling or disabling comment translation, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-comment-line-by-line"></a>
 
@@ -906,7 +936,6 @@ Notes:
 
 - This feature depends on "Translate comment content" being enabled.
 - Line-by-line display is only obvious when the comment itself contains line breaks; normal single-line comments still show translation in the normal way.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-comment-manual-button"></a>
 
@@ -923,7 +952,6 @@ Notes:
 - This feature depends on "Translate comment content" being enabled.
 - Comments in the target language do not show this button. Blank comments and comments containing only numbers or punctuation are skipped, and the button is also absent when the translation is identical to the original.
 - When disabled, excluded comments show neither an automatic translation nor the manual translation button; comments that need normal translation continue to be translated automatically.
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="other"></a>
 
@@ -939,7 +967,7 @@ These features are used to adjust YouTube page layout, comment display, ad distr
 
 ### Lock the Number of Recommended Videos per Row on the Home Page
 
-Off by default | Version: `v1.0.0 (2025-05-19)`
+Default: `Off on both sites, 4 per row on desktop and 2 on mobile` | Version: `v1.0.0 (2025-05-19)`
 
 Desktop and mobile each have their own switch and row count. Leave the switch off to keep YouTube’s native layout on that site.
 
@@ -979,7 +1007,6 @@ Suitable use cases:
 
 Notes:
 
-- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 - This feature needs to access the commenter's channel page to read the name, so loading speed depends on the network and YouTube page response.
 - If channel information cannot be read, comment display stays unchanged from YouTube's original display.
 
@@ -1000,6 +1027,14 @@ Notes:
 
 - This feature mainly affects the comment area.
 - After enabling this, long comments are expanded by default, and the manual collapse entry is hidden.
+
+<a name="other-comment-hide-music"></a>
+
+### Hide the YouTube Music comments tab
+
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
+
+Turn on **Hide comments tab** under Other → Comments to remove the tab on YouTube Music. Comments under regular YouTube videos are unaffected.
 
 <a name="other-filters"></a>
 
@@ -1034,6 +1069,8 @@ You can also block an author or channel from a comment or video menu. Select Und
 <a name="other-hide-app-banner"></a>
 
 ### Hide the app download banner in Safari
+
+Default: `Off` | Version: `v3.3.0 (2026-12-28)`
 
 On iPhone and iPad, turn on **Other → Ad Block → Hide the app download banner** and reload the page. This is off by default. If YouTube is installed, Safari’s **Open** banner cannot be hidden.
 
@@ -1077,13 +1114,17 @@ Notes:
 
 ### Hide video rating surveys
 
+Default: `Off` | Version: `v3.2.1 (2026-12-23)`
+
 Off by default. Hides the entire video rating survey row in the Home feed without hiding the surrounding recommendations.
 
 <a name="other-anti-ad-playables"></a>
 
 ### Hide Playables on the Home page
 
-Off by default. This hides the Playables shelf on Home. The display ad and Shorts settings work independently of this switch.
+Default: `Off` | Version: `v3.3.1 (2026-12-31)`
+
+Hide the Playables shelf on the YouTube Home page on desktop and mobile. This setting is independent of display ad and Shorts blocking. Starting with 3.3.1, turn it on separately to keep hiding Playables.
 
 <a name="other-shorts"></a>
 
@@ -1281,6 +1322,8 @@ When enabled, YouTweak automatically clicks YouTube’s continue button on sensi
 
 ### Force desktop YouTube
 
+Default: `Off` | Version: `v3.3.0 (2026-12-28)`
+
 This experimental setting is off by default. Turn it on under Other → Enhancements → Mobile devices.
 
 When you open `m.youtube.com` directly or YouTube redirects you there, the extension switches to `www.youtube.com` as the mobile page starts loading. This adds one navigation and sets `app=desktop` while removing `persist_app`. Your browser’s user agent, YT Music, and embedded players are unaffected.
@@ -1350,7 +1393,10 @@ Notes:
 
 Default: `Both off` | Version: `v3.2.0 (2026-12-21)`
 
-Open a widget by name under Other → Widgets. Both can run only on music videos. The experimental metronome estimates the tempo and clicks along with playback. Its estimate can be inaccurate. Adjust the spectrum position, height, palette and lighting in the visualizer. It freezes when paused. Add the buttons in player settings and drag to reorder them.
+Open a widget by name under Other → Widgets. You can limit either widget to music videos and add its button under Player → Function buttons.
+
+- **Metronome** estimates the beat and follows playback speed. Drag it to reposition it and adjust the meter, subdivisions, beat multiplier and volume. Beat detection is experimental and can be inaccurate.
+- **Audio visualizer** offers segments, bars, dots and waves. Adjust direction, choose a palette or invert the colors. Maximum height defaults to 40% and ranges from 5% to 100%. Toggle camera motion, background glow and spotlights separately. Pausing playback freezes the display.
 
 On mobile YouTube, tap a widget in the list to configure it. Use the corresponding button below the video to toggle it during playback.
 
@@ -1374,8 +1420,8 @@ Suitable use cases:
 
 Configurable options:
 
-- Switch: controls whether custom styles are enabled.
-- Text box: enter the CSS to apply to YouTube.
+- Enable custom styles separately for YouTube and YouTube Music. Both sites share one stylesheet, so check which pages your selectors match.
+- Enter your CSS in the text box. Saving applies it to enabled sites.
 
 Notes:
 
@@ -1539,6 +1585,18 @@ Default: `Grouped by available and unavailable regions` | Version: `v2.0.0 (2026
 Search for a region by name or code to see whether the video is available there. “Available regions” and “Unavailable regions” each show matching entries and counts.
 
 The lists show region names and codes. "No restrictions" appears when the video is available in every region covered; "—" appears when region information could not be retrieved, which is not treated as worldwide availability. This section displays region information and does not change YouTube's viewing restrictions.
+
+<a name="insights-lyrics"></a>
+
+## Lyrics
+
+<a name="insights-lyrics-export"></a>
+
+### Copy and download YouTube Music lyrics
+
+Default: `Original lyrics` | Version: `v3.2.0 (2026-12-21)`
+
+While a song is playing on YouTube Music, Insights shows Lyrics in place of Language versions. Choose original, translated or bilingual lyrics, then copy them or download a TXT file. This works independently of [on-page lyrics translation](#translate-watch-lyrics). You need an available lyrics track for the current song.
 
 <a name="insights-language-versions"></a>
 
@@ -1713,7 +1771,7 @@ Suitable use cases:
 
 - The extension has just updated, but features on the YouTube page look abnormal.
 - The page says the extension has been updated and needs to be reloaded.
-- You want already opened pages to use new settings after changing translation, logo, or similar options.
+- Apply changes to the Premium logo, the country label, the classic sidebar layout or the Safari app banner to open pages.
 
 Available actions:
 
@@ -1731,18 +1789,34 @@ Notes:
 
 ### Compatibility Warning
 
-Default: `Shown when subtitle translation or Disguise Premium Logo is enabled` | Version: `v1.1.3 (2025-12-03)`
+Default: `Shown when affected features are enabled` | Version: `v1.1.3 (2025-12-03)`
 
-When subtitle translation or Disguise Premium Logo is enabled, the General page displays a warning prompt.
+General lists the relevant features when you use subtitle styling or translation, volume balancing, the Premium logo or a custom country label. The warning also appears in advanced mode with secondary subtitles or an automatically translated primary track.
 
 Reason:
 
-- These features directly adjust subtitle or branding information that YouTube loads into the page.
+- These features change how YouTube loads captions, audio or page data.
 - This adjustment may cause page abnormalities because of YouTube redesigns, network issues, or browser restrictions.
 
 Recommendation:
 
-- If you encounter problems such as videos failing to play, abnormal subtitles, abnormal page loading, or payment-related pages for purchasing Premium, joining channel memberships, or sending live-stream donations not working correctly, first disable subtitle translation and Disguise Premium Logo for troubleshooting.
+- If playback, captions, page loading or purchases fail, disable the listed features one at a time and reload to identify the cause.
+
+<a name="general-telemetry"></a>
+
+## Usage statistics
+
+<a name="general-telemetry-sharing"></a>
+
+### Choose what to share
+
+Default: `Off` | Version: `v3.2.1 (2026-12-23)`
+
+Open General → Usage statistics to preview the data. Participation is optional and all features work with it off. Basic sharing sends a random ID, extension version, browser, operating system and interface language. The additional option also shares selected settings with identifying details removed.
+
+The statistics exclude viewing history, video IDs, accounts, playback memory, filter terms and custom CSS. Private windows send no statistics. Firefox also requires permission to share technical and interaction data. Revoking it pauses reporting.
+
+Reset the ID to get a new random identifier. Choose **Delete ID and disable statistics** to remove it from this device and stop sending data.
 
 <a name="general-config"></a>
 
@@ -1760,14 +1834,14 @@ Copy your current settings as text or download a JSON file to back them up, tran
 
 Configurable options:
 
-- Also export memory: backs up cloud-synced global and per-channel playback speeds and subtitle on/off states, together with locally stored per-video subtitle language memories.
+- Include memory to back up global and per-channel YouTube preferences for speed, captions and saved pitch choices, plus locally stored subtitle languages for individual videos.
 
 Notes:
 
-- The memory option covers both cloud-synced memory and local per-video memory. Neither is exported when it is unchecked.
+- Leave this unchecked for settings only. Site-local YouTube Music speed and volume, mobile volume and saved volume boost levels are excluded even when memory is included.
 - When "Also export memory" is checked, if reading memory fails, the export dialog displays an error message and temporarily disables the copy button to prevent copying an incomplete backup.
 - The exported content is copied to the clipboard; if copying fails, you can manually select and copy the text.
-- This backup excludes experiment flags, the preview’s collapsed state, scroll positions, and cached Insights queries.
+- The backup excludes usage statistics preferences and ID, experiment switches, collapsed previews, page positions and cached Insights results.
 
 <a name="general-config-import"></a>
 
