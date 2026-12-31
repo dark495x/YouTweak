@@ -25,6 +25,7 @@ try {
 	// Local files and private windows may not have storage.
 }
 
+const guide = document.querySelector<HTMLElement>(".guide");
 if (typeof navigator !== "undefined" && navigator.language) {
 	const links = document.querySelectorAll<HTMLAnchorElement>("a[hreflang]");
 	function syncLanguageLinks() {
@@ -93,3 +94,182 @@ if (feed) initFeed(feed);
 
 const launch = document.querySelector<HTMLButtonElement>("#demo button");
 if (launch) launch.onclick = () => launchDemo(launch);
+
+function attachScrollbar(scroller: HTMLElement, content: HTMLElement) {
+	const root = scroller === document.documentElement;
+	const rail = document.createElement("div");
+	rail.className = "guide-rail";
+	rail.setAttribute("aria-hidden", "true");
+	const thumb = rail.appendChild(document.createElement("span"));
+	(root ? document.body : scroller.parentElement!).append(rail);
+	scroller.classList.add("guide-scrollable");
+	let travel = 0;
+	let range = 0;
+	let offset = 0;
+
+	function sync() {
+		thumb.style.transform = "translateY(" + (range ? (travel * scroller.scrollTop) / range : 0) + "px)";
+	}
+	function resize() {
+		range = scroller.scrollHeight - scroller.clientHeight;
+		rail.hidden = range <= 0 || !scroller.clientHeight;
+		const height = rail.clientHeight;
+		const size = Math.min(height, Math.max(36, (height * scroller.clientHeight) / (scroller.scrollHeight || 1)));
+		thumb.style.height = size + "px";
+		travel = height - size;
+		sync();
+	}
+	const observer = new ResizeObserver(resize);
+	observer.observe(content);
+	observer.observe(scroller);
+	window.addEventListener("resize", resize);
+	(root ? document : scroller).addEventListener("scroll", sync, { passive: true });
+	resize();
+
+	function drag(event: PointerEvent) {
+		if (!rail.hasPointerCapture(event.pointerId) || !travel) return;
+		const position = event.clientY - rail.getBoundingClientRect().top - offset;
+		scroller.scrollTo({ top: (position * range) / travel, behavior: "instant" });
+	}
+	rail.onpointerdown = (event) => {
+		if (!event.isPrimary || event.button !== 0) return;
+		event.preventDefault();
+		rail.setPointerCapture(event.pointerId);
+		const rect = thumb.getBoundingClientRect();
+		offset = event.target === thumb ? event.clientY - rect.top : rect.height / 2;
+		drag(event);
+	};
+	rail.onpointermove = drag;
+	if (!root)
+		rail.onwheel = (event) => {
+			if (event.ctrlKey) return;
+			event.preventDefault();
+			scroller.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+		};
+}
+
+function matchTopic(link: HTMLAnchorElement, query: string) {
+	const topics: Record<string, string> = query ? JSON.parse(link.dataset.topics!) : {};
+	const key = Object.keys(topics).find((k) => topics[k].toLowerCase().includes(query));
+	if (!link.dataset.original) link.dataset.original = link.getAttribute("href")!;
+	const original = link.dataset.original;
+	link.setAttribute("href", key ? original.split("#")[0] + "#" + key : original);
+	return key !== undefined;
+}
+
+const directory = document.querySelector<HTMLElement>(".guide-index");
+if (directory || guide) attachScrollbar(document.documentElement, document.body);
+if (directory) {
+	const search = directory.querySelector<HTMLInputElement>('input[type="search"]')!;
+	const demos = directory.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+	const filters = [...directory.querySelectorAll<HTMLButtonElement>("[data-group]")];
+	const categories = [...directory.querySelectorAll<HTMLElement>(".guide-category")];
+	const empty = directory.querySelector<HTMLElement>('[role="status"]')!;
+	let category = "";
+	function filter() {
+		const query = search.value.trim().toLowerCase();
+		for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.group === category));
+		for (const section of categories) {
+			for (const group of section.querySelectorAll<HTMLElement>(".guide-group")) {
+				const headings = section.querySelector("h2")!.textContent + " " + (group.querySelector("h3")?.textContent ?? "");
+				for (const card of group.querySelectorAll<HTMLAnchorElement>(".guide-card")) {
+					const text = headings + " " + card.dataset.path + " " + card.textContent;
+					card.hidden =
+						(demos.checked && !card.querySelector(".player")) ||
+						(!matchTopic(card, query) && !text.toLowerCase().includes(query));
+				}
+				group.hidden = !group.querySelector(".guide-card:not([hidden])");
+			}
+			section.hidden = (!!category && category !== section.id) || !section.querySelector(".guide-group:not([hidden])");
+		}
+		empty.hidden = categories.some((section) => !section.hidden);
+	}
+	function reset() {
+		search.value = "";
+		demos.checked = false;
+		category = "";
+		filter();
+	}
+	for (const button of filters)
+		button.onclick = () => {
+			category = button.dataset.group!;
+			filter();
+		};
+	empty.querySelector("button")!.onclick = reset;
+	search.oninput = filter;
+	demos.onchange = filter;
+	function followAnchor() {
+		const target = document.getElementById(location.hash.slice(1));
+		if (!target || !directory?.contains(target)) return;
+		const card = target.closest<HTMLAnchorElement>(".guide-card");
+		if (card) {
+			const destination = new URL(card.href);
+			destination.search = location.search;
+			destination.hash = target.id;
+			location.replace(destination.href);
+		} else {
+			reset();
+			target.scrollIntoView({ behavior: "instant" });
+		}
+	}
+	window.addEventListener("hashchange", followAnchor);
+	window.addEventListener("pageshow", filter);
+	followAnchor();
+}
+
+if (guide) {
+	const nav = guide.querySelector<HTMLElement>(".guide-scroll nav")!;
+	attachScrollbar(nav, nav.querySelector("div")!);
+	const toggle = guide.querySelector("button")!;
+	const search = guide.querySelector("input")!;
+	const sections = [...guide.querySelectorAll("details")];
+	nav.addEventListener("click", (event) => {
+		if (event.target instanceof HTMLAnchorElement) toggle.setAttribute("aria-expanded", "false");
+	});
+	const active = guide.querySelector('[aria-current="page"]')!.closest("details");
+	function showCurrent() {
+		const link = nav.querySelector<HTMLElement>('[aria-current="page"]')!;
+		const distance = link.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+		if (distance < 0 || distance + link.offsetHeight > nav.clientHeight) nav.scrollTop += distance - nav.clientHeight / 2;
+	}
+	showCurrent();
+	toggle.onclick = () => {
+		toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+		if (!search.value) showCurrent();
+	};
+	search.oninput = () => {
+		const query = search.value.trim().toLowerCase();
+		for (const section of sections) {
+			const match = section.querySelector("summary")!.textContent!.toLowerCase().includes(query);
+			for (const link of section.querySelectorAll("a"))
+				link.hidden =
+					!matchTopic(link, query) && !match && !(link.dataset.path + " " + link.textContent).toLowerCase().includes(query);
+			section.hidden = !section.querySelector("a:not([hidden])");
+			section.open = query ? !section.hidden : section === active;
+		}
+		guide.querySelector<HTMLElement>('[role="status"]')!.hidden = sections.some((section) => !section.hidden);
+		if (!query) showCurrent();
+	};
+}
+for (const video of guide?.querySelectorAll("video") ?? []) {
+	const fallback = video.nextElementSibling as HTMLAnchorElement;
+	const fail = () => {
+		video.hidden = true;
+		fallback.hidden = false;
+	};
+	video.querySelector("source")!.onerror = fail;
+	video.onerror = fail;
+	if (video.networkState === video.NETWORK_NO_SOURCE && video.readyState === 0) fail();
+	let resume = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+	new IntersectionObserver(
+		([entry]) => {
+			if (entry.intersectionRatio >= 0.15) {
+				if (resume) void video.play().catch(() => {});
+			} else if (video.currentTime > 0 || !video.paused) {
+				resume = !video.paused;
+				video.pause();
+			}
+		},
+		{ threshold: 0.15 },
+	).observe(video);
+}
