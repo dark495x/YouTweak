@@ -16,7 +16,8 @@
 
 | Download | Status | Uploaded (UTC) | Notary submission (UTC) |
 | --- | --- | --- | --- |
-| [macOS (DMG)](https://github.com/dark495x/YouTweak/releases/download/v3.3.1/youtweak-3.3.1-macos.dmg) | Notarizing | 2027-01-01 19:40 | 2027-01-01 19:40 |
+| [iOS (IPA)](https://github.com/dark495x/YouTweak/releases/download/v3.3.1/youtweak-3.3.1-ios-unsigned.ipa) | Unsigned · self-sign before installing | 2027-01-01 19:41 | — |
+| [macOS (DMG)](https://github.com/dark495x/YouTweak/releases/download/v3.3.1/youtweak-3.3.1-macos.dmg) | ✅ Notarized | 2027-01-01 19:40 | 2027-01-01 19:40 |
 
 ## Release history
 
