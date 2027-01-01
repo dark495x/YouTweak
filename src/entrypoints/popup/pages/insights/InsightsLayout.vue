@@ -285,7 +285,12 @@ const channelName = computed(
 function isPlaying(f: Record<string, any>) {
 	const codecs = insightsData.value?.playback?.codecs;
 	if (!codecs || !f.itag || !codecs.includes("(" + f.itag + ")")) return false;
-	return allFormats.value.filter((item) => item.itag === f.itag).length === 1;
+	const matches = allFormats.value.filter((item) => item.itag === f.itag);
+	if (matches.length === 1) return true;
+	const volume = insightsData.value?.playback?.volume;
+	if (!volume || !f.mimeType?.startsWith("audio/")) return false;
+	const variants = matches.filter((item) => Boolean(item.isDrc) === /\bDRC\b/i.test(volume));
+	return variants.length === 1 && variants[0].formatKey === f.formatKey;
 }
 const videoFormatItems = computed<MediaListItem[]>(() => {
 	const premiumItags = new Set(premiumFormats.value.map((format) => format.itag));
@@ -421,6 +426,7 @@ const audioTrackItems = computed<MediaListItem[]>(() => {
 		}
 		return {
 			key: "track-" + id,
+			playing: formats.some(isPlaying),
 			title:
 				textOf(track?.displayName) ||
 				track?.id ||
