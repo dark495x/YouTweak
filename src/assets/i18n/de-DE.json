@@ -1119,7 +1119,9 @@
 			"title": "Hilf mit, {appName} zu verbessern",
 			"desc": "Möchtest du Nutzungsstatistiken teilen? Sieh dir die Daten an, bevor du entscheidest."
 		},
-		"feedback": "Falls du Probleme hast, melde sie gern auf GitHub."
+		"developerNote": "Danke, dass Sie {appName} ausprobieren. Ich entwickle und pflege diese Erweiterung allein. Da entgeht mir sicher manches.",
+		"feedback": "Falls etwas nicht funktioniert oder Sie eine Idee haben, eröffnen Sie gerne ein Issue auf {github}. Den Link finden Sie auch in den Einstellungen.",
+		"feedbackLanguage": "Schreiben Sie mir gerne in Ihrer Muttersprache, ganz ohne Übersetzung. Auch kleine Hinweise helfen mir. Ich lese jede Rückmeldung aufmerksam und nehme sie ernst."
 	},
 	"translate": {
 		"common": {

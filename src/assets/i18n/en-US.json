@@ -1119,7 +1119,9 @@
 			"title": "Help improve {appName}",
 			"desc": "Usage statistics help me see which features people use most. Preview the data before deciding whether to share."
 		},
-		"feedback": "If you encounter any problems, feel free to report them on GitHub."
+		"developerNote": "Thank you for trying {appName}. I build and maintain this extension on my own, and there are bound to be things I miss.",
+		"feedback": "If you run into a problem or have an idea for making it better, please feel free to open an issue on {github}. You’ll also find the link in Settings.",
+		"feedbackLanguage": "Feel free to write in your native language. There’s no need to translate your message. Even small details help, and I’ll give every message my full attention."
 	},
 	"translate": {
 		"common": {

@@ -1119,7 +1119,9 @@
 			"title": "{appName} geliştirmelerine katkıda bulunun",
 			"desc": "Kullanım istatistiklerini paylaşmak ister misiniz? Karar vermeden önce verileri inceleyebilirsiniz."
 		},
-		"feedback": "Sorun yaşarsanız GitHub'da bildirmekten çekinmeyin."
+		"developerNote": "{appName} uygulamasını denediğiniz için teşekkür ederim. Bu uzantıyı tek başıma geliştiriyor ve güncel tutuyorum, bu yüzden gözümden kaçan şeyler olabilir.",
+		"feedback": "Bir sorunla karşılaşırsanız veya bir öneriniz varsa lütfen çekinmeden {github} üzerinden bir issue açın. Bağlantıyı ayarlarda da bulabilirsiniz.",
+		"feedbackLanguage": "Mesajınızı çevirmenize gerek yok, kendi ana dilinizde yazabilirsiniz. Küçük ayrıntılar bile önemli. Her mesajı dikkatle okuyup değerlendireceğim."
 	},
 	"translate": {
 		"common": {

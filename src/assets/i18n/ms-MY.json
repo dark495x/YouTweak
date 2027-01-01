@@ -1119,7 +1119,9 @@
 			"title": "Bantu tambah baik {appName}",
 			"desc": "Ingin berkongsi statistik penggunaan? Lihat data yang akan dihantar sebelum membuat keputusan."
 		},
-		"feedback": "Jika ada masalah, sila laporkan di GitHub."
+		"developerNote": "Terima kasih kerana mencuba {appName}. Saya membangunkan dan menyelenggara sambungan ini sendiri, jadi mungkin ada perkara yang terlepas pandang.",
+		"feedback": "Jika anda menghadapi masalah atau ada cadangan, jangan segan untuk membuka isu di {github}. Pautan ini juga ada dalam tetapan.",
+		"feedbackLanguage": "Anda boleh menulis dalam bahasa ibunda anda tanpa perlu menterjemahkan mesej itu. Perkara kecil pun penting bagi saya. Saya akan membaca dan mempertimbangkan setiap maklum balas dengan teliti."
 	},
 	"translate": {
 		"common": {

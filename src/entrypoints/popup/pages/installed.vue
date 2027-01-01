@@ -1,7 +1,40 @@
 <template>
-	<section id="page-installed" :class="`${installedHint}-user-agent`">
+	<section
+		id="page-installed"
+		@pointermove="drift"
+		@pointerleave="offset = 0"
+		:style="{ '--drift': offset + 'px' }"
+		:class="`${installedHint}-user-agent`"
+	>
+		<div class="bay" aria-hidden="true">
+			<div class="light">
+				<i
+					v-for="n in 12"
+					:key="n"
+					:style="{ left: ((n * 37) % 90) + '%', top: ((n * 17) % 97) + '%', animationDelay: -n * 0.37 + 's' }"
+				></i>
+			</div>
+			<div class="gulls">
+				<svg v-for="n in 3" :key="n" viewBox="0 0 40 20" fill="currentColor">
+					<path d="M20 14Q13 2 0 4Q11 6 19 17L21 17Q29 6 40 4Q27 2 20 14" />
+				</svg>
+			</div>
+		</div>
+		<div class="rail" aria-hidden="true"></div>
 		<div class="installed">
-			<img :src="branding.logo" alt="" />
+			<div class="letterhead">
+				<img :src="branding.logo" alt="" />
+				<div class="postage" dir="ltr" :title="APP_INFO.build">
+					<div class="stamp"></div>
+					<svg viewBox="0 0 140 84" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+						<path v-for="n in 4" :key="n" :transform="'translate(0 ' + n * 6 + ')'" d="M1 20q14-6 28 0t28 0t20 0" />
+						<circle cx="108" cy="43" r="30" />
+						<circle cx="108" cy="43" r="26" stroke-dasharray="1 2" />
+						<path d="M80 34h56M80 52h56M99 31l9-8 9 8M98 57h20m-16 4h12" />
+					</svg>
+					<span>v{{ APP_INFO.version }}</span>
+				</div>
+			</div>
 			<h1>{{ $t("installed.title", { appName: branding.displayName }) }}</h1>
 			<p>{{ $t("installed.hint") }}</p>
 
@@ -18,31 +51,33 @@
 						<strong>{{ $t(`installed.${item.tab}.title`, { appName: branding.displayName }) }}</strong>
 						<small>{{ $t(`installed.${item.tab}.desc`) }}</small>
 					</span>
-					<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+					<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
 				</button>
 			</div>
 
-			<a href="https://github.com/dark495x/YouTweak/issues" target="_blank" rel="noopener noreferrer">
-				{{ $t("installed.feedback") }}
-			</a>
-			<p class="version" dir="ltr" :title="APP_INFO.build">v{{ APP_INFO.version }}</p>
+			<footer>
+				<p>{{ $t("installed.developerNote", { appName: branding.displayName }) }}</p>
+				<i18n-t keypath="installed.feedback" tag="p" scope="global">
+					<template #github>
+						<a href="https://github.com/dark495x/YouTweak/issues" target="_blank" rel="noopener noreferrer">GitHub</a>
+					</template>
+				</i18n-t>
+				<p>{{ $t("installed.feedbackLanguage") }}</p>
+			</footer>
 		</div>
 
 		<div id="arrow" aria-hidden="true">
 			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				shape-rendering="geometricPrecision"
-				text-rendering="geometricPrecision"
-				image-rendering="optimizeQuality"
-				fill-rule="evenodd"
-				clip-rule="evenodd"
-				viewBox="0 0 511.999 414.537"
+				class="trail"
+				viewBox="0 0 155 98"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-linejoin="round"
 			>
-				<path
-					fill-rule="nonzero"
-					fill="#bababa"
-					d="M272.672 106.83c35.974-29.622 93.074-70.771 124.026-101.724C404.401.483 413.074-.958 421.124.61c8.291 1.606 15.868 6.316 21.079 13.928l1.587 2.598 68.209 134.816-23.269 11.733c-6.285-12.42-46.018-93.326-61.794-123.347-8.421 113.201-50.941 202.355-119.111 265.333C232.553 375.215 126.272 412.448.41 414.537L0 388.52c119.332-1.982 219.658-36.875 290.177-102.028 64.084-59.205 103.813-143.79 111.061-251.776l-112.032 92.217-16.534-20.103z"
-				/>
+				<path pathLength="1" d="M5 83C46 111 94 76 69 63C43 50 54 103 106 68Q130 51 141 5" />
+				<path pathLength="1" d="M116 23L141 5L150 34" />
 			</svg>
 
 			<svg
@@ -131,6 +166,12 @@ const installedHint = (() => {
 	return "default";
 })();
 
+const offset = ref(0);
+const motion = matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)");
+function drift(event: PointerEvent) {
+	if (motion.matches) offset.value = Math.round((0.5 - event.clientX / window.innerWidth) * 14);
+}
+
 const actions = [
 	{
 		tab: "player",
@@ -163,155 +204,317 @@ markChangelogVersionRead().catch(() => {});
 </script>
 
 <style lang="scss">
-.installed {
-	text-align: center;
-	text-wrap: balance;
+#page-installed {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
 	display: flex;
-	width: 100%;
-	min-height: 100dvh;
-	padding: 36px 16px 48px;
-	box-sizing: border-box;
-	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	color: var(--settings-muted);
-	font-size: 14px;
-	line-height: 1.55;
+	min-height: 100dvh;
+	box-sizing: border-box;
+	padding: clamp(24px, 4vh, 80px) 8vw max(100px, 14dvh);
+	background: #425e91;
+	color: #203351;
+	--paper: #fffaf0;
 
-	img {
-		width: 116px;
-		height: 116px;
+	.bay,
+	.rail {
+		position: absolute;
+		pointer-events: none;
+		z-index: -1;
 	}
-
-	h1 {
-		margin: 12px 0 8px;
-		font-size: clamp(23px, 4vw, 30px);
-		line-height: 1.3;
-		color: var(--settings-text);
-	}
-
-	p {
-		margin: 0;
-		max-width: 540px;
-
-		&.version {
-			margin-top: 6px;
-			font-size: 12px;
+	.bay {
+		inset: -10px;
+		background: url("@/assets/img/installed-bay.svg") 70% 57% / cover;
+		.light {
+			position: absolute;
+			left: 63%;
+			width: 14%;
+			top: 71%;
+			height: 19%;
+			i {
+				position: absolute;
+				width: clamp(8px, 1vw, 20px);
+				height: 2px;
+				border-radius: 100%;
+				background: #fffde4;
+				box-shadow: 0 0 5px 2px #ffd782;
+				opacity: 0;
+			}
 		}
 	}
-
-	a {
-		color: inherit;
-		text-decoration: none;
-		font-size: 13px;
-
-		&:hover {
-			text-decoration: underline;
+	.gulls {
+		position: absolute;
+		left: 58%;
+		top: 35%;
+		width: 12%;
+		height: 10%;
+		color: #392e47;
+		svg {
+			position: absolute;
+			width: 18%;
+			overflow: visible;
+			&:nth-child(2) {
+				left: 38%;
+				top: 32%;
+				width: 13%;
+			}
+			&:last-child {
+				left: 66%;
+				top: 5%;
+				width: 10%;
+			}
 		}
 	}
-
-	.installed-actions {
-		width: min(560px, 100%);
-		margin: 30px 0 24px;
-		border-radius: 16px;
-		background: var(--settings-surface);
-		box-shadow: 0 8px 28px var(--settings-shadow-soft);
-		overflow: hidden;
-
+	.rail {
+		bottom: -2px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: max(100% + 40px, 920px);
+		height: clamp(104px, 12vw, 18dvh);
+		background: url("@/assets/img/installed-coast.svg") center / 100% 100% no-repeat;
+		@media (prefers-reduced-motion: reduce) {
+			background-image: url("@/assets/img/installed-coast.svg#still");
+		}
+	}
+	.installed {
+		position: relative;
+		box-sizing: border-box;
+		width: min(572px, 48vw);
+		padding: clamp(24px, 2.6vw, 36px);
+		border-radius: 5px;
+		box-shadow:
+			0 22px 52px #1621434d,
+			0 2px 6px #15204638;
+		background: var(--paper);
+		overflow-wrap: anywhere;
+		&::before {
+			content: "";
+			position: absolute;
+			inset: 0 0 auto;
+			height: 6px;
+			border-radius: 5px 5px 0 0;
+			background: repeating-linear-gradient(-55deg, #c94d47 0 12px, transparent 12px 24px, #3c6491 24px 36px, transparent 36px 48px);
+		}
+		.letterhead {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			height: 68px;
+			img {
+				width: 76px;
+			}
+		}
+		.postage {
+			position: relative;
+			width: 140px;
+			height: 84px;
+			color: #284666;
+			transform: rotate(-10deg);
+			.stamp {
+				position: absolute;
+				width: 54px;
+				height: 66px;
+				right: -6px;
+				top: 2px;
+				border: 6px solid #f4e6ce;
+				background: url("@/assets/img/installed-bay.svg") 89% center / cover;
+				transform: rotate(18deg);
+				mask:
+					radial-gradient(circle at 3px 3px, transparent 1.7px, black 2px) -3px -3px / 6px 6px,
+					linear-gradient(black 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+			}
+			svg,
+			span {
+				position: absolute;
+				right: 48px;
+				top: 6px;
+			}
+			svg {
+				width: 100%;
+			}
+			span {
+				top: 49px;
+				translate: 50% -50%;
+				right: 80px;
+				font: bold 12px monospace;
+				white-space: nowrap;
+			}
+		}
+		h1 {
+			margin: 14px 0 8px;
+			font-size: clamp(27px, 2.8vw, 39px);
+			line-height: 1.2;
+			letter-spacing: -0.035em;
+			text-wrap: balance;
+		}
+		> p,
+		small,
+		footer {
+			color: #50596b;
+			font-size: 14px;
+			line-height: 1.65;
+		}
+		p {
+			margin: 0;
+			text-wrap: balance;
+		}
+		.installed-actions {
+			margin: 26px 0 14px;
+		}
 		button {
 			display: flex;
 			align-items: center;
-			gap: 16px;
+			gap: 14px;
 			width: 100%;
-			padding: 22px;
 			border: 0;
-			background: transparent;
-			color: var(--settings-text);
+			padding: 18px;
+			border-radius: 8px;
 			font: inherit;
 			text-align: start;
 			cursor: pointer;
-
-			span {
-				overflow-wrap: anywhere;
-			}
-
-			strong {
-				display: block;
-				font-size: 17px;
-			}
-
-			small {
-				display: block;
-				margin-top: 4px;
-				font-size: 14px;
-				color: var(--settings-muted);
-			}
-
-			@media (max-width: 480px) {
-				padding: 16px;
-				gap: 10px;
-			}
-
-			& + button {
-				border-top: 1px solid var(--settings-divider);
-
-				.icon {
-					background: var(--settings-info-soft);
-					color: var(--settings-info);
-				}
-			}
-
+			background: #233d60;
+			color: #fffaf0;
 			&:hover {
-				background: var(--settings-hover);
+				background: #31547e;
 			}
-
-			&:active {
-				background: var(--settings-accent-soft);
-			}
-
 			&:focus-visible {
-				outline: 2px solid var(--settings-accent);
-				outline-offset: -3px;
+				outline: 3px solid #b94c38;
+				outline-offset: 3px;
 			}
-
 			svg {
 				flex: none;
+				width: 23px;
 				fill: none;
 				stroke: currentColor;
-				stroke-width: 2;
+				stroke-width: 1.8;
 				stroke-linecap: round;
 				stroke-linejoin: round;
 			}
-
-			.icon {
-				width: 42px;
-				height: 42px;
-				padding: 9px;
-				border-radius: 12px;
-				background: var(--settings-accent-soft);
-				color: var(--settings-language-button);
-			}
-
 			.chevron {
-				width: 20px;
 				margin-inline-start: auto;
-				color: var(--settings-muted);
-
+				width: 19px;
 				[dir="rtl"] & {
 					transform: scaleX(-1);
 				}
 			}
+			strong {
+				display: block;
+				font-size: 16px;
+			}
+			small {
+				display: block;
+				font-size: 13px;
+				margin-top: 4px;
+				color: #e3edfa;
+				text-wrap: balance;
+			}
+			& + button {
+				margin-top: 6px;
+				background: transparent;
+				color: #233d60;
+				small {
+					color: #50596b;
+				}
+				&:hover {
+					background: #f2eadb;
+				}
+			}
+		}
+		footer {
+			border-top: 1px dashed #cfc1a9;
+			padding-top: 16px;
+			font-size: 13px;
+			line-height: 1.7;
+			white-space: pre-line;
+			p + p {
+				margin-top: 0.65em;
+			}
+			a {
+				color: #284f80;
+				font-weight: 600;
+				text-decoration: underline;
+				text-underline-offset: 3px;
+				&:hover {
+					text-decoration-thickness: 2px;
+				}
+			}
+		}
+	}
+	@media (max-width: 900px) {
+		padding-inline: 5vw;
+		.installed {
+			width: min(480px, 58vw);
+		}
+	}
+	@media (max-width: 700px) {
+		padding: 24px 16px max(140px, 19dvh);
+		align-items: flex-start;
+		justify-content: center;
+		.bay {
+			top: 33%;
+			background-position: 82% bottom;
+			mask-image: linear-gradient(transparent, black 35%);
+			.light {
+				left: 36%;
+				width: 30%;
+			}
+		}
+		.installed {
+			width: min(100%, 460px);
+			padding: 22px;
+			.letterhead {
+				height: 54px;
+				img {
+					width: 60px;
+				}
+			}
+			.postage {
+				scale: 0.8;
+				transform-origin: right;
+			}
+			.installed-actions {
+				margin: 18px 0 8px;
+			}
+			button {
+				padding: 14px 10px;
+				gap: 10px;
+			}
+			footer {
+				padding-top: 12px;
+				white-space: normal;
+				p {
+					text-wrap: pretty;
+				}
+			}
+		}
+		.gulls {
+			display: none;
 		}
 	}
 }
-
 #page-installed {
 	#arrow {
 		position: absolute;
 		pointer-events: none;
 		left: 15vw;
 		top: 20px;
-		width: min(22vw, 28vh, 250px);
+		width: min(24vw, 32vh, 300px);
+		max-width: calc(44vw - 96px);
+		color: #fffaf0;
+		filter: drop-shadow(0 1px 3px #142340aa);
+		.trail {
+			display: block;
+			width: 100%;
+		}
+		.browser-extension-icon-hint path {
+			fill: currentColor;
+			stroke: none;
+		}
+
+		@media (max-width: 900px) {
+			max-width: calc(37vw - 96px);
+		}
 
 		@media (max-width: 800px) {
 			display: none;
@@ -320,21 +523,28 @@ markChangelogVersionRead().catch(() => {});
 		.browser-extension-icon-hint {
 			position: absolute;
 			left: 0;
-			top: 29%;
-			width: 40%;
+			top: 31%;
+			width: 25%;
+			transform: rotate(-12deg);
 		}
 	}
 	&.safari-user-agent {
+		@media (min-width: 801px) {
+			padding-top: calc(min(13vw, 13vh, 131px) + 20px);
+		}
+
 		#arrow {
 			left: auto;
 			right: min(69%, calc(100% - 320px));
+			top: 8px;
+			width: min(20vw, 20vh, 207px);
 		}
 	}
 
 	&.safari-ipad-user-agent {
 		#arrow {
-			left: 70%;
-			transform: translateX(-50%);
+			left: 64%;
+			max-width: 35vw;
 			svg:nth-child(1) {
 				transform: scaleX(-1);
 			}
@@ -363,6 +573,131 @@ markChangelogVersionRead().catch(() => {});
 		#arrow {
 			left: auto;
 			right: 85px;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	#page-installed {
+		.bay,
+		.rail {
+			transition: translate 0.9s ease-out;
+		}
+		.bay {
+			translate: var(--drift, 0px);
+			.light i {
+				animation: glint 2.6s ease-in-out infinite;
+			}
+		}
+		.rail {
+			translate: calc(var(--drift, 0px) * 2);
+		}
+		.gulls {
+			animation: glide 19s ease-in-out infinite alternate;
+			svg {
+				animation: wing 3.4s ease-in-out infinite;
+				&:nth-child(2) {
+					animation-delay: -0.7s;
+				}
+				&:last-child {
+					animation-delay: -1.8s;
+				}
+			}
+		}
+		.installed {
+			animation: unfold 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+			.postage svg,
+			.postage span {
+				animation: postmark 0.32s 0.5s ease-out backwards;
+				transform-origin: 80% center;
+			}
+			button,
+			.chevron {
+				transition:
+					background-color 0.2s,
+					translate 0.2s;
+			}
+			button:hover .chevron {
+				translate: 3px;
+				[dir="rtl"] & {
+					translate: -3px;
+				}
+			}
+		}
+		.trail path {
+			stroke-dasharray: 1;
+			animation: welcome-arrow 0.7s 0.7s ease-in-out backwards;
+
+			&:last-child {
+				animation-duration: 0.2s;
+				animation-delay: 1.4s;
+			}
+		}
+		.browser-extension-icon-hint {
+			animation: welcome-icon 0.32s 1.6s cubic-bezier(0.2, 0.9, 0.4, 1.45) backwards;
+		}
+	}
+	@keyframes glint {
+		0%,
+		65%,
+		100% {
+			opacity: 0;
+			scale: 0.2 1;
+		}
+		82% {
+			opacity: 1;
+			scale: 1.25 1;
+		}
+	}
+	@keyframes glide {
+		to {
+			translate: 8vw -6vh;
+		}
+	}
+	@keyframes wing {
+		0%,
+		40%,
+		80%,
+		100% {
+			transform: scaleY(1);
+		}
+		50%,
+		70% {
+			transform: scaleY(-0.45);
+		}
+		60% {
+			transform: scaleY(0.8);
+		}
+	}
+	@keyframes unfold {
+		from {
+			opacity: 0;
+			transform: translateY(24px) rotate(-2deg);
+		}
+	}
+	@keyframes postmark {
+		from {
+			opacity: 0;
+			scale: 1.6;
+		}
+		65% {
+			opacity: 1;
+			scale: 0.95;
+		}
+	}
+	@keyframes welcome-arrow {
+		from {
+			opacity: 0;
+			stroke-dashoffset: 1;
+		}
+		5% {
+			opacity: 1;
+		}
+	}
+	@keyframes welcome-icon {
+		from {
+			opacity: 0;
+			scale: 0.6;
 		}
 	}
 }

@@ -1119,7 +1119,9 @@
 			"title": "Aidez-nous à améliorer {appName}",
 			"desc": "Souhaitez-vous partager vos statistiques d’utilisation ? Consultez les données avant de décider."
 		},
-		"feedback": "En cas d'un problème, n'hésitez pas à nous le remonter dans GitHub."
+		"developerNote": "Merci d’essayer {appName}. Je développe et entretiens cette extension en solo, et certains détails peuvent m’échapper.",
+		"feedback": "Si vous rencontrez un problème ou avez une suggestion, n’hésitez pas à ouvrir une issue sur {github}. Le lien figure aussi dans les paramètres.",
+		"feedbackLanguage": "N’hésitez pas à écrire dans votre langue maternelle, sans avoir à traduire votre message. Même les petits détails comptent. Je prendrai le temps de lire chaque message avec attention."
 	},
 	"translate": {
 		"common": {

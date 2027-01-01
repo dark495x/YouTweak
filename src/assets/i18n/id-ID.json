@@ -1119,7 +1119,9 @@
 			"title": "Bantu tingkatkan {appName}",
 			"desc": "Ingin berbagi statistik penggunaan? Lihat dulu data yang akan dikirim sebelum memutuskan."
 		},
-		"feedback": "Jika mengalami masalah, silakan laporkan di GitHub."
+		"developerNote": "Terima kasih sudah mencoba {appName}. Saya mengembangkan dan merawat ekstensi ini sendiri, jadi mungkin ada hal yang luput dari perhatian saya.",
+		"feedback": "Jika ada kendala atau saran, jangan ragu untuk membuka issue di {github}. Tautannya juga ada di pengaturan.",
+		"feedbackLanguage": "Silakan tulis dalam bahasa ibu Anda, tanpa perlu menerjemahkannya. Hal kecil pun berarti bagi saya. Setiap masukan akan saya baca dan pertimbangkan dengan saksama."
 	},
 	"translate": {
 		"common": {

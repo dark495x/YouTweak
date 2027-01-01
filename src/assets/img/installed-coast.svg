@@ -1,0 +1,65 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 160 1600 192" preserveAspectRatio="none">
+	<defs>
+		<linearGradient id="paint" x2="0" y2="1">
+			<stop stop-color="#ffa576"/>
+			<stop offset=".17" stop-color="#da5546"/>
+			<stop offset="1" stop-color="#822c41"/>
+		</linearGradient>
+		<radialGradient id="beam">
+			<stop stop-color="#fffbd0"/>
+			<stop offset="1" stop-color="#ffae55" stop-opacity="0"/>
+		</radialGradient>
+		<pattern id="bridge" width="116" height="100" patternUnits="userSpaceOnUse">
+			<path fill="#20243d" d="M0 0h116v8H80L66 20v80H50V20L36 8H0z"/>
+			<path fill="#665071" d="M50 20h4v80h-4z"/>
+			<path fill="none" stroke="#20243d" stroke-width="2" d="M0 0l29 16L58 0l29 16 29-16"/>
+		</pattern>
+		<pattern id="windows" width="16" height="16" y="8" patternUnits="userSpaceOnUse">
+			<path fill="#494766" d="M0 0h16v16H0z"/>
+			<path id="lamps" fill="#ffda97" d="M1 2h12v11H1z"/>
+			<path fill="#ffb475" d="M1 2h12v3H1z"/>
+		</pattern>
+		<g id="car">
+			<path fill="#333553" d="M0 27h169v13H0zM12 0h36v5H12zm99 0h36v5h-36z"/>
+			<rect x="1" y="3" width="166" height="32" rx="5" fill="url(#paint)"/>
+			<path fill="#ff987c" d="M3 5h162v3H3z"/>
+			<path fill="#ffdda8" d="M1 24h166v4H1z"/>
+			<rect x="7" y="9" width="154" height="14" rx="2" fill="url(#windows)"/>
+			<path fill="#a72f4d" d="M28 8h17v24H28zm96 0h17v24h-17z"/>
+			<path fill="#ffd08e" d="M30 10h5v12h-5zm8 0h5v12h-5zm88 0h5v12h-5zm8 0h5v12h-5z"/>
+		</g>
+		<g id="pole" fill="#20243d">
+			<path d="M-2 0h4l1 88h-6zM-19 6h38v3h-38zm6 12h26v2h-26z"/>
+			<path stroke="#20243d" fill="none" stroke-width="2" d="M-15 8v-5m30 5v-5M0 25L-16 8m16 17L16 8"/>
+		</g>
+	</defs>
+	<path fill="none" stroke="#312849" stroke-width="1.4" d="M0 187q100 21 200 0q200 42 400 0q200 42 400 0q200 42 400 0q100 21 200 0M0 199h1600"/>
+	<g id="train">
+		<use href="#car"/>
+		<use href="#car" x="169"/>
+		<use href="#car" x="338"/>
+		<ellipse cx="505" cy="29" rx="16" ry="10" fill="url(#beam)"/>
+		<path fill="#fff7c7" d="M498 27h7v4h-7z"/>
+		<path stroke="#413653" stroke-width="2" fill="none" d="M190 1l11-12-13-10h19"/>
+	</g>
+	<path fill="url(#bridge)" d="M0 300h1600v100H0z" transform="translate(0 -32)"/>
+	<path fill="#20243d" d="M0 260h1600v11H0z"/>
+	<path fill="#e39085" d="M0 262h1600v2H0z"/>
+	<use href="#pole" x="200" y="180"/>
+	<use href="#pole" x="600" y="180"/>
+	<use href="#pole" x="1000" y="180"/>
+	<use href="#pole" x="1400" y="180"/>
+	<style>
+		:target #train, :target #lamps { animation: none; }
+		#train { transform: translate(270px,220px); }
+		@media (prefers-reduced-motion: no-preference) {
+			#lamps { animation: lamp 5s ease-in-out infinite alternate; }
+			@keyframes lamp { to { fill:#ffa559; } }
+			#train { animation: ride 26s linear -10s infinite; }
+			@keyframes ride {
+				from { transform: translate(-510px,220px); }
+				to { transform: translate(1600px,220px); }
+			}
+		}
+	</style>
+</svg>

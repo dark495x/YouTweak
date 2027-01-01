@@ -1119,7 +1119,9 @@
 			"title": "Contribuisci a migliorare {appName}",
 			"desc": "Vuoi condividere le statistiche di utilizzo? Puoi vedere i dati prima di decidere."
 		},
-		"feedback": "Se riscontri problemi, segnalali su GitHub."
+		"developerNote": "Grazie per aver provato {appName}. Mi occupo in prima persona dello sviluppo e della manutenzione di questa estensione e qualcosa può sfuggirmi.",
+		"feedback": "Se incontri un problema o hai un suggerimento, apri pure una issue su {github}. Trovi il link anche nelle impostazioni.",
+		"feedbackLanguage": "Scrivi pure nella tua lingua madre, senza bisogno di tradurre il messaggio. Anche i piccoli dettagli contano. Leggerò con attenzione ogni messaggio e ne terrò conto."
 	},
 	"translate": {
 		"common": {

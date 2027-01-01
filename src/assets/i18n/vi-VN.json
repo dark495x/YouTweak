@@ -1119,7 +1119,9 @@
 			"title": "Góp phần cải thiện {appName}",
 			"desc": "Bạn có muốn chia sẻ số liệu sử dụng không? Bạn có thể xem trước dữ liệu rồi quyết định."
 		},
-		"feedback": "Nếu gặp vấn đề, hãy báo cáo trên GitHub."
+		"developerNote": "Cảm ơn bạn đã dùng thử {appName}. Mình tự phát triển và bảo trì tiện ích này nên khó tránh khỏi thiếu sót.",
+		"feedback": "Nếu gặp vấn đề hoặc có ý tưởng giúp tiện ích dễ dùng hơn, bạn cứ tạo một issue trên {github} nhé. Bạn cũng có thể tìm thấy liên kết này trong phần cài đặt.",
+		"feedbackLanguage": "Bạn cứ viết bằng tiếng mẹ đẻ, không cần dịch đâu nhé. Dù chỉ là một chi tiết nhỏ, mình cũng sẽ đọc kỹ và cân nhắc từng góp ý."
 	},
 	"translate": {
 		"common": {
