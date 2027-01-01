@@ -10,7 +10,7 @@
 | Edge | Not live yet | — | — | — |
 | Firefox | ✅ Live | 2027-01-01 19:34 | 2027-01-01 19:36 | 2m |
 | iOS | prepare for submission | — | — | — |
-| macOS | Not submitted | — | — | — |
+| macOS | prepare for submission | — | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
 
