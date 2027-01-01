@@ -10,6 +10,7 @@ type LayoutElement = Element & {
 		[key: string]: unknown;
 		setProperties?: (values: Record<string, boolean>, includeReadOnly: boolean) => void;
 		maybeHideStructuredDescriptionPanel?: () => void;
+		updateWatchFeedLocation?: (twoColumns: boolean) => void;
 	};
 };
 
@@ -72,9 +73,14 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 	if (!enabled || !watch || !metadata) return;
 
 	// Return to recommendations first so YouTube releases the inline comments.
-	if (watch.hasAttribute("fixed-panel-expanded")) watch.querySelector<HTMLButtonElement>("#fixed-side-menu button")?.click();
+	if (watch.hasAttribute("fixed-panel-expanded")) {
+		const close = watch.querySelector<HTMLButtonElement>(
+			'ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] #visibility-button button',
+		);
+		(close ?? watch.querySelector<HTMLButtonElement>("#fixed-side-menu button"))?.click();
+	}
 
-	const panelProperties = ["fixedDefaultPanels", "showFixedSideMenu"];
+	const panelProperties = ["fixedDefaultPanels", "showFixedSideMenu", "sideRailDismissiblePanels"];
 	const metadataProperties = {
 		"enable-top-right-watch-metadata": "enableTopRightWatchMetadata",
 		"enable-single-line-title-metadata": "enableSingleLineTitleMetadata",
@@ -85,11 +91,18 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 	const changed = new Set<string>();
 	const apply = () => {
 		const controller = watch.polymerController;
+		const sideRail = controller?.sideRailDismissiblePanels === true;
 		for (const key of panelProperties) {
 			if (controller?.[key] === true) {
 				changed.add(key);
 				controller[key] = false;
 			}
+		}
+
+		if (sideRail) {
+			// The side rail moves the feed below the player even when its panel is closed.
+			watch.classList.add("yttweak-restored-feed");
+			controller.updateWatchFeedLocation?.(watch.hasAttribute("is-two-columns_"));
 		}
 
 		// Polymer uses these computed properties to create the info row and handle title clicks.
@@ -115,7 +128,9 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 		}
 	};
 	const observer = new MutationObserver(apply);
-	observer.observe(watch, { attributeFilter: ["fixed-default-panels", "show-fixed-side-menu", "engagement-panel-expanded"] });
+	observer.observe(watch, {
+		attributeFilter: ["fixed-default-panels", "show-fixed-side-menu", "side-rail-dismissible-panels", "engagement-panel-expanded"],
+	});
 	observer.observe(metadata, { attributeFilter: Object.keys(metadataProperties) });
 	apply();
 
@@ -129,6 +144,10 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 		for (const key of changed) {
 			if (controller && panelProperties.includes(key)) controller[key] = true;
 			else metadata.setAttribute(key, "");
+		}
+		if (changed.has("sideRailDismissiblePanels")) {
+			watch.classList.remove("yttweak-restored-feed");
+			controller?.updateWatchFeedLocation?.(watch.hasAttribute("is-two-columns_"));
 		}
 	};
 }
