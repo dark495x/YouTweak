@@ -24,5 +24,382 @@
 			"en-US": "Turn on video title translation",
 			"ja-JP": "動画リストのタイトル翻訳をオンにする"
 		}
+	},
+	"other-shorts-menu": {
+		"toggle": {
+			"zh-CN": "隐藏侧边栏的 Shorts 入口",
+			"en-US": "Hide Shorts in the sidebar",
+			"ja-JP": "サイドバーのショートを非表示に"
+		}
+	},
+	"other-appearance-premium-logo": {
+		"toggle": {
+			"zh-CN": "将标志换成 Premium 样式",
+			"en-US": "Show the Premium logo",
+			"ja-JP": "Premium ロゴに切り替える"
+		}
+	},
+	"player-function-buttons-rotate": {
+		"toggle": {
+			"zh-CN": "添加旋转视频按钮",
+			"en-US": "Add the rotation button",
+			"ja-JP": "回転ボタンを追加"
+		},
+		"action": {
+			"zh-CN": "点击旋转，画面顺时针转 90°",
+			"en-US": "Rotate the video 90° clockwise",
+			"ja-JP": "動画を時計回りに90°回転"
+		}
+	},
+	"player-function-buttons-mirror": {
+		"toggle": {
+			"zh-CN": "添加镜像视频按钮",
+			"en-US": "Add the mirror button",
+			"ja-JP": "反転ボタンを追加"
+		},
+		"action": {
+			"zh-CN": "点击镜像，画面左右翻转",
+			"en-US": "Flip the video horizontally",
+			"ja-JP": "動画を左右反転"
+		}
+	},
+	"player-function-buttons-screenshot": {
+		"toggle": {
+			"zh-CN": "添加视频截图按钮",
+			"en-US": "Add the screenshot button",
+			"ja-JP": "スクリーンショットボタンを追加"
+		},
+		"action": {
+			"zh-CN": "点击截图，在新窗口按 Ctrl + S 保存",
+			"en-US": "Capture a frame, then press Ctrl + S to save",
+			"ja-JP": "スクリーンショットを Ctrl + S で保存"
+		}
+	},
+	"player-function-buttons-subtitle-panel": {
+		"toggle": {
+			"zh-CN": "添加字幕设置按钮",
+			"en-US": "Add the subtitle settings button",
+			"ja-JP": "字幕設定ボタンを追加"
+		},
+		"action": {
+			"zh-CN": "打开字幕面板，开启双语字幕",
+			"en-US": "Open the subtitle settings panel",
+			"ja-JP": "字幕設定を開く"
+		}
+	},
+	"player-function-buttons-in-page-fullscreen": {
+		"toggle": {
+			"zh-CN": "添加页内全屏按钮",
+			"en-US": "Add the in-page fullscreen button",
+			"ja-JP": "ページ内全画面ボタンを追加"
+		},
+		"action": {
+			"zh-CN": "点击进入页内全屏",
+			"en-US": "Fill the browser window",
+			"ja-JP": "ブラウザ内で全画面表示"
+		}
+	},
+	"player-volume-booster-gain": {
+		"toggle": {
+			"zh-CN": "显示音量增强按钮",
+			"en-US": "Show the volume booster button",
+			"ja-JP": "音量ブースターを表示"
+		},
+		"action": {
+			"zh-CN": "点击开启，再滚动鼠标滚轮调节音量",
+			"en-US": "Turn on 2× volume boost",
+			"ja-JP": "音量を2倍に増幅"
+		}
+	},
+	"player-function-buttons-below": {
+		"toggle": {
+			"zh-CN": "将按钮移到播放器下方",
+			"en-US": "Move controls below the player",
+			"ja-JP": "操作ボタンをプレイヤーの下に移動"
+		},
+		"action": {
+			"zh-CN": "点击视频下方的旋转按钮",
+			"en-US": "Rotate from below the player",
+			"ja-JP": "動画下のボタンで回転"
+		}
+	},
+	"translate-watch-video-title": {
+		"toggle": {
+			"zh-CN": "在原标题下方显示日语译文",
+			"en-US": "Show Japanese below the original title",
+			"ja-JP": "元のタイトルの下に日本語訳を表示"
+		}
+	},
+	"translate-watch-video-description": {
+		"toggle": {
+			"zh-CN": "翻译视频简介",
+			"en-US": "Translate the video description",
+			"ja-JP": "動画の説明を翻訳"
+		}
+	},
+	"player-ui-time-tag": {
+		"toggle": {
+			"zh-CN": "在画面角落显示视频时间",
+			"en-US": "Show video time in the corner",
+			"ja-JP": "動画の隅に再生時間を表示"
+		}
+	},
+	"player-ui-progress-bar": {
+		"toggle": {
+			"zh-CN": "控制栏收起后保留进度条",
+			"en-US": "Keep the progress bar visible",
+			"ja-JP": "操作バーが隠れても進行状況を表示"
+		}
+	},
+	"player-video-zoom-wheel": {
+		"toggle": {
+			"zh-CN": "开启滚轮缩放，按住左键拖动画面",
+			"en-US": "Scroll up at the center to zoom in",
+			"ja-JP": "画面中央で上にスクロールして拡大"
+		}
+	},
+	"player-mini-player-scroll": {
+		"toggle": {
+			"zh-CN": "滚动到评论区时悬浮播放",
+			"en-US": "Keep the player visible while scrolling",
+			"ja-JP": "スクロール中も動画を表示"
+		}
+	},
+	"player-mini-return": {
+		"toggle": {
+			"zh-CN": "显示返回主播放器按钮",
+			"en-US": "Show the return arrow on the mini-player",
+			"ja-JP": "メインプレイヤーに戻るボタンを表示"
+		}
+	},
+	"other-comment-nickname": {
+		"toggle": {
+			"zh-CN": "在账号旁显示评论者昵称",
+			"en-US": "Show names next to comment handles",
+			"ja-JP": "コメントにユーザー名を表示"
+		}
+	},
+	"translate-comment-content": {
+		"toggle": {
+			"zh-CN": "自动翻译评论，目标语言设为日语",
+			"en-US": "Show Japanese translations below comments",
+			"ja-JP": "コメントの下に日本語訳を表示"
+		}
+	},
+	"other-rollback-title-font": {
+		"toggle": {
+			"zh-CN": "恢复旧版标题字体",
+			"en-US": "Restore the previous title font",
+			"ja-JP": "以前のタイトルの書体に戻す"
+		}
+	},
+	"other-rollback-compact-list": {
+		"toggle": {
+			"zh-CN": "恢复紧凑的推荐列表",
+			"en-US": "Use compact recommendations",
+			"ja-JP": "関連動画をコンパクトに表示"
+		}
+	},
+	"other-rollback-description": {
+		"toggle": {
+			"zh-CN": "简介回到下方，推荐列表回到右侧",
+			"en-US": "Move the description below and recommendations to the right",
+			"ja-JP": "説明欄を動画の下に、おすすめを右側に戻す"
+		}
+	},
+	"other-rollback-sidebar": {
+		"toggle": {
+			"zh-CN": "恢复旧版侧边栏",
+			"en-US": "Restore the classic sidebar",
+			"ja-JP": "以前のサイドバーに戻す"
+		}
+	},
+	"other-anti-ad-image": {
+		"toggle": {
+			"zh-CN": "隐藏首页图文广告",
+			"en-US": "Hide display ads",
+			"ja-JP": "画像広告を非表示"
+		}
+	},
+	"other-anti-ad-merch": {
+		"toggle": {
+			"zh-CN": "隐藏展开简介里的商品栏",
+			"en-US": "Hide product shelves",
+			"ja-JP": "商品棚を非表示"
+		}
+	},
+	"other-anti-ad-survey": {
+		"toggle": {
+			"zh-CN": "屏蔽首页问卷（示例问卷）",
+			"en-US": "Hide surveys",
+			"ja-JP": "アンケートを非表示"
+		}
+	},
+	"other-anti-ad-playables": {
+		"toggle": {
+			"zh-CN": "隐藏首页游戏大本营",
+			"en-US": "Hide Playables on Home",
+			"ja-JP": "ホームのゲームを非表示"
+		}
+	},
+	"insights-video-formats-view": {
+		"toggle": {
+			"zh-CN": "查看分辨率、帧率和编码",
+			"en-US": "Check resolution, FPS and codec",
+			"ja-JP": "解像度・フレームレート・コーデックを確認"
+		}
+	},
+	"insights-audio-formats-view": {
+		"toggle": {
+			"zh-CN": "查看音频编码与码率",
+			"en-US": "Check audio codecs and bitrates",
+			"ja-JP": "音声コーデックとビットレートを確認"
+		}
+	},
+	"insights-audio-tracks-view": {
+		"toggle": {
+			"zh-CN": "查看可用音轨",
+			"en-US": "Check available audio tracks",
+			"ja-JP": "利用可能な音声トラックを確認"
+		}
+	},
+	"insights-subtitles-view": {
+		"toggle": {
+			"zh-CN": "查看可用字幕",
+			"en-US": "Check available subtitles",
+			"ja-JP": "利用可能な字幕を確認"
+		}
+	},
+	"insights-info-view": {
+		"toggle": {
+			"zh-CN": "查看视频概览",
+			"en-US": "View the video overview",
+			"ja-JP": "動画の概要を確認"
+		}
+	},
+	"insights-regions-view": {
+		"toggle": {
+			"zh-CN": "查看可播放地区",
+			"en-US": "Check regional availability",
+			"ja-JP": "再生できる地域を確認"
+		}
+	},
+	"insights-raw-view": {
+		"toggle": {
+			"zh-CN": "查看原始数据（仅展示公开字段）",
+			"en-US": "Inspect raw data",
+			"ja-JP": "生データを確認"
+		}
+	},
+	"other-shorts-watch": {
+		"toggle": {
+			"zh-CN": "隐藏播放页的 Shorts 推荐",
+			"en-US": "Hide Shorts on watch pages",
+			"ja-JP": "再生ページのショートを非表示"
+		}
+	},
+	"other-comment-auto-more": {
+		"toggle": {
+			"zh-CN": "自动展开长评论",
+			"en-US": "Expand long comments",
+			"ja-JP": "長いコメントを自動展開"
+		}
+	},
+	"player-speed-button-show": {
+		"toggle": {
+			"zh-CN": "在 YouTube 显示倍速按钮",
+			"en-US": "Show speed buttons on YouTube",
+			"ja-JP": "YouTube に速度ボタンを表示"
+		},
+		"action": {
+			"zh-CN": "点击 2×，切换到两倍速",
+			"en-US": "Click 2× to double the playback speed",
+			"ja-JP": "2× を選択して倍速再生"
+		}
+	},
+	"player-speed-pitch": {
+		"toggle": {
+			"zh-CN": "在 YouTube 显示音调按钮",
+			"en-US": "Show the pitch button on YouTube",
+			"ja-JP": "YouTube にピッチボタンを表示"
+		},
+		"action": {
+			"zh-CN": "点击音符，让音调随倍速变化",
+			"en-US": "Click the note to let pitch follow playback speed",
+			"ja-JP": "音符を押して再生速度に合わせて音程を変更"
+		}
+	},
+	"player-ui-ending-overlay": {
+		"toggle": {
+			"zh-CN": "隐藏片尾推荐卡片",
+			"en-US": "Hide end screen cards",
+			"ja-JP": "終了画面のカードを非表示"
+		}
+	},
+	"translate-comment-line-by-line": {
+		"toggle": {
+			"zh-CN": "逐行显示原文和译文",
+			"en-US": "Show translations line by line",
+			"ja-JP": "原文と訳文を行ごとに表示"
+		}
+	},
+	"translate-comment-manual-button": {
+		"toggle": {
+			"zh-CN": "为跳过的英语评论显示手动翻译按钮",
+			"en-US": "Show a button for skipped languages",
+			"ja-JP": "スキップした言語に翻訳ボタンを表示"
+		}
+	},
+	"other-filter-rules": {
+		"toggle": {
+			"zh-CN": "过滤包含 test 的评论",
+			"en-US": "Open the filter rule editor",
+			"ja-JP": "フィルタールールの編集画面を開く"
+		}
+	},
+	"other-shortcuts-custom": {
+		"toggle": {
+			"zh-CN": "录制 Shift + M，切换视频镜像",
+			"en-US": "Start recording a shortcut",
+			"ja-JP": "ショートカットの記録を開始"
+		}
+	},
+	"insights-subtitles-export": {
+		"toggle": {
+			"zh-CN": "选择 TXT 并复制字幕到剪贴板",
+			"en-US": "Open subtitle export options",
+			"ja-JP": "字幕のエクスポート設定を開く"
+		}
+	},
+	"widget-visualizer": {
+		"toggle": {
+			"zh-CN": "添加音频可视化按钮",
+			"en-US": "Add the visualizer button",
+			"ja-JP": "ビジュアライザーボタンを追加"
+		},
+		"action": {
+			"zh-CN": "观察频谱变化（原创音轨）",
+			"en-US": "View the spectrum of a test signal",
+			"ja-JP": "テスト信号のスペクトルを表示"
+		}
+	},
+	"widget-metronome": {
+		"toggle": {
+			"zh-CN": "添加节拍器按钮",
+			"en-US": "Add the metronome button",
+			"ja-JP": "メトロノームボタンを追加"
+		},
+		"action": {
+			"zh-CN": "查看实测节拍（原创音轨）",
+			"en-US": "Open the metronome panel",
+			"ja-JP": "メトロノームを開く"
+		}
+	},
+	"translate-watch-video-summary": {
+		"toggle": {
+			"zh-CN": "翻译视频摘要",
+			"en-US": "Translate video summaries",
+			"ja-JP": "動画の概要を翻訳"
+		}
 	}
 }
