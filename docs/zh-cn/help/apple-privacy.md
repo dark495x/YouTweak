@@ -1,6 +1,6 @@
 # YouTweak 隐私政策
 
-**生效日期：2026 年 12 月 15 日**
+**生效日期：2027 年 1 月 2 日**
 
 [English](../../en/help/apple-privacy.md) | [简体中文](../../zh-cn/help/apple-privacy.md) | [日本語](../../ja/help/apple-privacy.md)
 

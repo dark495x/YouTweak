@@ -6,7 +6,7 @@
 
 質問、BUG 報告、機能提案がある場合は、[GitHub Issues ページ](https://github.com/dark495x/YouTweak/issues) から送信してください。
 
-## [3.3.1] - 2026-12-31
+## [3.3.1] - 2027-01-02
 
 ### 追加
 

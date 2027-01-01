@@ -1,6 +1,6 @@
 # YouTweak Privacy Policy
 
-**Effective date: December 15, 2026**
+**Effective date: January 2, 2027**
 
 [English](../../en/help/apple-privacy.md) | [简体中文](../../zh-cn/help/apple-privacy.md) | [日本語](../../ja/help/apple-privacy.md)
 

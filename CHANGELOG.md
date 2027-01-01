@@ -6,7 +6,7 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/dark495x/YouTweak/issues) to submit them.
 
-## [3.3.1] - 2026-12-31
+## [3.3.1] - 2027-01-02
 
 ### Added
 
