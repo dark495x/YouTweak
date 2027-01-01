@@ -6,13 +6,17 @@
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
-| Chrome | Pending | — | — | — |
-| Edge | Not live yet | — | — | — |
+| Chrome | Pending | 2027-01-01 19:34 | — | — |
+| Edge | Submitted · not live yet | 2027-01-01 19:35 | — | — |
 | Firefox | ✅ Live | 2027-01-01 19:34 | 2027-01-01 19:36 | 2m |
-| iOS | prepare for submission | — | — | — |
-| macOS | prepare for submission | — | — | — |
+| iOS | Waiting for review | 2027-01-01 19:40 | — | — |
+| macOS | Waiting for review | 2027-01-01 19:40 | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
+
+| Download | Status | Uploaded (UTC) | Notary submission (UTC) |
+| --- | --- | --- | --- |
+| [macOS (DMG)](https://github.com/dark495x/YouTweak/releases/download/v3.3.1/youtweak-3.3.1-macos.dmg) | Notarizing | 2027-01-01 19:40 | 2027-01-01 19:40 |
 
 ## Release history
 
