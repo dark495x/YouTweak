@@ -11,7 +11,7 @@ The four options work independently. The dates next to the switches identify dif
 
 ## Restore the old video description
 
-If the description has moved to the right, restore the classic layout. The view count, publication date and description return below the video and the new side navigation disappears.
+If the description has moved to the right, restore the classic layout. The view count, publication date and description return below the video and the new side navigation disappears. In a two-column layout, recommendations also return to the right of the player.
 
 | Settings path      | Default | Introduced in | Release date |
 | ------------------ | ------- | ------------- | ------------ |
