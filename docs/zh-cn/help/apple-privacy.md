@@ -12,7 +12,7 @@
 
 - **默认关闭。** 只有您主动同意后，扩展才会发送使用情况统计。如果浏览器启用了扩展设置同步，您的选择和随机统计 ID 可能同步到其他设备。
 - **由您选择。** 在“通用 → 使用情况统计”中，您可以关闭统计、仅分享基础信息，或同时分享过滤后的功能配置。选择前可以预览各档数据。扩展不会从无痕或隐私窗口发送统计。
-- **独立域名隔离：** 使用情况统计使用独立域名 `analytics.youtweak.org`，更新日志使用独立域名 `raw.githubusercontent.com`。即使您在 DNS 或拦截器中屏蔽 `analytics.youtweak.org`，也不会影响扩展的任何功能。
+- **独立域名隔离：** 使用情况统计使用独立域名 `analytics.youtweak.org`，扩展获取更新日志数据使用独立域名 `raw.githubusercontent.com`。即使您在 DNS 或拦截器中屏蔽 `analytics.youtweak.org`，也不会影响扩展的任何功能。
 
 ## 我们不收集的数据
 
@@ -31,12 +31,12 @@
 
 - **暂不参与（默认）：** 不发送任何使用统计数据。
 - **分享基础信息：**
-  - 随机生成的统计 ID（不关联真实身份）；
-  - 扩展版本号、统计模式、触发类型（首次同意 / 周期心跳 / 配置变化）；
-  - 浏览器大类（如 `chrome`、`firefox`、`edge`、`safari`）、操作系统大类（如 `windows`、`macos`、`ipados`）与扩展界面语言。
+    - 随机生成的统计 ID（不关联真实身份）；
+    - 扩展版本号、统计模式、触发类型（首次同意 / 周期心跳 / 配置变化）；
+    - 浏览器大类（如 `chrome`、`firefox`、`edge`、`safari`）、操作系统大类（如 `windows`、`macos`、`ios`、`ipados`）与扩展界面语言。
 - **分享更多功能配置：**
-  - 包含“分享基础信息”的全部字段；
-  - 额外附带一份经过筛选和脱敏的功能设置快照（不含 `memory` 记忆数据）。为保护隐私，敏感字段已在本地提前剔除或脱敏：`comment.blockedUsers` 完全删除、`other.filters.items` 仅发送各类型启用条数、`other.customCss.value` 仅发送是否非空布尔值、`other.logoCountryCode` 仅保留空值或标准 2 位字母国码（其余统一为 `"custom"`）、`other.shortcuts.items` 仅发送已启用快捷键的动作名称列表。
+    - 包含“分享基础信息”的全部字段；
+    - 额外附带一份经过筛选和脱敏的功能设置快照（不含 `memory` 记忆数据）。为保护隐私，敏感字段已在本地提前剔除或脱敏：`comment.blockedUsers` 完全删除、`other.filters.items` 仅发送各类型启用条数、`other.customCss.value` 仅发送是否非空布尔值、`other.logoCountryCode` 仅保留空值或标准 2 位字母国码（其余统一为 `"custom"`）、`other.shortcuts.items` 仅发送已启用快捷键的动作名称列表。
 
 上述数据仅用于统计扩展的真实活跃规模、了解各浏览器平台占比及功能使用热度，以指导维护与缺陷修复，**绝不用于广告、用户画像、信用评估或跨站追踪，也不向第三方出售或共享**。
 
@@ -45,7 +45,8 @@
 - **使用情况统计服务的请求元数据（仅在主动开启后）：** 当您主动开启使用情况统计并向 `https://analytics.youtweak.org/v1/telemetry` 发送请求时，网关会像常规 HTTPS 服务一样接收标准连接元数据（IP 地址与 User-Agent），仅用于防滥用限流与粗略国家/地区分布汇总，不永久保存原始 IP，也不会与任何个人身份或账户关联。
 - **YouTube。** 显示评论者的频道名称、查询视频详情等功能可能会将频道 ID 或视频 ID 直接发送给 YouTube。
 - **Google 翻译。** 使用在线翻译时，浏览器会把相关文本直接发送给 Google 翻译，可能包括标题、简介、摘要、评论、字幕或歌词。即使扩展最终跳过翻译，识别语言时也可能已经发送了文本。开发者不会收到这些文本。
-- **GitHub：** 扩展从 `raw.githubusercontent.com` 获取公开的更新日志，请求不携带凭据、统计标识符、扩展设置或 YouTube 页面数据。当您点击源代码、问题反馈、文档或更新日志原文链接时，浏览器会打开 GitHub 页面。
+- **YouTweak 官网：** 点击设置项的帮助链接、隐私政策或完整更新日志时，浏览器会打开 `youtweak.org` 上的相应页面。Safari 版使用 `pineapple.youtweak.org`。
+- **GitHub：** 扩展从 `raw.githubusercontent.com` 获取公开的更新日志，请求不携带凭据、统计标识符、扩展设置或 YouTube 页面数据。点击源代码或问题反馈链接时，浏览器会打开 GitHub 页面。
 
 第三方服务按其各自隐私政策处理连接信息：[Google 隐私权政策](https://policies.google.com/privacy)、[GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)、[Apple 隐私政策](https://www.apple.com/legal/privacy/)。
 

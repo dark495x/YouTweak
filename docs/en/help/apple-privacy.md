@@ -12,7 +12,7 @@ The Extension is free and open-source. It does not require an account, contains 
 
 - **Off by default.** The Extension sends usage statistics only if you opt in. If your browser syncs extension settings, it can carry your choice and random statistics ID over to another device.
 - **Your choice.** In **General → Usage Statistics**, you can keep statistics off, share basic information, or also share filtered feature settings. You can preview each option before deciding. The Extension sends no usage statistics from private windows.
-- **Dedicated domain separation:** Usage statistics use `analytics.youtweak.org` while changelogs use `raw.githubusercontent.com`. Blocking `analytics.youtweak.org` via DNS or a blocker never affects any extension functionality.
+- **Dedicated domain separation:** Usage statistics use `analytics.youtweak.org` while the extension fetches changelog data from `raw.githubusercontent.com`. Blocking `analytics.youtweak.org` via DNS or a blocker never affects any extension functionality.
 
 ## Data We Never Collect
 
@@ -31,12 +31,12 @@ The invitation on the welcome page only opens **General → Usage Statistics**. 
 
 - **Not participating (Default):** No usage statistics are sent.
 - **Basic Info:**
-  - a randomly generated statistics ID (not linked to your identity);
-  - extension version, statistics mode, and trigger type (`consent`, `heartbeat`, or `config_change`);
-  - broad browser family (`chrome`, `firefox`, `edge`, `safari`, `other`), broad OS family (`windows`, `macos`, `ipados`, etc.), and extension UI locale.
+    - a randomly generated statistics ID (not linked to your identity);
+    - extension version, statistics mode, and trigger type (`consent`, `heartbeat`, or `config_change`);
+    - broad browser family (`chrome`, `firefox`, `edge`, `safari`, `other`), broad OS family (`windows`, `macos`, `ios`, `ipados`, etc.), and extension UI locale.
 - **Basic Info & Feature Settings:**
-  - includes all fields from Basic Info;
-  - adds a filtered and sanitized snapshot of feature settings (excluding all `memory` data). Sensitive fields are removed or sanitized on-device before transmission: `comment.blockedUsers` is omitted; `other.filters.items` is reduced to enabled rule counts per category; `other.customCss.value` is reduced to a boolean indicating whether custom CSS is non-empty; `other.logoCountryCode` keeps only empty string or a 2-letter country code (any other text becomes `"custom"`); `other.shortcuts.items` sends only enabled shortcut action names.
+    - includes all fields from Basic Info;
+    - adds a filtered and sanitized snapshot of feature settings (excluding all `memory` data). Sensitive fields are removed or sanitized on-device before transmission: `comment.blockedUsers` is omitted; `other.filters.items` is reduced to enabled rule counts per category; `other.customCss.value` is reduced to a boolean indicating whether custom CSS is non-empty; `other.logoCountryCode` keeps only empty string or a 2-letter country code (any other text becomes `"custom"`); `other.shortcuts.items` sends only enabled shortcut action names.
 
 This data is used solely to understand active user counts, browser/platform distribution, and feature adoption to guide maintenance and bug fixes. It is **never** used for advertising, profiling, creditworthiness, or cross-app tracking, and is never sold or shared with third parties.
 
@@ -45,7 +45,8 @@ This data is used solely to understand active user counts, browser/platform dist
 - **Usage statistics request metadata (opt-in only):** Only when you explicitly enable usage statistics and send requests to `https://analytics.youtweak.org/v1/telemetry`, the gateway receives standard HTTPS metadata (IP address and User-Agent) strictly for rate limiting and aggregate country/region distribution; raw IP addresses are not permanently stored and are never linked to any personal identity or account.
 - **YouTube.** Features such as showing a commenter’s channel name or looking up video details may send a channel or video ID to YouTube. These requests go directly to YouTube.
 - **Google Translate.** When you use online translation, the browser sends the relevant text directly to Google Translate. This can include titles, descriptions, summaries, comments, captions, or lyrics. Language detection may send text even when the extension ultimately skips the translation. The developer does not receive this text.
-- **GitHub:** The extension downloads the public changelog from `raw.githubusercontent.com` without credentials, a statistics ID, settings, or YouTube data. Links to source code, issues, documentation, and release notes also open GitHub in your browser.
+- **YouTweak website:** Links to settings help, the privacy policy, and the full changelog open the corresponding pages on `youtweak.org` in your browser. The Safari version uses `pineapple.youtweak.org`.
+- **GitHub:** The extension downloads the public changelog from `raw.githubusercontent.com` without credentials, a statistics ID, settings, or YouTube data. Links to the source code and issue tracker open GitHub in your browser.
 
 Third-party services operate under their own privacy policies: [Google Privacy Policy](https://policies.google.com/privacy), [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), and [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
 
