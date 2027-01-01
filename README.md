@@ -2,13 +2,13 @@
 
 ## Latest · [v3.3.1](releases/v3.3.1.md)
 
-**0/5 stores live** · Released 2027-01-01 19:33 UTC · [GitHub Release](https://github.com/dark495x/YouTweak/releases/tag/v3.3.1)
+**1/5 stores live** · Released 2027-01-01 19:33 UTC · [GitHub Release](https://github.com/dark495x/YouTweak/releases/tag/v3.3.1)
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
 | Chrome | Pending | — | — | — |
 | Edge | Not live yet | — | — | — |
-| Firefox | unreviewed | 2027-01-01 19:34 | — | — |
+| Firefox | ✅ Live | 2027-01-01 19:34 | 2027-01-01 19:36 | 2m |
 | iOS | prepare for submission | — | — | — |
 | macOS | Not submitted | — | — | — |
 
