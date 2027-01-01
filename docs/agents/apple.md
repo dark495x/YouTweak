@@ -1,6 +1,6 @@
 # YouTweak 的 Apple 构建与发布
 
-工程在 `apple-app/YouTweakExtension.xcodeproj`，共享 Scheme 是 `YouTweak`。当前 iOS Target 仅面向 iPad，另一个平台是 macOS。宿主和 Safari 扩展分别使用 `com.yttweak.appleapp`、`com.yttweak.appleapp.Extension`，都采用自动签名。
+工程在 `apple-app/YouTweakExtension.xcodeproj`，共享 Scheme 是 `YouTweak`。iOS Target 同时支持 iPhone 和 iPad，另一个平台是 macOS。宿主和 Safari 扩展分别使用 `com.yttweak.appleapp`、`com.yttweak.appleapp.Extension`，都采用自动签名。
 
 ## Windows 和 macOS 预检
 
