@@ -6,6 +6,24 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/dark495x/YouTweak/issues) to submit them.
 
+## [3.3.1] - 2026-12-31
+
+### Added
+
+- **Ad blocking:** Added “Hide Playables on the Home page” for desktop and mobile YouTube. It’s off by default. Blocking display ads no longer hides the Playables shelf.
+
+### Fixed
+
+- **Safari:** Fixed a page freeze that could occur when the extension ran more than once with title translation enabled.
+- **Ad blocking:** Improved detection of Shorts shelves and the Shorts tab in the mobile navigation bar to avoid hiding unrelated content.
+- **Player:** Fixed an animation glitch in the progress bar below the video.
+- **Subtitle translation:** Improved compatibility when loading and translating subtitles.
+- **Description translation:** Fixed translated descriptions being cut off when text wrapped or disappearing when you hovered over the description.
+- **Insights:** Fixed an issue where Insights could fail to highlight the active audio track or distinguish between standard audio and audio with dynamic range compression (DRC).
+- **Layout:** On the new two-column watch page, “Restore the old video description” now moves recommendations back to the right of the player instead of leaving them below it.
+- **Settings:** Fixed an animation glitch in the settings window.
+- **Apple companion app:** Fixed the fallback to English when none of the system’s preferred languages are supported. The App Store now lists all supported languages.
+
 ## [3.3.0] - 2026-12-28
 
 ### Updated

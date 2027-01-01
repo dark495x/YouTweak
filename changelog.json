@@ -7,6 +7,150 @@
 	},
 	"releases": [
 		{
+			"version": "3.3.1",
+			"date": "2026-12-31",
+			"changes": {
+				"zh-CN": {
+					"added": [
+						{
+							"scope": "广告屏蔽",
+							"text": "新增「屏蔽首页游戏大本营」选项，支持桌面版和移动版 YouTube。此选项默认关闭，原有的图文广告屏蔽不再隐藏小游戏推荐栏。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Safari",
+							"text": "修复了部分情况下扩展重复运行，导致开启标题翻译后页面卡死的问题。"
+						},
+						{
+							"scope": "广告屏蔽",
+							"text": "改进 Shorts 推荐栏和移动版底部导航入口的识别，减少误隐藏其他内容的情况。"
+						},
+						{
+							"scope": "播放器",
+							"text": "修复了视频下方进度条动画异常的问题。"
+						},
+						{
+							"scope": "字幕翻译",
+							"text": "改进字幕加载与翻译时的兼容性。"
+						},
+						{
+							"scope": "简介翻译",
+							"text": "修复了视频简介换行时译文显示不全，以及鼠标悬停时译文可能消失的问题。"
+						},
+						{
+							"scope": "洞察",
+							"text": "修复了部分视频未标出当前播放音轨，以及无法区分普通音频和动态范围压缩（DRC）版本的问题。"
+						},
+						{
+							"scope": "回退",
+							"text": "修复了在新版双栏播放页开启「恢复旧版视频描述」后，推荐视频列表仍显示在播放器下方的问题。现在列表会回到播放器右侧。"
+						},
+						{
+							"scope": "设置界面",
+							"text": "修复了设置窗口动画异常的问题。"
+						},
+						{
+							"scope": "Apple 配套应用",
+							"text": "修复了系统首选语言均不受支持时，未正确回退到英语的问题，并补全 App Store 中的支持语言列表。"
+						}
+					]
+				},
+				"en": {
+					"added": [
+						{
+							"scope": "Ad blocking",
+							"text": "Added “Hide Playables on the Home page” for desktop and mobile YouTube. It’s off by default. Blocking display ads no longer hides the Playables shelf."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Safari",
+							"text": "Fixed a page freeze that could occur when the extension ran more than once with title translation enabled."
+						},
+						{
+							"scope": "Ad blocking",
+							"text": "Improved detection of Shorts shelves and the Shorts tab in the mobile navigation bar to avoid hiding unrelated content."
+						},
+						{
+							"scope": "Player",
+							"text": "Fixed an animation glitch in the progress bar below the video."
+						},
+						{
+							"scope": "Subtitle translation",
+							"text": "Improved compatibility when loading and translating subtitles."
+						},
+						{
+							"scope": "Description translation",
+							"text": "Fixed translated descriptions being cut off when text wrapped or disappearing when you hovered over the description."
+						},
+						{
+							"scope": "Insights",
+							"text": "Fixed an issue where Insights could fail to highlight the active audio track or distinguish between standard audio and audio with dynamic range compression (DRC)."
+						},
+						{
+							"scope": "Layout",
+							"text": "On the new two-column watch page, “Restore the old video description” now moves recommendations back to the right of the player instead of leaving them below it."
+						},
+						{
+							"scope": "Settings",
+							"text": "Fixed an animation glitch in the settings window."
+						},
+						{
+							"scope": "Apple companion app",
+							"text": "Fixed the fallback to English when none of the system’s preferred languages are supported. The App Store now lists all supported languages."
+						}
+					]
+				},
+				"ja": {
+					"added": [
+						{
+							"scope": "広告ブロック",
+							"text": "PC 版とモバイル版の YouTube に「ホームの『プレイアブル』を非表示にする」を追加しました。初期設定はオフです。画像・テキスト広告のブロックでは、プレイアブルのおすすめ欄は非表示になりません。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Safari",
+							"text": "タイトルの翻訳が有効なときに拡張機能が重複して実行され、ページが応答しなくなることがある問題を修正しました。"
+						},
+						{
+							"scope": "広告ブロック",
+							"text": "ショート動画のおすすめ欄とモバイル版の下部ナビゲーションにあるショートタブの判定を改善し、ほかのコンテンツを誤って非表示にするケースを減らしました。"
+						},
+						{
+							"scope": "プレーヤー",
+							"text": "動画の下の進行状況バーのアニメーションが正しく表示されない問題を修正しました。"
+						},
+						{
+							"scope": "字幕翻訳",
+							"text": "字幕の読み込み時と翻訳時の互換性を改善しました。"
+						},
+						{
+							"scope": "説明欄の翻訳",
+							"text": "動画の説明文が折り返されると訳文が途中で切れたり、説明欄にマウスを合わせると訳文が消えたりすることがある問題を修正しました。"
+						},
+						{
+							"scope": "インサイト",
+							"text": "一部の動画で再生中の音声トラックが強調表示されず、通常の音声とダイナミックレンジ圧縮（DRC）版を区別できないことがある問題を修正しました。"
+						},
+						{
+							"scope": "レイアウト",
+							"text": "新しい 2 列表示の再生ページで「以前の動画説明欄に戻す」を有効にしても、おすすめ動画がプレーヤーの下に残る問題を修正しました。プレーヤーの右側に戻るようになりました。"
+						},
+						{
+							"scope": "設定画面",
+							"text": "設定ウィンドウのアニメーションが正しく表示されない問題を修正しました。"
+						},
+						{
+							"scope": "Apple コンパニオンアプリ",
+							"text": "システムの優先言語がすべて未対応の場合に英語に切り替わらない問題を修正しました。App Store の対応言語一覧にも不足していた言語を追加しました。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"version": "3.3.0",
 			"date": "2026-12-28",
 			"changes": {
