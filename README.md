@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | Chrome | Pending | — | — | — |
 | Edge | Not live yet | — | — | — |
-| Firefox | Not listed | — | — | — |
+| Firefox | unreviewed | 2027-01-01 19:34 | — | — |
 | iOS | prepare for submission | — | — | — |
 | macOS | Not submitted | — | — | — |
 
