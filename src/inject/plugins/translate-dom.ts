@@ -52,6 +52,7 @@ const titleCards = listTitles.map((selector) => selector.split(" ", 1)[0]).join(
 const listTitleSelector = listTitles.join(",");
 let descriptionNavigating = false;
 let descriptionGeneration = 0;
+const snippetObservers = new WeakMap<Element, ResizeObserver>();
 let summaryObserver: MutationObserver | undefined;
 
 function refreshMetadata(update: (metadata: HTMLElement, signal: AbortSignal) => void, signal: AbortSignal) {
@@ -280,7 +281,9 @@ async function translateVideoSummary(metadata: HTMLElement, signal: AbortSignal)
 		if (paragraph) await translateTextElement(paragraph, "yttweak-video-summary-translate-expanded", signal);
 		return;
 	}
-	const summary = metadata.querySelector<HTMLElement>("#video-summary");
+	const summary = metadata
+		.querySelector(".videoSummaryContentViewModelParagraphContainer")
+		?.closest<HTMLElement>("#video-summary, ytd-expandable-metadata-renderer");
 	const content = summary?.querySelector<HTMLElement>("#content");
 	const collapsedTitle = summary?.querySelector<HTMLElement>("#collapsed-title");
 	const source = content?.querySelector<HTMLElement>(".videoSummaryContentViewModelParagraphContainer");
@@ -428,14 +431,20 @@ async function translateDescriptionSource(
 		syncRichTextImages(source, translation);
 		expander.querySelector(`.${translationClass}`)?.remove();
 		if (branchName === "snippet") {
-			const attributedSnippetTextDom = expander.querySelector<HTMLElement>("#attributed-snippet-text");
-			const snippetDom = expander.querySelector<HTMLElement>("#snippet");
-			if (snippetDom && attributedSnippetTextDom) {
-				snippetDom.dataset.yttweakOriginalHeight ??= snippetDom.style.maxHeight;
-				snippetDom.style.maxHeight = `${attributedSnippetTextDom?.innerText.trim().split("\n").length * 20}px`;
-				translation.style.maxHeight = `${attributedSnippetTextDom?.innerText.trim().split("\n").length * 20 - 2}px`;
-			}
 			expander.querySelector("#expand")?.after(translation);
+			const snippet = expander.querySelector<HTMLElement>("#snippet");
+			if (snippet) {
+				// Soft wraps change the visible line count without adding newlines.
+				const updateHeight = () => {
+					const lineHeight = parseFloat(getComputedStyle(snippet).lineHeight);
+					if (snippet.clientHeight && lineHeight > 0)
+						translation.style.maxHeight = Math.max(1, Math.round(snippet.clientHeight / lineHeight)) + "lh";
+				};
+				updateHeight();
+				const observer = new ResizeObserver(updateHeight);
+				observer.observe(snippet);
+				snippetObservers.set(translation, observer);
+			}
 		} else {
 			(mobile ? expander : source.closest("#expanded"))?.append(translation);
 		}
@@ -461,12 +470,14 @@ function translateDescription(metadata: HTMLElement, signal: AbortSignal) {
 		":scope > #snippet > #snippet-text > #attributed-snippet-text > span.ytAttributedStringHost",
 	);
 	const expanded = expander.querySelector<HTMLElement>(":scope > #expanded > yt-attributed-string > span.ytAttributedStringHost");
-	if (hasEmptyDescription() || (!snippet?.textContent?.trim() && !expanded?.textContent?.trim())) {
+	// Hover briefly detaches the snippet while the expanded text may not have rendered yet.
+	const hasSource = Boolean(snippet || expanded);
+	if (hasEmptyDescription() || (hasSource && !snippet?.textContent?.trim() && !expanded?.textContent?.trim())) {
 		if (expander.querySelector(".yttweak-video-description-translate, [data-yttweak-translation], [data-yttweak-original-height]"))
 			clearDescription(expander);
 		return;
 	}
-	if (!metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string")?.textContent?.trim()) return;
+	if (!hasSource || !metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string")?.textContent?.trim()) return;
 
 	void translateDescriptionSource(expander, snippet, "snippet", signal);
 	void translateDescriptionSource(expander, expanded, "expanded", signal);
@@ -481,12 +492,10 @@ function clearDescription(root: ParentNode = document) {
 	).forEach((source) => {
 		delete source.dataset.yttweakTranslation;
 	});
-	root.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded").forEach((el) =>
-		el.remove(),
-	);
-	root.querySelectorAll<HTMLElement>("#snippet[data-yttweak-original-height]").forEach((snippet) => {
-		snippet.style.maxHeight = snippet.dataset.yttweakOriginalHeight ?? "";
-		delete snippet.dataset.yttweakOriginalHeight;
+	root.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded").forEach((el) => {
+		snippetObservers.get(el)?.disconnect();
+		snippetObservers.delete(el);
+		el.remove();
 	});
 }
 
@@ -544,9 +553,7 @@ export default {
 					.forEach((el) => el.remove());
 				document
 					.querySelectorAll<HTMLElement>(
-						mobile
-							? ".videoSummaryContentViewModelParagraphContainer"
-							: "#video-summary #content, #video-summary .videoSummaryContentViewModelParagraphContainer",
+						"#content[data-yttweak-translation-hooked], .videoSummaryContentViewModelParagraphContainer",
 					)
 					.forEach((el) => {
 						delete el.dataset.yttweakTranslation;

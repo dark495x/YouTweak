@@ -296,7 +296,9 @@ test("unrelated watch mutations skip the cached title but still refresh the desc
 });
 
 test("mounted descriptions survive hover changes and reset on navigation and hot toggles", async (t) => {
-	const translations: { remove(): void }[] = [];
+	const translations: { style: { maxHeight?: string }; remove(): void }[] = [];
+	const snippet = { clientHeight: 60 };
+	let resize: (() => void) | undefined;
 	let source = {
 		textContent: "bonjour",
 		isConnected: true,
@@ -305,6 +307,7 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 		cloneNode() {
 			return {
 				data: this.textContent,
+				style: {},
 				removeAttribute() {},
 				querySelectorAll: () => [],
 				classList: { add() {} },
@@ -314,13 +317,19 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 			};
 		},
 	};
-	const expanded = { ...source, dataset: {}, textContent: "bonjour tout le monde", closest: () => ({ append: mount }) };
+	const expanded = {
+		...source,
+		isConnected: false,
+		dataset: {},
+		textContent: "bonjour tout le monde",
+		closest: () => ({ append: mount }),
+	};
 	function mount(node: (typeof translations)[number]) {
 		translations.push(node);
 	}
 	const expander = {
 		querySelectorAll(selector: string) {
-			if (selector.includes("data-yttweak-translation")) return [source, expanded];
+			if (selector.includes("data-yttweak-translation")) return [source, expanded].filter((node) => node.isConnected);
 			if (selector.startsWith(".yttweak-video-description-translate")) return [...translations];
 			return [];
 		},
@@ -328,8 +337,9 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 			if (selector.includes("[data-yttweak-translation]")) return translations[0] ?? source;
 			if (selector === ".yttweak-video-description-translate-snippet") return translations[0];
 			if (selector === ".yttweak-video-description-translate-expanded") return translations[1];
-			if (selector.includes("#snippet-text")) return source;
-			if (selector.includes("#expanded")) return expanded;
+			if (selector === "#snippet") return snippet;
+			if (selector.includes("#snippet-text")) return source.isConnected ? source : null;
+			if (selector.includes("#expanded")) return expanded.isConnected ? expanded : null;
 			if (selector === "#expand") return { after: mount };
 			return null;
 		},
@@ -339,6 +349,18 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 		querySelector: (selector: string) => (selector.startsWith("#title") ? { textContent: "title" } : expander),
 	};
 	const globals = {
+		getComputedStyle: () => ({ lineHeight: "20px" }),
+		ResizeObserver: class {
+			constructor(update: () => void) {
+				resize = update;
+			}
+			observe(target: unknown) {
+				assert.equal(target, snippet);
+			}
+			disconnect() {
+				resize = undefined;
+			}
+		},
 		__IS_DEV__: false,
 		location: new URL("https://www.youtube.com/watch?v=aaaaaaaaaaa"),
 		window: new EventTarget(),
@@ -374,7 +396,28 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 	refresh([]);
 	t.mock.timers.tick(500);
 	await setImmediate();
+	assert.equal(translations.length, 1);
+	// Hover detaches the snippet before its replacement arrives. The expanded text is lazy.
+	const mounted = translations[0];
+	source.isConnected = false;
+	refresh([]);
+	assert.equal(translations[0], mounted);
+	source = { ...source, dataset: {}, isConnected: true };
+	refresh([]);
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(translations[0], mounted);
+	assert.deepEqual(sent, ["bonjour"]);
+	expanded.isConnected = true;
+	refresh([]);
+	t.mock.timers.tick(500);
+	await setImmediate();
 	assert.equal(translations.length, 2);
+	assert.equal(translations[0].style.maxHeight, "3lh");
+	snippet.clientHeight = 40;
+	resize!();
+	assert.equal(translations[0].style.maxHeight, "2lh");
+	assert.equal(translations[1].style.maxHeight, undefined);
 	for (const textContent of ["bonjour", "salut", "bonjour"]) {
 		source.isConnected = false;
 		source = { ...source, dataset: {}, isConnected: true, textContent };
@@ -387,6 +430,7 @@ test("mounted descriptions survive hover changes and reset on navigation and hot
 	globals.window.dispatchEvent(new Event("yt-navigate-start"));
 	refresh([]);
 	assert.equal(translations.length, 0);
+	assert.equal(resize, undefined);
 	source.textContent = "salut";
 	globals.window.dispatchEvent(new Event("yt-page-data-updated"));
 	t.mock.timers.tick(500);
