@@ -1,6 +1,6 @@
 # Feature videos
 
-Each file in [scenes](scenes) describes one feature. The file name and scene ID match the help anchor so the website can use the same ID. All locales share the YouTube footage. A temporary build of the popup demo supplies each localized navigation path, control, and live preview.
+Each file in [scenes](scenes) describes one feature. The file name and scene ID match the help anchor so the website can use the same ID. YouTube footage uses the English interface with Japanese translation targets. The capture tab loads English labels for the injected player controls. A temporary build of the popup demo supplies each localized navigation path, control, and live preview.
 
 ## Render a video
 
@@ -56,12 +56,30 @@ Embed the WebM in a video element for the website. Put a plain Markdown link to 
 [Watch the 10-second demo](https://raw.githubusercontent.com/dark495x/YouTweak-Media/main/functions/other-home-video-per-row/en-US.webm)
 ```
 
+## Capture modes
+
+For watch pages, use `page.watch` with the YouTube video ID. Set `page.time` in seconds, `page.scroll` in pixels or `page.controls` to false to wait for controls to disappear. Use `page.reload` for preferences applied on navigation. The capture tab mutes playback before seeking. Check the source thumbnails for unrelated recommendations before rendering.
+
+For player buttons, use an `action` and point `after.selector` at the actual clickable control. Capture records a third frame after the click and checks the resulting player state, for example rotation, playback speed or a newly opened screenshot window. An older two-frame capture must be refreshed. The cursor, highlight and localized action hint come from the measured control and [captions.json](captions.json). Interactive player controls use a continuous timeline when the video or cursor must keep moving. Set `$env:YTT_VIDEO_TRACK` to the absolute path of a local original WAV recording before capturing the visualizer or metronome. The recording tab analyses the track offline at 100 Hz, feeds its spectrum to the widget by media timestamp, and waits for a visible spectrum or measured tempo. The metronome reads the final 1× timebase during slow capture. The rotating disc labels this original track. The encoded video has no audio. See [rotation](scenes/player-function-buttons-rotate.ts) and [the visualizer](scenes/widget-visualizer.ts).
+
+For an in-panel walkthrough, set `backdrop` to the source scene ID and omit `before` and `after`. Capture the source once. Rendering uses its opening frame behind the localized popup. Insights requires a live capture for each locale. Run `npm run video:capture -- insights-video-formats-view` with the test extension set to the target language. The recording uses the active stream of a public video and shows only public video metadata in the raw viewer. A panel can present its own switch preview or open a dialog with `popup.open.button` and verify `popup.open.result`. Set `popup.section` to the zero-based settings tab if needed. See [ad blocking](scenes/other-anti-ad-image.ts), [subtitle export](scenes/insights-subtitles-export.ts) and [video formats](scenes/insights-video-formats-view.ts).
+
+To keep the machine responsive, run a single renderer. Set `$env:YTT_VIDEO_QUIET = "1"` in PowerShell to pace browser rendering and limit FFmpeg to two codec threads and one filter thread. Quiet mode uses the realtime VP9 preset. The browser runs separately. Use `Remove-Item Env:YTT_VIDEO_QUIET` to restore the default in that shell.
+
+Keep unpublished scenes local until the corresponding media is available. Check that all three manuals have the target anchor before adding localized video links.
+
 ## Add a scene
 
 1. Copy [Hide Shorts](scenes/other-shorts-home-search.ts) for a toggle, [Translate video list titles](scenes/translate-global-video-list-title.ts) for a translation example, or [Videos per row](scenes/other-home-video-per-row.ts) for a three-step column slider. The CLI discovers scene files automatically.
 2. Set `id` and `duration` (1 to 60 whole seconds). Use `page.search` for search results or omit it for Home. Set `page.scrollTo` for the opening position and `page.settings` for additional initial values.
 3. Set `popup.tab` and `popup.panel` to the demo navigation keys, `popup.setting` to the boolean setting, and `popup.label` to its translation key. Add the localized toggle and optional drag captions to [captions.json](captions.json) under the scene ID. Slider scenes also specify the numeric setting, three consecutive values, and a selector for the preview tiles. The script verifies the live preview before each release.
-4. Set `before` and `after` to `box` for an element highlight or `count` for a Home grid. Use `absent` to verify that a hidden element disappears. Capture the scene, check it with `--preview`, then render the video.
+4. Set `before` and `after` to `box` for an element highlight or `count` for a Home grid. Set `position: "union"` for a single outline around several cards. Use `absent` to verify that a hidden element disappears. Capture the scene, check it with `--preview`, then render the video.
+
+For continuous playback, use the [mini player scene](scenes/player-mini-player-scroll.ts) as a template. Set `recording.before` and `recording.after` in output seconds. The remaining duration belongs to the popup. In `recording.run`, use `timeline.until` for absolute cues and `timeline.scroll` or `timeline.move` for timed gestures. Declare all settings touched by gestures in `page.settings`. Verify the resulting DOM geometry before accepting a take.
+
+[record.ts](record.ts) captures timestamped Chrome screencast frames. A slowdown of 12 gives the browser 200 ms to supply each output frame while the muted player runs at 1/12 speed. The renderer selects timestamped frames at 60 Hz and reads the JPEG files directly. It holds the latest image when Chrome stops delivering frames on a stationary page and rejects out-of-order or incomplete sequences. This avoids repeated seeks into a compressed video and adds no audio. Inspect the rendered motion as well as the capture counts, since the browser may still supply identical images.
+
+Use `timeline.click`, `timeline.move`, `timeline.wheel`, `timeline.scroll` and `timeline.until` for player actions. Set `recording.paused` to keep the same video frame throughout both clips. Combine it with `startScrolled` for in-place comment interactions. Use `applied` for settings saved by a dialog. Every applied key must have a matching initial value in `page.settings` so capture can restore it. The survey occupies one Home grid cell and the filter example uses a fictional comment. The description rollback activates YouTube's existing layout properties only in the recording tab.
 
 For motion footage, place a local 1920 x 1080 clip in the asset directory with the same framing as the original screenshot. For example, save `after.webm` and add `"clip": "webm"` to the `after` shot in `capture.json`. MP4 works the same way. Keep the marker coordinates. The renderer seeks by frame time, holds the last frame of short clips, and ignores audio.
 

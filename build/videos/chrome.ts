@@ -55,6 +55,7 @@ export async function newPage() {
 }
 export class Page {
 	private sequence = 0;
+	onFrame?: (data: string, timestamp: number) => void;
 	private readonly pending = new Map<number, (value: any, error?: Error) => void>();
 	constructor(
 		private readonly socket: WebSocket,
@@ -62,7 +63,14 @@ export class Page {
 		private readonly host: string,
 	) {
 		socket.onmessage = (e) => {
-			const { id, result, error } = JSON.parse(e.data);
+			const { id, result, error, method, params } = JSON.parse(e.data);
+			if (method === "Page.screencastFrame") {
+				this.socket.send(
+					JSON.stringify({ id: ++this.sequence, method: "Page.screencastFrameAck", params: { sessionId: params.sessionId } }),
+				);
+				this.onFrame?.(params.data, params.metadata.timestamp);
+				return;
+			}
 			this.pending.get(id)?.(result, error ? new Error(error.message) : undefined);
 		};
 		socket.onclose = () => {
@@ -119,6 +127,35 @@ export class Page {
 			buttons: Number(action === "down" || action === "drag"),
 			clickCount: type === "mouseMoved" ? 0 : 1,
 		});
+	}
+	async screenshotWindow() {
+		const deadline = Date.now() + 5000;
+		while (Date.now() < deadline) {
+			const { targetInfos } = await this.send("Target.getTargets");
+			const target = targetInfos.find(
+				(t: { openerId?: string; type: string; url: string }) =>
+					t.openerId === this.id && t.type === "page" && t.url === "about:blank",
+			);
+			if (!target) {
+				await wait(100);
+				continue;
+			}
+			const socket = new WebSocket("ws://" + this.host + "/devtools/page/" + target.targetId);
+			await once(socket, "open", { signal: AbortSignal.timeout(5000) });
+			const popup = new Page(socket, target.targetId, this.host);
+			try {
+				await popup.until(
+					"document.querySelector('#yttweak-screenshot-window-style') && document.images[0]?.naturalWidth>0",
+					"captured video frame",
+				);
+				await popup.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+				await wait(240);
+				return await popup.shot();
+			} finally {
+				await popup.close();
+			}
+		}
+		throw Error("The screenshot button did not open a window");
 	}
 	async close() {
 		this.socket.close();

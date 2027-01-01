@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { open, readFile, rename, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
 import { browserModule, newPage } from "./chrome.ts";
 import { assets, output, style, master, web, type Locale, type Scene, type Footage } from "./config.ts";
@@ -10,14 +11,17 @@ import { popupShots } from "./popup.ts";
 const run = promisify(execFile);
 
 export async function encode(dir: string, url: string, scene: Scene, footage: Footage, lang: Locale, mode: "web" | "master" | "preview") {
-	const { box, shots } = await popupShots(url, scene, lang);
+	const live = scene.popup.tab === "insights" ? await (await import("./insights.ts")).readInsights(scene.id, lang) : undefined;
+	const { box, shots } = live ?? (await popupShots(url, scene, lang));
 	const config = mode === "master" ? master : web;
+	const quiet = process.env.YTT_VIDEO_QUIET === "1";
+	const fast = !quiet && process.env.YTT_VIDEO_FAST === "1";
 	const frames = Math.round(scene.duration * config.fps);
 	const folder = join(output, scene.id);
 	await mkdir(folder, { recursive: true });
 	const filename = lang + (mode === "master" ? ".mp4" : mode === "web" ? ".webm" : ".png");
 	const temp = join(dir, filename);
-	const raw = join(dir, "frames.h264");
+	const raw = join(dir, lang + ".h264");
 	const page = await newPage();
 	try {
 		await page.open(pathToFileURL(join(dir, "studio.html")).href, style.width, style.height);
@@ -25,8 +29,26 @@ export async function encode(dir: string, url: string, scene: Scene, footage: Fo
 			"globalThis.studio=" + browserModule("renderer") + ".create(" + JSON.stringify({ scene, style, footage, box }) + ");true",
 		);
 		for (const shot of footage.shots) {
-			const type = shot.clip ?? "png";
-			const data = await readFile(join(assets, scene.id, shot.name + "." + type));
+			if ((shot.samples || shot.clip) && !live) {
+				await page.evaluate(
+					"document.body.insertAdjacentElement('beforeend',Object.assign(document.createElement('input'),{type:'file',hidden:true,multiple:true}));true",
+				);
+				const { root } = await page.send("DOM.getDocument");
+				const { nodeId } = await page.send("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" });
+				const files = shot.samples
+					? [...new Set(shot.samples)].map((n) => join(assets, footage.id, shot.name, n + ".jpg"))
+					: [join(assets, footage.id, shot.name + "." + shot.clip)];
+				await page.send("DOM.setFileInputFiles", { nodeId, files });
+				if (shot.samples) await page.evaluate(`studio.sequence("${shot.name}",Array.from(document.querySelector('input').files))`);
+				else
+					await page.evaluate(
+						`studio.load("${shot.name}","${shot.clip}",URL.createObjectURL(document.querySelector('input').files[0]))`,
+					);
+				await page.evaluate("document.querySelector('input').remove()");
+				continue;
+			}
+			const type = "png";
+			const data = live?.background ?? (await readFile(join(assets, footage.id, shot.name + "." + type)));
 			await page.evaluate(`studio.load("${shot.name}","${type}","${data.toString("base64")}")`);
 		}
 		for (const [name, image] of Object.entries(shots)) {
@@ -39,9 +61,11 @@ export async function encode(dir: string, url: string, scene: Scene, footage: Fo
 			await page.evaluate("studio.encode(" + config.fps + ").then(fn=>{globalThis.batch=fn;return true})");
 			const stream = await open(raw, "w");
 			try {
-				for (let i = 0; i < frames; i += 30) {
-					const chunk = await page.evaluate<string>("batch(" + Math.min(frames - i, 30) + ")");
+				const batchSize = quiet ? 6 : 30;
+				for (let i = 0; i < frames; i += batchSize) {
+					const chunk = await page.evaluate<string>("batch(" + Math.min(frames - i, batchSize) + ")");
 					await stream.writeFile(Buffer.from(chunk, "base64"));
+					if (quiet) await wait(75);
 				}
 			} finally {
 				await stream.close();
@@ -78,11 +102,11 @@ export async function encode(dir: string, url: string, scene: Scene, footage: Fo
 						"-crf",
 						String(web.crf),
 						"-deadline",
-						"good",
+						quiet || fast ? "realtime" : "good",
 						"-cpu-used",
-						"3",
+						quiet || fast ? "5" : "3",
 						"-threads",
-						"8",
+						quiet ? "2" : fast ? "5" : "8",
 						"-tile-columns",
 						"1",
 						"-row-mt",
@@ -100,6 +124,7 @@ export async function encode(dir: string, url: string, scene: Scene, footage: Fo
 			"-nostdin",
 			"-xerror",
 			"-y",
+			...(quiet || fast ? ["-threads", "2", "-filter_threads", fast ? "3" : "1"] : []),
 			"-fflags",
 			"+genpts",
 			"-r",
@@ -117,6 +142,7 @@ export async function encode(dir: string, url: string, scene: Scene, footage: Fo
 		const result = await run("ffprobe", [
 			"-v",
 			"error",
+			...(quiet || fast ? ["-threads", "2"] : []),
 			"-count_frames",
 			"-show_entries",
 			"stream=codec_name,width,height,nb_read_frames,r_frame_rate:format=duration,size",

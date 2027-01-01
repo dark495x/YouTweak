@@ -4,10 +4,17 @@
 		radial-gradient(ellipse 10px 8px at 50% 79%, #fff 96%, transparent), linear-gradient(140deg, #b5b1e6, #716db3);
 	clip-path: circle(15.9px at center);
 }
+ytd-comments-header-renderer #avatar img,
+ytd-comment-simplebox-renderer img,
 #avatar-btn > *,
 ytd-notification-topbar-button-renderer .yt-badge-shape__text {
 	visibility: hidden !important;
 }
+ytd-comment-simplebox-renderer yt-img-shadow {
+	background: #8896b6;
+	border-radius: 50%;
+}
+.yttweak-shortcut-osd,
 .video-hidden {
 	display: none !important;
 }
@@ -16,7 +23,7 @@ body {
 	overflow-anchor: none !important;
 	scroll-behavior: auto !important;
 }
-ytd-guide-section-renderer:has(a[href^="/feed/subscriptions"]) ytd-guide-entry-renderer:not(:has(a[href^="/feed/subscriptions"])),
+ytd-guide-entry-renderer:has(img[src*="yt3."]),
 ytd-guide-entry-renderer:has(a[href^="/@"]),
 ytd-guide-entry-renderer:has(a[href^="/channel/UC"]) {
 	display: none !important;

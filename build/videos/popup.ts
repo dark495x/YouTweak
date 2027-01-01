@@ -40,34 +40,149 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 	}
 	try {
 		const width = lang === "zh-CN" ? 864 : 896;
-		await page.open(url + "?" + new URLSearchParams({ lang, tab, panel }), width, (width * 9) / 16, 2);
+		await page.open(
+			url +
+				"?" +
+				new URLSearchParams({
+					lang,
+					tab,
+					panel:
+						setting || scene.popup.open
+							? panel
+							: panel.endsWith(".overview")
+								? "insights.label.lists.videoFormats"
+								: "insights.label.lists.overview",
+				}),
+			width,
+			(width * 9) / 16,
+			2,
+		);
 		await page.until(
-			"typeof globalThis.__videoStore==='function' && Array.from(document.querySelectorAll('label.form-item span')).some(e=>e.textContent.trim()===" +
-				JSON.stringify(title) +
-				")",
-			"the settings panel " + panel + " / " + label,
+			"typeof globalThis.__videoStore==='function' && !!document.querySelector('[data-panel=\"" + panel + "\"]')",
+			"the demo store",
 		);
 		await page.evaluate(
-			"document.querySelectorAll('.install-link,.demo-label').forEach(e=>e.style.display='none');globalThis.__videoStore().$patch(" +
-				JSON.stringify(states(scene)[0].settings) +
-				");document.fonts.ready.then(()=>true)",
+			"globalThis.__videoStore().$patch(" +
+				JSON.stringify(
+					scene.backdrop
+						? { ...scene.page.settings, "comment.targetLanguage": "ja", ...(setting && { [setting]: false }) }
+						: states(scene)[0].settings,
+				) +
+				");true",
+		);
+		if (scene.popup.section) {
+			await page.until("document.querySelectorAll('.settings-tabs button').length>" + scene.popup.section, "settings tabs");
+			await page.evaluate("document.querySelectorAll('.settings-tabs button')[" + scene.popup.section + "].click()");
+		}
+		if (setting)
+			await page.until(
+				"Array.from(document.querySelectorAll('label.form-item span,.platforms > span')).some(e=>e.textContent.trim()===" +
+					JSON.stringify(title) +
+					")",
+				"the settings panel " + panel + " / " + label,
+			);
+		await page.evaluate(
+			"document.querySelectorAll('.install-link,.demo-label').forEach(e=>e.style.display='none');document.fonts.ready.then(()=>true)",
 		);
 		await wait(400);
 		const box = await page.dom("popupInfo", scene, lang, title);
 		const [x, y, w, h] = box.toggle;
 		const cx = x + w / 2,
 			cy = y + h / 2;
+		if (scene.backdrop && setting) await page.pointer(cx, cy);
 		await page.pointer(1, 1);
 		await shot("off");
+		if (scene.id === "translate-comment-content" || scene.id === "translate-comment-manual-button") {
+			await page.evaluate("document.querySelector('[data-panel=\"translate.common.preferences\"]').click()");
+			await wait(500);
+			const row = scene.id === "translate-comment-content" ? ".target" : ".excluded";
+			box.preference = await page.evaluate(
+				`(()=>{const {x,y,width,height}=document.querySelector('#translate-settings ${row}').getBoundingClientRect();return [x,y,width,height]})()`,
+			);
+			await shot("preferences");
+			await page.evaluate(`document.querySelector('[data-panel="${panel}"]').click()`);
+			await wait(500);
+		}
 		await page.pointer(box.tab[0] + box.tab[2] / 2, 28);
 		await shot("nav");
 		await page.pointer(box.panel[0] + 22, box.panel[1] + 24);
 		await shot("menu");
+		if (scene.popup.open) {
+			await page.pointer(cx, cy);
+			await shot("hover");
+			await page.pointer(cx, cy, "down");
+			await page.pointer(cx, cy, "up");
+			await page.until("document.querySelector(" + JSON.stringify(scene.popup.open.result) + ")?.offsetHeight>0", "opened " + label);
+			await page.pointer(1, 1);
+			await wait(680);
+			if (scene.applied) {
+				if (scene.id === "other-filter-rules") {
+					await page.evaluate(
+						`(()=>{const select=document.querySelector('dialog[open] select');select.value="comment";select.dispatchEvent(new Event('change'));})()`,
+					);
+					await wait(200);
+					await page.evaluate("document.querySelector('dialog[open] textarea').focus()");
+					await page.send("Input.insertText", { text: scene.applied["other.filters.items"]![0].value });
+				} else if (scene.id === "other-shortcuts-custom") {
+					await shot("record");
+					for (const type of ["keyDown", "keyUp"])
+						await page.send("Input.dispatchKeyEvent", {
+							type,
+							key: "M",
+							code: "KeyM",
+							modifiers: 8,
+							windowsVirtualKeyCode: 77,
+						});
+					await wait(220);
+					await shot("key");
+					await page.evaluate("document.querySelector('dialog[open] .action-trigger').click()");
+					await wait(400);
+					const name = messages.other.shortcuts.actions.view.toggleMirror;
+					await page.evaluate(
+						`Array.from(document.querySelectorAll('.option-label')).find(e=>e.innerText.trim()===${JSON.stringify(name)}).click()`,
+					);
+					await wait(350);
+				}
+				await page.until("!!document.querySelector('dialog[open] .action.primary:enabled')", "configured rule");
+				await shot("on");
+				await page.evaluate("document.querySelector('dialog[open] .action.primary').click()");
+				await page.until("!document.querySelector('dialog[open]')", "saved rule");
+				await wait(500);
+			}
+			await shot("end");
+			shots["pc-on"] ??= shots["pc-end"];
+			return { box, shots };
+		}
+		if (!setting) {
+			await page.pointer(cx, cy, "down");
+			await page.pointer(cx, cy, "up");
+			await page.until(
+				`document.querySelector('[data-panel="${panel}"][aria-current="page"]') && document.querySelector('.content[role=region]')?.innerText.trim().length>0`,
+				"insights panel",
+			);
+			await page.pointer(1, 1);
+			await wait(850);
+			await shot("end");
+			return { box, shots };
+		}
 		await page.pointer(cx, cy);
 		await shot("hover");
-		await page.dom("freezeSwitch", cx, cy);
+		if (!box.platform && w !== box.row[2]) await page.dom("freezeSwitch", cx, cy);
 		await page.pointer(cx, cy, "down");
 		await page.pointer(cx, cy, "up");
+		if (box.platform) {
+			await page.until("!!document.querySelector('dialog[open] .platform-choice')", "platform picker");
+			await wait(400);
+			box.platform = await page.dom("youtubeOption");
+			const [px, py, pw, ph] = box.platform;
+			await shot("picker");
+			await page.pointer(px + pw / 2, py + ph / 2, "down");
+			await page.pointer(px + pw / 2, py + ph / 2, "up");
+			await shot("selected");
+			await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+			await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+			await page.until("!document.querySelector('dialog[open]')", "closed picker");
+		}
 		await wait(150);
 		if (!(await page.evaluate("globalThis.__videoStore()[" + JSON.stringify(setting) + "]===true")))
 			throw Error("Could not enable " + setting);
@@ -89,7 +204,7 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 			Object.assign(shots, transitions.get(key));
 			await page.evaluate("window.shotTransition.finish();delete window.shotTransition");
 		}
-		if (scene.after.kind === "box" && scene.after.japanese) {
+		if (scene.after?.kind === "box" && scene.after.japanese && scene.popup.panel === "translate.global.title") {
 			await page.until(
 				`document.querySelector('.video-title [lang|="ja"]')?.offsetHeight>0`,
 				"Japanese translations in the popup preview",

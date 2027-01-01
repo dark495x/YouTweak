@@ -1,10 +1,25 @@
 import type { Video, Shot, Rect } from "./config.ts";
 
 export function create({ box, scene, style, footage }: Video) {
+	const navigationOnly = !scene.popup.setting && !scene.popup.open;
+	const sequences: Record<string, File[]> = {};
+	const displayed: Record<string, number> = {};
+	function sequence(name: string, files: File[]) {
+		const samples = footage.shots.find((s) => s.name === name)?.samples;
+		if (!samples) throw Error("Missing samples for " + name);
+		const byName = new Map(files.map((file) => [file.name, file]));
+		sequences[name] = samples.map((index) => {
+			const file = byName.get(index + ".jpg");
+			if (!file) throw Error("Missing frame " + index + " for " + name);
+			return file;
+		});
+	}
 	const shots: Record<string, ImageBitmap | HTMLVideoElement> = {};
-	async function load(name: string, type: "png" | "mp4" | "webm", data: string) {
-		if (type === "png") {
-			const image = await createImageBitmap(new Blob([Uint8Array.fromBase64(data)], { type: "image/png" }));
+	async function load(name: string, type: "png" | "jpg" | "mp4" | "webm", data: string) {
+		if (type === "png" || type === "jpg") {
+			const image = await createImageBitmap(
+				new Blob([Uint8Array.fromBase64(data)], { type: type === "png" ? "image/png" : "image/jpeg" }),
+			);
 			if (footage.shots.some((shot) => shot.name === name) && (image.width !== footage.width || image.height !== footage.height))
 				throw Error("Unexpected image dimensions for " + name);
 			shots[name] = image;
@@ -15,7 +30,7 @@ export function create({ box, scene, style, footage }: Video) {
 		await new Promise<void>((resolve, reject) => {
 			video.onloadeddata = () => resolve();
 			video.onerror = () => reject(Error("Could not load video clip " + name));
-			video.src = "data:video/" + type + ";base64," + data;
+			video.src = data;
 		});
 		if (
 			!Number.isFinite(video.duration) ||
@@ -128,14 +143,35 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.fillStyle = "#fff";
 		gx.fillRect(border, border, widthInner, heightInner);
 		const beginning = view.name === "before";
-		const active = beginning ? windowed(t, 0.16, 0.64, 2.3, 2.83) : windowed(t, 13.41, 14.1, 17.53, 17.94);
+		const result = view.name === "result";
+		const snapshot = result && scene.action?.kind === "screenshot";
+		const button = scene.action && !beginning ? footage.shots[1].marks[0] : undefined;
+		const wide = button && ["rotate", "mirror", "screenshot"].includes(scene.action!.kind);
+		const active = scene.recording
+			? 0
+			: scene.backdrop
+				? 0
+				: beginning
+					? windowed(t, 0.16, 0.64, 2.3, 2.83)
+					: windowed(t, 13.41, 14.1, 17.53, 17.94);
 		// Crop the scrollbar and zoom toward small targets such as translated titles.
 		const pageWidth = footage.width - 16;
-		const [x, y, w, h] = view.marks[0];
-		const zoom = view.kind === "box" ? 1 + (Math.min(1.86, Math.max(1, 1490 / w)) - 1) * active : 1;
-		const scale = (heightInner / footage.height) * zoom;
-		const dx = Math.max(Math.min(0, widthInner - pageWidth * scale), Math.min(widthInner / 2 - (x + w / 2) * scale, 0));
-		const dy = Math.max(heightInner - footage.height * scale, Math.min(heightInner / 2 - (y + h / 2) * scale, 0));
+		const [x, y, w, h] = button ?? view.marks[0];
+		const zoom =
+			scene.id === "player-volume-booster-gain" && !beginning
+				? 1 + 1.08 * windowed(t, 13.34, 14.28, 17.49, 17.97)
+				: view.kind === "box"
+					? 1 + (Math.max(1, Math.min(1.86, 1490 / w, 940 / h)) - 1) * active
+					: 1;
+		const pullBack = wide ? curves(t, 14.48, 15.16) : 0;
+		const scale = Math.max(widthInner / pageWidth, heightInner / footage.height) * mix(zoom, 1, pullBack);
+		const pan = result && !wide ? curves(t, 15.23, 15.97) : 0;
+		const [left, top, mw, mh] = view.marks[0];
+		const dx = Math.max(
+			Math.min(0, widthInner - pageWidth * scale),
+			Math.min(widthInner / 2 - mix(x + w / 2, left + mw / 2, pan) * scale, 0),
+		);
+		const dy = Math.max(heightInner - footage.height * scale, Math.min(heightInner / 2 - mix(y + h / 2, top + mh / 2, pan) * scale, 0));
 		gx.setTransform(
 			scale,
 			0,
@@ -144,11 +180,40 @@ export function create({ box, scene, style, footage }: Video) {
 			border + (pageWidth * scale < widthInner ? (widthInner - pageWidth * scale) / 2 : dx),
 			border + dy,
 		);
-		gx.drawImage(shots[view.name], 0, 0, pageWidth, footage.height, 0, 0, pageWidth, footage.height);
+		gx.drawImage(shots[snapshot ? "after" : view.name], 0, 0, pageWidth, footage.height, 0, 0, pageWidth, footage.height);
+		if (snapshot) {
+			const amount = rise(t, 15.2, 15.65);
+			layer(amount, () => {
+				gx.fillStyle = "rgba(0,0,0,.6)";
+				gx.fillRect(0, 0, footage.width, footage.height);
+				const width = 1430 * mix(0.93, 1, amount);
+				const height = (width * 9) / 16;
+				const left = (pageWidth - width) / 2,
+					top = (footage.height - height) / 2 + 36;
+				gx.save();
+				rounded(left, top, width, height, 14);
+				gx.clip();
+				gx.drawImage(shots.result, left, top, width, height);
+				gx.restore();
+				gx.lineWidth = 2;
+				gx.strokeStyle = "#ffffffaa";
+				gx.stroke();
+			});
+		}
+		if (scene.recording && !beginning && w < 120 && h < 120) highlight(view.marks[0], windowed(t, 13.34, 13.55, 13.92, 14.11), 10, 6);
 		if (view.kind === "count") {
 			if (beginning || view.name === "after") dots(t, view);
 		} else {
-			for (const mark of view.marks) highlight(mark, active, 12, 7);
+			if ((beginning || scene.highlightAfter !== false) && (!wide || !result))
+				for (const mark of view.marks) highlight(mark, result ? windowed(t, 15.35, 15.68, 17.53, 17.94) : active, 12, 7);
+			if (button) {
+				const progress = curves(t, 13.57, 14.74);
+				const cx = x + w / 2,
+					cy = y + h / 2;
+				layer(windowed(t, 13.47, 13.74, 15.48, 15.81), () =>
+					pointer(t, [mix(cx + (cx > 960 ? -180 : 180), cx, progress), mix(cy - 134, cy, progress)], scale / 1.5),
+				);
+			}
 		}
 		if (fade)
 			layer(style.dim * fade, () => {
@@ -159,7 +224,7 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.restore();
 	}
 	screen.lang = box.lang;
-	const captions = [box.hint, box.dragHint ?? ""];
+	const captions = [box.hint, box.dragHint ?? "", scene.action?.hint[box.lang] ?? ""];
 	const captionFont =
 		box.lang === "zh-CN"
 			? '700 28px "HarmonyOS Sans SC","Microsoft YaHei UI",sans-serif'
@@ -182,11 +247,11 @@ export function create({ box, scene, style, footage }: Video) {
 		return { words, widths, centers, length: 2 * Math.ceil(width / 2 + 25) };
 	});
 	function guide(t: number) {
-		const step = t < 2.98 || t >= 12.98 ? 0 : t < 6.18 ? 1 : t < 9.03 || !scene.slider ? 2 : 3;
+		const step = scene.action && t >= 13.34 ? 4 : t < 2.98 || t >= 12.98 ? 0 : t < 6.18 ? 1 : t < 9.03 || !scene.slider ? 2 : 3;
 		if (!step) return;
-		const start = [0, 3.19, 6.6, 9.03][step];
+		const start = [0, 3.19, 6.6, 9.03, 13.4][step];
 		const fade = rise(t, start, start + 0.24);
-		const stop = [0, 5.9, scene.slider ? 9.03 : 10.92, 11.97][step];
+		const stop = [0, 5.9, scene.slider ? 9.03 : 10.92, 11.97, 17.96][step];
 		const out = curves(t, stop - 0.19, stop);
 		layer(fade * (1 - out), () => {
 			gx.translate(640, 55 + 5 * (1 - fade) - 3 * out);
@@ -225,10 +290,16 @@ export function create({ box, scene, style, footage }: Video) {
 			}
 		});
 	}
+	const clicks = [3.91, 4.99];
+	if (!navigationOnly || box.detail) clicks.push(7.82);
+	if (box.exportSteps) clicks.push(9.2, 10.55);
+	if (scene.action) clicks.push(15.2);
+	if (box.platform) clicks.push(9.4);
+	if (scene.slider) clicks.push(10.08, 10.84);
 	function pointer(t: number, point: number[], scale: number) {
 		const [x, y] = point;
 		let size = 1;
-		for (const at of scene.slider ? [3.91, 4.99, 7.82, 10.08, 10.84] : [3.91, 4.99, 7.82]) {
+		for (const at of clicks) {
 			const dt = t - at;
 			if (dt < -0.09 || dt > 0.48) continue;
 			const f = clamp(dt / 0.45);
@@ -261,7 +332,12 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.restore();
 	}
 	function popup(t: number) {
-		const zoom = windowed(t, 5.8, 6.82, 11.84, 12.65);
+		const zoom =
+			box.platform || !scene.popup.setting
+				? 0
+				: scene.backdrop
+					? windowed(t, 5.8, 6.82, 8.75, 9.48)
+					: windowed(t, 5.8, 6.82, 11.84, 12.65);
 		const close = scene.slider ? windowed(t, 9.35, 10.03, 11.61, 12.36) : 0;
 		const store = windowed(t, 11.18, 11.44, 12.3, 12.69);
 		const span = box.width - 172 * zoom,
@@ -276,31 +352,85 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.translate(-left, -top);
 		const index = t < 10.335 ? 0 : t < 11.085 ? 1 : 2;
 		const num = scene.slider?.values[index];
-		const name =
-			t < 3.78
-				? "off"
-				: t < 4.32
-					? "nav"
-					: t < 5.31
-						? "menu"
-						: t < 7.4
-							? "off"
-							: t < 7.82
-								? "hover"
-								: t < 9.29
-									? "on"
-									: t < 11.79 && num !== undefined
-										? num
-										: "end";
+		let name: string | number = "end";
+		if (t < 3.78) name = "off";
+		else if (t < 4.32) name = "nav";
+		else if (t < (navigationOnly ? 4.99 : 5.31)) name = "menu";
+		else if (!navigationOnly) {
+			if (t < 7.4) name = "off";
+			else if (t < 7.82) name = "hover";
+			else if (box.platform && t < 10.44) name = t < 9.4 ? "picker" : "selected";
+			else if (t < 9.29) name = "on";
+			else if (t < 11.79 && num !== undefined) name = num;
+		}
+		if (box.preference && t < 4.45) name = "preferences";
+		if (box.detail && t >= 4.99 && t < 7.82) name = "list";
+		if (shots["pc-record"] && t >= 7.82) name = t < 8.55 ? "record" : t < 9.25 ? "key" : t < 10.6 ? "on" : "end";
+		if (box.exportSteps && t >= 9.2) name = t < 10.55 ? "txt" : "copied";
 		gx.drawImage(shots["pc-" + name], 0, 0, box.width, box.height);
+		if (box.scroll && name === "end") {
+			const {
+				offsets,
+				area: [x, y, w, h],
+			} = box.scroll;
+			const end = offsets.at(-1)!;
+			const distance = curves(t, box.detail ? 8.35 : 6, 11.65) * end;
+			gx.save();
+			gx.beginPath();
+			gx.rect(x, y, w, h);
+			gx.clip();
+			let tail = 0;
+			for (let i = 0; i < offsets.length; i++) {
+				const offset = offsets[i];
+				const span = offset + h - tail;
+				const image = shots[i ? "pc-scroll-" + i : "pc-end"];
+				const ratio = image.width / box.width;
+				if (tail < distance + h && tail + span > distance)
+					gx.drawImage(
+						image,
+						x * ratio,
+						(y + tail - offset) * ratio,
+						w * ratio,
+						span * ratio,
+						x,
+						y + tail - distance,
+						w,
+						span + 0.4,
+					);
+				tail = offset + h;
+			}
+			gx.restore();
+			// These two panels scroll from top to bottom. Move the original thumb with the content.
+			if ((scene.id === "insights-info-view" || scene.id === "insights-raw-view") && distance > 0) {
+				const track = shots["pc-end"];
+				const ratio = track.width / box.width;
+				const right = x + w,
+					width = box.width - right;
+				const shift = (distance * h) / (end + h);
+				if (width > 0) {
+					gx.drawImage(track, right * ratio, (y + h - 3) * ratio, width * ratio, ratio, right, y, width, shift);
+					gx.drawImage(track, right * ratio, y * ratio, width * ratio, (h - shift) * ratio, right, y + shift, width, h - shift);
+				}
+			}
+		}
 		const tick = Math.floor((t - 7.82) * 34);
 		if (tick >= 0 && shots["switch-" + tick])
 			gx.drawImage(shots["switch-" + tick], Math.floor(ax) - 2, Math.floor(ay) - 2, aw + 4, ah + 5);
 		const focused: [Rect, number, number, number][] = [
 			[[box.tab[0] - 2, 5, box.tab[2] + 4, 33], windowed(t, 3.23, 3.48, 4.07, 4.3), 8, 0],
 			[box.panel, windowed(t, 4.22, 4.55, 5.04, 5.41), 7, 0],
-			[[bx + 5, by + 5, bw - 10, bh - 10], windowed(t, 6.64, 6.99, 8.65, 9.06), 7, 2],
+			[
+				[bx + 5, by + 5, bw - 10, bh - 10],
+				box.platform || scene.popup.open
+					? windowed(t, 6.64, 6.99, 7.62, 7.81)
+					: navigationOnly
+						? 0
+						: windowed(t, 6.64, 6.99, 8.65, 9.06),
+				7,
+				2,
+			],
 		];
+		if (box.preference) focused.push([box.preference, windowed(t, 3.15, 3.37, 4.17, 4.4), 8, 0]);
 		const tabX = box.tab[0] + box.tab[2] / 2;
 		const menuX = box.panel[0] + 22,
 			menuY = box.panel[1] + 24;
@@ -335,8 +465,31 @@ export function create({ box, scene, style, footage }: Video) {
 				[11.84, c, cy],
 				[12.12, 641, 490],
 			);
+		} else if (box.platform) {
+			const [x, y, w, h] = box.platform;
+			focused.push([box.platform, windowed(t, 8.38, 8.75, 9.75, 10.22), 7, 0]);
+			keys.push(
+				[7.57, buttonX, buttonY],
+				[8, buttonX, buttonY],
+				[9.15, x + w / 2, y + h / 2],
+				[9.85, x + w / 2, y + h / 2],
+				[10.55, buttonX, buttonY],
+			);
+		} else if (box.exportSteps) {
+			keys.push([6.68, menuX, menuY], [7.59, buttonX, buttonY], [8, buttonX, buttonY]);
+			box.exportSteps.forEach(([x, y, w, h], i) => {
+				const at = i ? 10.55 : 9.2;
+				keys.push([at - 0.25, x + w / 2, y + h / 2], [at + 0.18, x + w / 2, y + h / 2]);
+				focused.push([[x, y, w, h], windowed(t, at - 0.6, at - 0.32, at - 0.04, at + 0.02), 6, 1]);
+			});
+		} else if (box.detail) {
+			const [x, y, w, h] = box.detail;
+			focused.push([box.detail, windowed(t, 6.3, 6.66, 7.55, 7.82), 6, 0]);
+			keys.push([6.55, menuX, menuY], [7.53, x + Math.min(70, w / 2), y + h / 2], [8.5, x + Math.min(70, w / 2), y + h / 2]);
+		} else if (navigationOnly) {
+			keys.push([5.87, 12, menuY + 48]);
 		} else {
-			keys.push([7.57, buttonX, buttonY], [8.55, buttonX, buttonY], [10.28, buttonX - 98, buttonY + 43]);
+			keys.push([6.68, menuX, menuY], [7.59, buttonX, buttonY], [8.25, buttonX, buttonY], [8.78, buttonX - 98, buttonY + 43]);
 		}
 		for (const [r, o, rad, pad] of focused) {
 			if (o <= 0) continue;
@@ -398,41 +551,143 @@ export function create({ box, scene, style, footage }: Video) {
 					gx.restore();
 				}
 			});
-		layer(windowed(t, 3.18, 3.46, 11.51, 11.78), () => pointer(t, cur, scale));
+		layer(
+			windowed(
+				t,
+				3.18,
+				3.46,
+				box.exportSteps ? 10.6 : box.detail ? 8.1 : navigationOnly ? 5.56 : scene.popup.open ? 7.91 : 11.51,
+				box.exportSteps ? 10.85 : box.detail ? 8.42 : navigationOnly ? 5.88 : scene.popup.open ? 8.23 : 11.78,
+			),
+			() => pointer(t, cur, scale),
+		);
 		gx.restore();
 	}
 	// Both ten-second timelines share the same camera, cursor and click keyframes.
-	const cuts = scene.slider
+	const cuts = box.preference
 		? [
 				[0, 0],
-				[1.28, 2.76],
-				[3.38, 6.18],
-				[5, 9.03],
-				[5.68, 10.03],
-				[5.88, 10.13],
-				[6.26, 10.54],
-				[6.68, 10.88],
-				[7.06, 11.29],
-				[7.39, 11.61],
-				[8.18, 13.34],
-				[10, 18],
-			]
-		: [
-				[0, 0],
-				[2.05, 2.76],
-				[4.16, 6.18],
-				[6.45, 9.03],
+				[1.45, 2.76],
+				[1.85, 3.2],
+				[3.6, 4.3],
+				[4.85, 6.18],
+				[6.24, 9.03],
 				[7.32, 13.34],
 				[10, 18],
-			];
+			]
+		: scene.id === "other-shortcuts-custom"
+			? [
+					[0, 0],
+					[2.05, 2.76],
+					[4.1, 7.82],
+					[6.65, 10.65],
+					[7.32, 13.34],
+					[10, 18],
+				]
+			: scene.applied
+				? [
+						[0, 0],
+						[1.5, 2.76],
+						[3.3, 6.18],
+						[4.7, 7.82],
+						[6.3, 9.29],
+						[7.32, 13.34],
+						[10, 18],
+					]
+				: scene.action
+					? box.platform
+						? [
+								[0, 0],
+								[1.25, 2.76],
+								[3.7, 7.82],
+								[4.63, 9.4],
+								[5.15, 10.44],
+								[6.05, 13.34],
+								[7.55, 15.2],
+								[10, 18],
+							]
+						: [
+								[0, 0],
+								[1.4, 2.76],
+								[3.24, 6.18],
+								[4.95, 9.03],
+								[5.95, 13.34],
+								[7.55, 15.2],
+								[10, 18],
+							]
+					: box.platform
+						? [
+								[0, 0],
+								[1.8, 2.76],
+								[4.62, 7.82],
+								[5.96, 9.4],
+								[6.6, 10.44],
+								[7.8, 13.34],
+								[10, 18],
+							]
+						: scene.slider
+							? [
+									[0, 0],
+									[1.28, 2.76],
+									[3.38, 6.18],
+									[5, 9.03],
+									[5.68, 10.03],
+									[5.88, 10.13],
+									[6.26, 10.54],
+									[6.68, 10.88],
+									[7.06, 11.29],
+									[7.39, 11.61],
+									[8.18, 13.34],
+									[10, 18],
+								]
+							: [
+									[0, 0],
+									[2.05, 2.76],
+									[4.16, 6.18],
+									[6.45, 9.03],
+									[7.32, 13.34],
+									[10, 18],
+								];
 	async function render(time: number) {
-		const seconds = (time * 10) / scene.duration;
+		const recording = scene.recording;
+		const exit = scene.duration - (recording?.after ?? 0);
+		const seconds = recording
+			? time < recording.before
+				? mix(0, 2.05, time / recording.before)
+				: time < exit
+					? mix(2.05, 7.32, (time - recording.before) / (exit - recording.before))
+					: mix(7.32, 10, (time - exit) / recording.after)
+			: (time * 10) / scene.duration;
 		let i = 1;
 		while (i < cuts.length - 1 && seconds > cuts[i][0]) i++;
 		const [a, start] = cuts[i - 1],
 			[b, end] = cuts[i];
-		const t = mix(start, end, clamp((seconds - a) / (b - a)));
-		const view = footage.shots[t < 7.85 ? 0 : !scene.slider || t < 10.55 ? 1 : t < 11.3 ? 2 : 3];
+		const t = scene.backdrop ? mix(2.76, 12.45, seconds / 10) : mix(start, end, clamp((seconds - a) / (b - a)));
+		const view =
+			footage.shots[
+				scene.action && t >= 15.2 ? 2 : scene.backdrop || t < 7.85 ? 0 : !scene.slider || t < 10.55 ? 1 : t < 11.3 ? 2 : 3
+			];
+		const files = sequences[view.name];
+		if (files) {
+			const index = Math.max(
+				0,
+				Math.min(
+					files.length - 1,
+					Math.round(
+						((time - (view.name === "before" ? 0 : exit)) * files.length) /
+							(view.name === "before" ? recording!.before : recording!.after),
+					),
+				),
+			);
+			if (files[displayed[view.name]] !== files[index]) {
+				const bitmap = await createImageBitmap(files[index]);
+				if (bitmap.width * footage.height !== bitmap.height * footage.width) throw Error("Unexpected frame aspect ratio");
+				const previous = shots[view.name];
+				if (previous instanceof ImageBitmap) previous.close();
+				shots[view.name] = bitmap;
+				displayed[view.name] = index;
+			}
+		}
 		const source = shots[view.name];
 		if (source instanceof HTMLVideoElement) {
 			const start =
@@ -484,7 +739,13 @@ export function create({ box, scene, style, footage }: Video) {
 		grid.height = 1215;
 		const g = grid.getContext("2d")!;
 		g.imageSmoothingQuality = "high";
-		const times = scene.slider ? [0.91, 2.61, 4.14, 6.18, 7.08, 9.3] : [1.2, 3.1, 4.91, 5.95, 7, 8.92];
+		const times = scene.recording
+			? [1.2, 3.45, 5.03, 6.75, 8.23, 9.62]
+			: scene.action
+				? [0.75, 2.45, 4.3, 6.8, 7.9, 9.45]
+				: scene.slider
+					? [0.91, 2.61, 4.14, 6.18, 7.08, 9.3]
+					: [1.2, 3.1, 4.91, 5.95, 7, 8.92];
 		for (const [i, when] of times.entries()) {
 			await render((when * scene.duration) / 10);
 			g.drawImage(screen, (i % 2) * 720, Math.floor(i / 2) * 405, 720, 405);
@@ -549,5 +810,5 @@ export function create({ box, scene, style, footage }: Video) {
 			return btoa(binary);
 		};
 	}
-	return { load, preview, encode };
+	return { load, sequence, preview, encode };
 }

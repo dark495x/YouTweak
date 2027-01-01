@@ -115,12 +115,15 @@ test("localized guides preserve index links, settings paths and release metadata
 test("each localized demo embeds a 60 fps video and links the same file for GitHub", async () => {
 	assert.equal(output, join(process.cwd(), ".output/videos"));
 	assert.equal(web.fps, 60);
-	const scenes = await readdir(new URL("../build/videos/scenes/", import.meta.url));
+	const scenes = (await readdir(new URL("../build/videos/scenes/", import.meta.url))).filter((f) => f.endsWith(".ts"));
+	let published: string[] | undefined;
 	for (const [lang, locale] of Object.entries(languages)) {
 		const index = await readFile(new URL(lang + "/README.md", root), "utf8");
 		const demos: string[] = [];
+		const anchors = new Set<string>();
 		for (const [, marker, name] of index.matchAll(/^- (▶ )?\[.+?\]\(([\w-]+\.md)\)/gm)) {
 			const doc = await readFile(new URL(lang + "/" + name, root), "utf8");
+			for (const [, anchor] of doc.matchAll(/<a name="([\w-]+)"><\/a>/g)) anchors.add(anchor);
 			const videos = [...doc.matchAll(/^<video src="([^"]+)"[^>]*><\/video>/gm)];
 			assert.equal(!!marker, videos.length > 0, name);
 			const links = Array.from(doc.matchAll(/^\[[^\]\r\n]+\]\(([^)\r\n]+\.webm)\)$/gm), (m) => m[1]);
@@ -141,6 +144,10 @@ test("each localized demo embeds a 60 fps video and links the same file for GitH
 				demos.push(scene + ".ts");
 			}
 		}
-		assert.deepEqual(demos.sort(), scenes.filter((f) => f.endsWith(".ts")).sort());
+		for (const file of scenes) assert.ok(anchors.has(file.slice(0, -3)), lang + " " + file);
+		for (const file of demos) assert.ok(scenes.includes(file), file);
+		assert.equal(new Set(demos).size, demos.length);
+		published ??= demos.sort();
+		assert.deepEqual(demos.sort(), published);
 	}
 });

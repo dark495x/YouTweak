@@ -55,6 +55,11 @@ async function main() {
 		return;
 	}
 	if (values.capture) {
+		if (scenes[0].popup.tab === "insights") {
+			const { captureInsights } = await import("./insights.ts");
+			await captureInsights(scenes);
+			return;
+		}
 		const { capture } = await import("./capture.ts");
 		await capture(scenes[0]);
 		return;
