@@ -6,7 +6,7 @@
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
-| Chrome | Not listed | — | — | — |
+| Chrome | Pending | — | — | — |
 | Edge | Not live yet | — | — | — |
 | Firefox | Not listed | — | — | — |
 | iOS | prepare for submission | — | — | — |
