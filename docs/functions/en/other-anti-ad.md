@@ -4,7 +4,7 @@
 
 # Distraction Blocking
 
-Hide display ads, product recommendations, rating surveys, Playables and Ask YouTube independently. Safari has a separate option for app download banners.
+Hide display ads, product recommendations, rating surveys, Playables, Ask YouTube and the “You're not alone” panel independently. Safari has a separate option for app download banners.
 
 <a name="other-anti-ad-image"></a>
 
@@ -61,6 +61,12 @@ Starting in 3.3.1, [display ad blocking](#other-anti-ad-image) leaves Playables 
 ## Hide Ask YouTube
 
 Turn this on in **Other → Distraction Blocking** to hide Ask YouTube in the search box, search filters, video actions, player shortcuts and video descriptions. This setting is off by default and leaves regular search available.
+
+<a name="other-anti-ad-crisis-panel"></a>
+
+## Hide You're not alone
+
+Turn this on in **Other → Distraction Blocking** to hide the “You're not alone” panel and its support links below videos on desktop. This setting is off by default and leaves warnings shown before playback unchanged.
 
 <a name="other-hide-app-banner"></a>
 

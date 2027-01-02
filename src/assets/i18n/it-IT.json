@@ -374,11 +374,11 @@
 				"enableMerch": "Blocca merchandising del canale",
 				"enableSurvey": "Nascondi i sondaggi sui video",
 				"enableAskYouTube": "Nascondi Ask YouTube",
+				"enableCrisisPanel": "Nascondi You're not alone",
 				"enablePlayables": "Nascondi i giochi nella pagina Home"
 			},
 			"tips": {
-				"hideAppBanner": "Con YouTube installata non puoi nascondere il banner “Apri”. Disinstalla l’app e ricarica la pagina per nascondere il banner di download.",
-				"enable": "Funzione sperimentale. Alcuni annunci potrebbero restare visibili."
+				"hideAppBanner": "Con YouTube installata non puoi nascondere il banner “Apri”. Disinstalla l’app e ricarica la pagina per nascondere il banner di download."
 			},
 			"preview": {
 				"question": "Cosa ne pensi di questo video?",

@@ -4,7 +4,7 @@
 
 # 干扰项屏蔽
 
-可单独隐藏图文广告、商品推荐、评分问卷、首页小游戏和 Ask YouTube 入口。Safari 另有隐藏 App 下载横幅的开关。
+可单独隐藏图文广告、商品推荐、评分问卷、首页小游戏、Ask YouTube 入口和「You're not alone」卡片。Safari 另有隐藏 App 下载横幅的开关。
 
 <a name="other-anti-ad-image"></a>
 
@@ -61,6 +61,12 @@
 ## 屏蔽 Ask YouTube
 
 在「其他 → 干扰项屏蔽」中开启后，搜索框、搜索结果筛选栏、视频操作栏、播放器快捷操作和视频简介中的提问入口会隐藏。默认关闭，可独立切换，普通搜索不受影响。
+
+<a name="other-anti-ad-crisis-panel"></a>
+
+## 屏蔽 You're not alone
+
+在「其他 → 干扰项屏蔽」中开启后，桌面版播放页会隐藏视频下方的「You're not alone」卡片，包括卡片内的求助链接。默认关闭。此设置不影响播放前的内容警告。
 
 <a name="other-hide-app-banner"></a>
 

@@ -374,11 +374,11 @@
 				"enableMerch": "刪除頻道商品推薦",
 				"enableSurvey": "隱藏影片評分問卷",
 				"enableAskYouTube": "隱藏 Ask YouTube",
+				"enableCrisisPanel": "隱藏 You're not alone",
 				"enablePlayables": "隱藏首頁的迷你遊戲"
 			},
 			"tips": {
-				"hideAppBanner": "已安裝 YouTube 時，無法隱藏「打開」橫幅。移除 App 後重新整理頁面，即可隱藏下載橫幅。",
-				"enable": "實驗功能，部分廣告可能仍會顯示。"
+				"hideAppBanner": "已安裝 YouTube 時，無法隱藏「打開」橫幅。移除 App 後重新整理頁面，即可隱藏下載橫幅。"
 			},
 			"preview": {
 				"question": "你對這部影片有何看法？",

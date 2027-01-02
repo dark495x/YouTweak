@@ -374,11 +374,11 @@
 				"enableMerch": "屏蔽频道主商品推荐",
 				"enableSurvey": "屏蔽视频评分问卷",
 				"enableAskYouTube": "屏蔽 Ask YouTube",
+				"enableCrisisPanel": "屏蔽 You're not alone",
 				"enablePlayables": "屏蔽首页游戏大本营"
 			},
 			"tips": {
-				"hideAppBanner": "已安装 YouTube 时，无法隐藏“打开”横幅。卸载 App 后刷新页面，即可隐藏下载横幅。",
-				"enable": "实验功能，部分广告可能仍会显示。"
+				"hideAppBanner": "已安装 YouTube 时，无法隐藏“打开”横幅。卸载 App 后刷新页面，即可隐藏下载横幅。"
 			},
 			"preview": {
 				"question": "你对这个视频有何看法？",

@@ -374,11 +374,11 @@
 				"enableMerch": "チャンネル主のおすすめ商品をブロックする",
 				"enableSurvey": "動画の評価アンケートを非表示にする",
 				"enableAskYouTube": "「Ask YouTube」を非表示にする",
+				"enableCrisisPanel": "「You're not alone」を非表示にする",
 				"enablePlayables": "ホームの「プレイアブル」を非表示にする"
 			},
 			"tips": {
-				"hideAppBanner": "YouTube がインストールされていると「開く」バナーは非表示にできません。アプリを削除して再読み込みすると、ダウンロードバナーを非表示にできます。",
-				"enable": "試験的な機能です。一部の広告は表示される場合があります。"
+				"hideAppBanner": "YouTube がインストールされていると「開く」バナーは非表示にできません。アプリを削除して再読み込みすると、ダウンロードバナーを非表示にできます。"
 			},
 			"preview": {
 				"question": "この動画はいかがでしたか？",

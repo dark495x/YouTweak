@@ -374,11 +374,11 @@
 				"enableMerch": "Blokir merchandise kanal",
 				"enableSurvey": "Sembunyikan survei penilaian video",
 				"enableAskYouTube": "Sembunyikan Ask YouTube",
+				"enableCrisisPanel": "Sembunyikan You're not alone",
 				"enablePlayables": "Sembunyikan game di Beranda"
 			},
 			"tips": {
-				"hideAppBanner": "Banner “Buka” tidak bisa disembunyikan jika YouTube terpasang. Hapus aplikasi dan muat ulang halaman untuk menyembunyikan banner unduhan.",
-				"enable": "Fitur eksperimental. Beberapa iklan mungkin tetap muncul."
+				"hideAppBanner": "Banner “Buka” tidak bisa disembunyikan jika YouTube terpasang. Hapus aplikasi dan muat ulang halaman untuk menyembunyikan banner unduhan."
 			},
 			"preview": {
 				"question": "Bagaimana pendapat Anda tentang video ini?",

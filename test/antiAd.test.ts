@@ -29,7 +29,7 @@ test("legacy video ad settings are cleared without changing player data or disab
 	assert.equal(metadata.video, response);
 });
 
-test("display ads, Playables and Ask YouTube can be toggled independently without changing Shorts", async (t) => {
+test("distraction filters can be toggled independently without changing Shorts", async (t) => {
 	const classes = new Set(["existing"]);
 	Object.assign(globalThis, {
 		__IS_DEV__: false,
@@ -56,7 +56,12 @@ test("display ads, Playables and Ask YouTube can be toggled independently withou
 	ask.enable!();
 	games.disable!();
 	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index", "yttweak-anti-ad-ask-youtube"]);
+	const crisisPanel = plugins["other.antiAD.enableCrisisPanel"];
+	assert.equal(defaults["other.antiAD.enableCrisisPanel"], false);
+	crisisPanel.enable!();
 	ask.disable!();
+	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index", "yttweak-anti-ad-crisis-panel"]);
+	crisisPanel.disable!();
 	assert.deepEqual([...classes], ["existing", "yttweak-shorts-blocker-index"]);
 	shorts["shorts-blocker.enable.index"].disable!();
 	assert.deepEqual([...classes], ["existing"]);

@@ -374,11 +374,11 @@
 				"enableMerch": "Chặn hàng hóa kênh",
 				"enableSurvey": "Ẩn khảo sát đánh giá video",
 				"enableAskYouTube": "Ẩn Ask YouTube",
+				"enableCrisisPanel": "Ẩn You're not alone",
 				"enablePlayables": "Ẩn trò chơi trên trang chủ"
 			},
 			"tips": {
-				"hideAppBanner": "Không thể ẩn biểu ngữ “Mở” khi đã cài YouTube. Gỡ ứng dụng rồi tải lại trang để ẩn biểu ngữ tải xuống.",
-				"enable": "Tính năng thử nghiệm. Một số quảng cáo vẫn có thể xuất hiện."
+				"hideAppBanner": "Không thể ẩn biểu ngữ “Mở” khi đã cài YouTube. Gỡ ứng dụng rồi tải lại trang để ẩn biểu ngữ tải xuống."
 			},
 			"preview": {
 				"question": "Bạn nghĩ gì về video này?",

@@ -22,7 +22,7 @@
 				<HomePreview :count="4" />
 			</div>
 			<HomePreview
-				v-else-if="preview !== 'enableMerch' && preview !== 'enableAskYouTube'"
+				v-else-if="preview === 'enable' || preview === 'enableSurvey' || preview === 'enablePlayables'"
 				class="ad-preview"
 				:class="{ survey: preview === 'enableSurvey', games: preview === 'enablePlayables' }"
 				:count="4"
@@ -84,6 +84,10 @@
 			</HomePreview>
 			<div v-else class="watch-preview" aria-hidden="true">
 				<svg class="player" viewBox="0 0 864 486" preserveAspectRatio="xMidYMid slice"><PlayerLandscape /></svg>
+				<div v-if="preview === 'enableCrisisPanel' && !config['other.antiAD.enableCrisisPanel']" class="crisis-panel">
+					<strong>You're not alone</strong>
+					<div />
+				</div>
 				<div class="channel">
 					<i />Slow Trails
 					<span v-if="preview === 'enableAskYouTube' && !config['other.antiAD.enableAskYouTube']">✦ Ask YouTube</span>
@@ -134,7 +138,6 @@
 					:help="item.anchor"
 				/>
 			</div>
-			<p>{{ $t("other.antiAD.tips.enable") }}</p>
 		</section>
 		<section v-if="showAppBannerSetting">
 			<div class="card">
@@ -171,6 +174,7 @@ const controls = [
 	{ key: "enableSurvey", anchor: "other-anti-ad-survey" },
 	{ key: "enablePlayables", anchor: "other-anti-ad-playables" },
 	{ key: "enableAskYouTube", anchor: "other-anti-ad-ask-youtube" },
+	{ key: "enableCrisisPanel", anchor: "other-anti-ad-crisis-panel" },
 ] as const;
 const preview = ref<(typeof controls)[number]["key"] | "hideAppBanner">("enable");
 const toast = inject(toastKey)!;
@@ -327,6 +331,21 @@ function onAppBannerChange() {
 			gap: 8px;
 			font-weight: 600;
 			margin: 9px 0;
+		}
+		.crisis-panel {
+			margin-top: 8px;
+			padding: 8px 12px;
+			border-radius: 10px;
+			background: #f2f2f2;
+			color: #161616;
+			font-size: 12px;
+			div {
+				width: 62%;
+				height: 5px;
+				margin-top: 6px;
+				border-radius: 3px;
+				background: #cacbd1;
+			}
 		}
 		.channel span {
 			margin-inline-start: auto;

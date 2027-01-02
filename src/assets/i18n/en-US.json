@@ -374,11 +374,11 @@
 				"enableMerch": "Block channel merchandise",
 				"enableSurvey": "Hide video rating surveys",
 				"enableAskYouTube": "Hide Ask YouTube",
+				"enableCrisisPanel": "Hide You're not alone",
 				"enablePlayables": "Hide Playables on the Home page"
 			},
 			"tips": {
-				"hideAppBanner": "The “Open” banner can’t be hidden while YouTube is installed. Uninstall the app and reload to hide the download banner.",
-				"enable": "Experimental. Some ads may still appear."
+				"hideAppBanner": "The “Open” banner can’t be hidden while YouTube is installed. Uninstall the app and reload to hide the download banner."
 			},
 			"preview": {
 				"question": "What did you think of this video?",

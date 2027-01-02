@@ -1132,6 +1132,12 @@ Hide the Playables shelf on the YouTube Home page on desktop and mobile. This se
 
 Turn this on in **Other → Distraction Blocking** to hide Ask YouTube in the search box, search filters, video actions, player shortcuts and video descriptions. This setting is off by default and leaves regular search available.
 
+<a name="other-anti-ad-crisis-panel"></a>
+
+### Hide You're not alone
+
+Turn this on in **Other → Distraction Blocking** to hide the “You're not alone” panel and its support links below videos on desktop. This setting is off by default and leaves warnings shown before playback unchanged.
+
 <a name="other-shorts"></a>
 
 ## Shorts

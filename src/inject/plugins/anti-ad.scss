@@ -55,6 +55,13 @@ body.yttweak-anti-ad-ask-youtube {
 	}
 }
 
+body.yttweak-anti-ad-crisis-panel ytd-watch-flexy {
+	#clarify-box:has(> ytd-emergency-onebox-renderer:only-child),
+	ytd-emergency-onebox-renderer {
+		display: none !important;
+	}
+}
+
 body.yttweak-anti-ad-survey {
 	&.yttweak-mobile ytm-inline-survey-renderer,
 	&.yttweak-mobile ytm-rich-section-renderer:has(ytm-inline-survey-renderer),

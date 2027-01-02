@@ -374,11 +374,11 @@
 				"enableMerch": "حجب منتجات القناة",
 				"enableSurvey": "إخفاء استطلاعات تقييم الفيديو",
 				"enableAskYouTube": "إخفاء Ask YouTube",
+				"enableCrisisPanel": "إخفاء You're not alone",
 				"enablePlayables": "إخفاء الألعاب على الصفحة الرئيسية"
 			},
 			"tips": {
-				"hideAppBanner": "لا يمكن إخفاء لافتة «فتح» عند تثبيت YouTube. أزل التطبيق وأعد تحميل الصفحة لإخفاء لافتة التنزيل.",
-				"enable": "ميزة تجريبية. قد تظهر بعض الإعلانات."
+				"hideAppBanner": "لا يمكن إخفاء لافتة «فتح» عند تثبيت YouTube. أزل التطبيق وأعد تحميل الصفحة لإخفاء لافتة التنزيل."
 			},
 			"preview": {
 				"question": "ما رأيك في هذا الفيديو؟",

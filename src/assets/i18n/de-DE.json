@@ -374,11 +374,11 @@
 				"enableMerch": "Kanal-Merchandising blockieren",
 				"enableSurvey": "Videoumfragen ausblenden",
 				"enableAskYouTube": "Ask YouTube ausblenden",
+				"enableCrisisPanel": "You're not alone ausblenden",
 				"enablePlayables": "Playables auf der Startseite ausblenden"
 			},
 			"tips": {
-				"hideAppBanner": "Bei installiertem YouTube lässt sich „Öffnen“ nicht ausblenden. Deinstalliere die App und lade die Seite neu, um das Downloadbanner auszublenden.",
-				"enable": "Experimentell. Manche Anzeigen bleiben sichtbar."
+				"hideAppBanner": "Bei installiertem YouTube lässt sich „Öffnen“ nicht ausblenden. Deinstalliere die App und lade die Seite neu, um das Downloadbanner auszublenden."
 			},
 			"preview": {
 				"question": "Wie findest du dieses Video?",

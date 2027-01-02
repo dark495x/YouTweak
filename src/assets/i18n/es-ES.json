@@ -374,11 +374,11 @@
 				"enableMerch": "Bloquear merchandising del canal",
 				"enableSurvey": "Ocultar encuestas de valoración de vídeos",
 				"enableAskYouTube": "Ocultar Ask YouTube",
+				"enableCrisisPanel": "Ocultar You're not alone",
 				"enablePlayables": "Ocultar los juegos en la página principal"
 			},
 			"tips": {
-				"hideAppBanner": "Si YouTube está instalada, no se puede ocultar el banner «Abrir». Desinstala la app y recarga la página para ocultar el de descarga.",
-				"enable": "Función experimental. Algunos anuncios pueden seguir apareciendo."
+				"hideAppBanner": "Si YouTube está instalada, no se puede ocultar el banner «Abrir». Desinstala la app y recarga la página para ocultar el de descarga."
 			},
 			"preview": {
 				"question": "¿Qué te ha parecido este vídeo?",

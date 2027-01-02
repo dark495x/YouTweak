@@ -374,11 +374,11 @@
 				"enableMerch": "Bloquer les prospections des auteurs du canal",
 				"enableSurvey": "Masquer les sondages sur les vidéos",
 				"enableAskYouTube": "Masquer Ask YouTube",
+				"enableCrisisPanel": "Masquer You're not alone",
 				"enablePlayables": "Masquer les jeux sur la page d’accueil"
 			},
 			"tips": {
-				"hideAppBanner": "Impossible de masquer la bannière « Ouvrir » si YouTube est installée. Désinstallez l’app et rechargez la page pour masquer la bannière de téléchargement.",
-				"enable": "Fonction expérimentale. Certaines annonces peuvent rester visibles."
+				"hideAppBanner": "Impossible de masquer la bannière « Ouvrir » si YouTube est installée. Désinstallez l’app et rechargez la page pour masquer la bannière de téléchargement."
 			},
 			"preview": {
 				"question": "Que pensez-vous de cette vidéo ?",

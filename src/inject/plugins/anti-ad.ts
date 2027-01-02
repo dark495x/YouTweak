@@ -9,6 +9,7 @@ export default {
 	"other.antiAD.enableSurvey": bodyClass("yttweak-anti-ad-survey"),
 	"other.antiAD.enablePlayables": bodyClass("yttweak-anti-ad-playables"),
 	"other.antiAD.enableAskYouTube": bodyClass("yttweak-anti-ad-ask-youtube"),
+	"other.antiAD.enableCrisisPanel": bodyClass("yttweak-anti-ad-crisis-panel"),
 	"other.premiumLogo.enable": {
 		options: {
 			reloadOnToggle: true,
