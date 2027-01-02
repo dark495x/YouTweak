@@ -29,8 +29,11 @@ export function hasGuideIndex() {
 }
 
 export function readSource(file: string) {
-	// Use the website snapshot until the release includes the split guides.
-	if (file.startsWith("docs/functions/") && (!main || !existsSync(join(main, "docs/functions/en/README.md"))))
+	// The 3.3.1 guides predate the two distraction blocking demos on the website.
+	if (
+		file.startsWith("docs/functions/") &&
+		(process.env.YTT_RELEASE === "3.3.1" || !main || !existsSync(join(main, "docs/functions/en/README.md")))
+	)
 		return readFileSync(join("guides", file.slice("docs/functions/".length)), "utf8");
 	if (main) return readFileSync(join(main, file), "utf8");
 	for (const ref of ["refs/heads/main", "refs/remotes/origin/main"]) {
