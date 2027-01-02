@@ -14,6 +14,9 @@ class Control extends EventTarget {
 	get firstChild() {
 		return this.children[0];
 	}
+	get firstElementChild() {
+		return this.children[0];
+	}
 	append(...nodes: Control[]) {
 		for (const node of nodes) this.insertBefore(node);
 	}
@@ -1765,59 +1768,123 @@ test("authored captions detach all style observers until a plain track is select
 	assert.equal(active.size, 0);
 });
 
-test("progress smooths normal playback at each speed, snaps on seeks and skips unchanged frames", async (t) => {
-	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+test("progress runs on the media clock, resyncs on state changes and stops when hidden", async (t) => {
+	const video = Object.assign(
+		installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null),
+		{
+			paused: false,
+			seeking: false,
+			currentTime: 30,
+			buffered: { length: 2, start: (i: number) => [0, 70][i], end: (i: number) => [45, 90][i] },
+		},
+	);
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
+	const { bindVideoProgress } = await import("../src/inject/plugins/player-ui");
 	const previous = config.config;
-	const { registerVideoProgressTimer } = await import("../src/inject/plugins/player-ui");
 	let time = 30;
-	const player = Object.assign(new Control(), { isConnected: true, getDuration: () => 120, getCurrentTime: () => time });
+	let duration = 120;
+	const player = Object.assign(new Control(), { isConnected: true, getDuration: () => duration, getCurrentTime: () => time });
 	videoPlayer.player = player as unknown as typeof videoPlayer.player;
 	videoPlayer.videoStream = video as unknown as HTMLVideoElement;
 	config.config = { ...previous, "player.ui.progress.enable": true, "player.ui.progress.enableTag": false };
-	try {
-		registerVideoProgressTimer();
-		const bar = player.querySelector(".yttweak-player-progress-percent")!;
-		const toggle = t.mock.method(bar.classList, "toggle");
-		let value = "";
-		Object.assign(bar.style, { getPropertyValue: () => value });
-		const write = t.mock.method(bar.style, "setProperty", (_key: string, next: string) => {
-			value = next;
-		});
-		registerVideoProgressTimer();
-		assert.equal(value, "0.25");
-		assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["yttweak-progress-smooth", false]);
-		registerVideoProgressTimer();
-		assert.equal(write.mock.callCount(), 1);
-		assert.equal(toggle.mock.callCount(), 1);
-		for (const [next, rate, smooth] of [
-			[30.3, 1, true],
-			[31.5, 4, true],
-			[75, 4, false],
-			[74.9, 1, false],
-			[75.2, 1, true],
-		] as const) {
-			time = next;
-			video.playbackRate = rate;
-			registerVideoProgressTimer();
-			assert.deepEqual(toggle.mock.calls.at(-1)?.arguments, ["yttweak-progress-smooth", smooth]);
-		}
-		time = 130;
-		registerVideoProgressTimer();
-		assert.equal(value, "1");
-		time = -1;
-		registerVideoProgressTimer();
-		assert.equal(value, "0");
-	} finally {
+	t.after(() => {
 		videoPlayer.player = videoPlayer.videoStream = null;
-		registerVideoProgressTimer();
+		bindVideoProgress();
 		config.config = previous;
+	});
+	const animations = new Set<{ currentTime: number; playbackRate: number; easing?: string }>();
+	Object.assign(document, {
+		createElement: () =>
+			Object.assign(new Control(), {
+				animate(_frames: unknown, timing: KeyframeAnimationOptions) {
+					assert.equal(timing.duration, duration * 1000);
+					const motion = { currentTime: 0, playbackRate: 1, easing: timing.easing, cancel: () => animations.delete(motion) };
+					animations.add(motion);
+					return motion;
+				},
+			}),
+	});
+	bindVideoProgress();
+	const buffer = player.querySelector(".yttweak-player-progress-buffer")!.style as unknown as CSSStyleDeclaration;
+	assert.equal(buffer.transform, "scaleX(0.375)");
+	const read = t.mock.method(video.buffered, "end");
+	const write = t.mock.fn();
+	Object.defineProperty(buffer, "transform", { configurable: true, set: write });
+	video.dispatchEvent(new Event("timeupdate"));
+	assert.equal(read.mock.callCount(), 0);
+	video.dispatchEvent(new Event("progress"));
+	assert.equal(write.mock.callCount(), 0);
+	video.currentTime = 60;
+	video.dispatchEvent(new Event("seeking"));
+	video.currentTime = 75;
+	video.dispatchEvent(new Event("seeked"));
+	video.currentTime = 30;
+	video.dispatchEvent(new Event("seeked"));
+	assert.deepEqual(
+		write.mock.calls.map((call) => call.arguments[0]),
+		["scaleX(0)", "scaleX(0.75)", "scaleX(0.375)"],
+	);
+	Reflect.deleteProperty(buffer, "transform");
+	function check(type: string, position: number, rate: number) {
+		video.dispatchEvent(new Event(type));
+		assert.equal(animations.size, 2);
+		for (const motion of animations) {
+			assert.equal(motion.currentTime, position);
+			assert.equal(motion.playbackRate, rate);
+		}
 	}
+	const original = [...animations];
+	time = 30.04;
+	check("timeupdate", 30000, 1);
+	time = 30.5;
+	check("timeupdate", 30500, 1);
+	assert.ok(original.every((motion) => animations.has(motion)));
+	video.playbackRate = 0.5;
+	check("ratechange", 30500, 0.5);
+	for (const motion of animations) assert.equal(motion.easing, "steps(7200)");
+	video.playbackRate = 2;
+	check("ratechange", 30500, 2);
+	video.readyState = 2;
+	check("waiting", 30500, 0);
+	video.readyState = 4;
+	check("playing", 30500, 2);
+	time = 75;
+	video.seeking = true;
+	check("seeking", 75000, 0);
+	video.seeking = false;
+	check("seeked", 75000, 2);
+	video.paused = true;
+	time = 75.02;
+	check("pause", 75020, 0);
+	time = 130;
+	check("timeupdate", 120000, 0);
+	time = -1;
+	check("timeupdate", 0, 0);
+	duration = 0;
+	video.dispatchEvent(new Event("durationchange"));
+	assert.equal(animations.size, 0);
+	duration = 200;
+	check("durationchange", 0, 0);
+	Object.assign(document, { hidden: true });
+	document.dispatchEvent(new Event("visibilitychange"));
+	assert.equal(animations.size, 0);
+	assert.equal(getEventListeners(video, "timeupdate").length, 0);
+	assert.equal(getEventListeners(video, "progress").length, 0);
+	Object.assign(document, { hidden: false });
+	document.dispatchEvent(new Event("visibilitychange"));
+	assert.equal(animations.size, 2);
+	assert.equal(getEventListeners(video, "timeupdate").length, 1);
+	assert.equal(getEventListeners(video, "progress").length, 1);
+	config.config["player.ui.progress.enable"] = false;
+	bindVideoProgress();
+	assert.equal(animations.size, 0);
+	assert.equal(getEventListeners(video, "progress").length, 0);
+	assert.equal(player.children.length, 0);
 });
 
-test("time-only display mounts just the tag and reads the player once per notification", async (t) => {
-	installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+test("time-only display follows the bound video without polling or duplicate listeners", async (t) => {
+	const video = installPage(t, "https://m.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
 	const previous = config.config;
@@ -1825,15 +1892,14 @@ test("time-only display mounts just the tag and reads the player once per notifi
 	const getDuration = t.mock.fn(() => 120);
 	const player = Object.assign(new Control(), { getDuration, getCurrentTime: () => 25, isConnected: true });
 	videoPlayer.player = player as unknown as typeof videoPlayer.player;
-	const interval = t.mock.fn(() => 42);
-	const clear = t.mock.fn();
-	Object.assign(window, { setInterval: interval, clearInterval: clear });
+	videoPlayer.videoStream = video as unknown as HTMLVideoElement;
+	const interval = t.mock.method(window, "setInterval");
 	const ui = (await import("../src/inject/plugins/player-ui")).default;
 	const binding = new AbortController();
 	t.after(() => {
 		binding.abort();
 		config.config = previous;
-		videoPlayer.player = null;
+		videoPlayer.player = videoPlayer.videoStream = null;
 	});
 	const progress = [ui["player.ui.progress.enable"], ui["player.ui.progress.enableTag"]];
 	for (const plugin of progress) plugin.initPlayer?.(binding.signal);
@@ -1844,13 +1910,14 @@ test("time-only display mounts just the tag and reads the player once per notifi
 	assert.equal(getDuration.mock.callCount(), 1);
 	for (const plugin of progress) plugin.videoSrcChange?.(null, "blob:stream");
 	assert.equal(getDuration.mock.callCount(), 2);
-	assert.equal(interval.mock.callCount(), 1);
+	video.dispatchEvent(new Event("timeupdate"));
+	assert.equal(getDuration.mock.callCount(), 3);
+	assert.equal(interval.mock.callCount(), 0);
+	assert.equal(getEventListeners(video, "progress").length, 0);
 	binding.abort();
-	assert.deepEqual(clear.mock.calls[0].arguments, [42]);
 	document.dispatchEvent(new Event("visibilitychange"));
-	assert.equal(interval.mock.callCount(), 1);
-	config.config["player.ui.progress.enableTag"] = false;
-	progress[1].disable!();
+	video.dispatchEvent(new Event("timeupdate"));
+	assert.equal(getDuration.mock.callCount(), 3);
 	assert.equal(player.children.length, 0);
 });
 

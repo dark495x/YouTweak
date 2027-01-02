@@ -52,21 +52,24 @@ body.yttweak-hide-ce_element {
 	transition: opacity 0.3s;
 	pointer-events: none;
 
+	.yttweak-player-progress-buffer {
+		position: absolute;
+		inset: 0;
+		background: rgba(white, 0.4);
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+
 	.yttweak-player-progress-percent {
-		--yttweak-progress-ratio: 0;
-		// Move the rounded edge without scaling it. Only the gradient changes length.
 		height: 100%;
 		overflow: hidden;
 		border-radius: 0 999px 999px 0;
-		transform: translateX(calc((var(--yttweak-progress-ratio) - 1) * 100%));
-		&::before {
-			content: "";
-			display: block;
+		transform: translateX(-100%);
+
+		> div {
 			height: 100%;
 			background: linear-gradient(to right, #f03 80%, #ff2791 100%);
 			transform-origin: right center;
-			transform: scaleX(var(--yttweak-progress-ratio));
-			transition: inherit;
 		}
 	}
 }
@@ -76,10 +79,6 @@ body.yttweak-player-progress-enable {
 		&:not(:has(.ytp-live)) {
 			.yttweak-player-progress {
 				opacity: 1 !important;
-			}
-
-			&.playing-mode .yttweak-progress-smooth {
-				transition: transform var(--yttweak-progress-interval) linear;
 			}
 		}
 	}
