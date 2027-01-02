@@ -17,10 +17,29 @@ export function validateScene(scene: Scene) {
 		)
 			throw Error("Invalid recording timeline");
 	}
-	const { setting, open, tab, panel, label } = scene.popup;
-	if (!panel || !tab || !label || (!setting && !(scene.backdrop && tab === "insights") && !(open && (scene.backdrop || scene.applied))))
+	const { setting, open, tab, panel, label, steps } = scene.popup;
+	if (
+		steps &&
+		((!scene.backdrop && !scene.applied) ||
+			setting ||
+			open ||
+			steps.length < 2 ||
+			steps.some(
+				(step) =>
+					!step.selector.trim() ||
+					!step.ready.trim() ||
+					(step.index !== undefined && (!Number.isInteger(step.index) || step.index < 0)),
+			))
+	)
+		throw Error("Invalid panel walkthrough");
+	if (
+		!panel ||
+		!tab ||
+		!label ||
+		(!setting && !steps && !(scene.backdrop && tab === "insights") && !(open && (scene.backdrop || scene.applied)))
+	)
 		throw Error("Missing popup control details");
-	if (scene.applied && (!open || Object.keys(scene.applied).some((key) => !Object.hasOwn(scene.page.settings ?? {}, key))))
+	if (scene.applied && ((!open && !steps) || Object.keys(scene.applied).some((key) => !Object.hasOwn(scene.page.settings ?? {}, key))))
 		throw Error("Dialog settings must have initial values");
 	if (open && (setting || !open.button?.trim() || !open.result?.trim()))
 		throw Error("A popup action requires a button and a result selector");

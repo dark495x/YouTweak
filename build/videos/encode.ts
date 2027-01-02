@@ -11,7 +11,11 @@ import { popupShots } from "./popup.ts";
 const run = promisify(execFile);
 
 export async function encode(dir: string, url: string, scene: Scene, footage: Footage, lang: Locale, mode: "web" | "master" | "preview") {
-	const live = scene.popup.tab === "insights" ? await (await import("./insights.ts")).readInsights(scene.id, lang) : undefined;
+	const live = scene.popup.steps
+		? await (await import("./walkthrough.ts")).walkthrough(scene, lang)
+		: scene.popup.tab === "insights"
+			? await (await import("./insights.ts")).readInsights(scene.id, lang)
+			: undefined;
 	const { box, shots } = live ?? (await popupShots(url, scene, lang));
 	const config = mode === "master" ? master : web;
 	const quiet = process.env.YTT_VIDEO_QUIET === "1";

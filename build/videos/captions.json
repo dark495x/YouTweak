@@ -401,5 +401,110 @@
 			"en-US": "Translate video summaries",
 			"ja-JP": "動画の概要を翻訳"
 		}
+	},
+	"subtitle-primary-style": {
+		"toggle": {
+			"zh-CN": "选择字幕预设，再调整字号、颜色、背景和描边",
+			"en-US": "Apply the saved subtitle style",
+			"ja-JP": "保存した字幕スタイルを適用"
+		}
+	},
+	"translate-subtitle-enable": {
+		"toggle": {
+			"zh-CN": "开启字幕翻译，同时显示英语原文和日语译文",
+			"en-US": "Show English captions with Japanese translations",
+			"ja-JP": "英語の字幕と日本語訳を同時に表示"
+		}
+	},
+	"player-button-display-native": {
+		"toggle": {
+			"zh-CN": "点击影院模式按钮，将它设为隐藏",
+			"en-US": "Click Theater mode to hide its button",
+			"ja-JP": "シアターモードのボタンを非表示にする"
+		}
+	},
+	"player-quality-auto-switch": {
+		"toggle": {
+			"zh-CN": "开启自动切换画质，优先播放 1080p",
+			"en-US": "Automatically switch to 1080p",
+			"ja-JP": "画質を自動で 1080p に切り替える"
+		}
+	},
+	"other-force-desktop": {
+		"toggle": {
+			"zh-CN": "用移动版链接打开 YouTube，自动跳转到桌面版",
+			"en-US": "Open mobile YouTube links in desktop view",
+			"ja-JP": "モバイル版のリンクを自動でパソコン版に切り替える"
+		}
+	},
+	"player-subtitle-save-status": {
+		"toggle": {
+			"zh-CN": "记住字幕开关，换个视频也自动开启字幕",
+			"en-US": "Keep captions on when switching videos",
+			"ja-JP": "次の動画でも字幕をオンにする"
+		}
+	},
+	"other-custom-css-inject": {
+		"toggle": {
+			"zh-CN": "开启自定义 CSS，让视频标题换个颜色",
+			"en-US": "Change the video title color with custom CSS",
+			"ja-JP": "カスタム CSS で動画タイトルの色を変更"
+		}
+	},
+	"general-about-info": {
+		"toggle": {
+			"zh-CN": "查看当前版本，再展开历史更新记录",
+			"en-US": "Read the changelog and browse older releases",
+			"ja-JP": "更新履歴と以前のバージョンを確認"
+		}
+	},
+	"general-language-switch": {
+		"toggle": {
+			"zh-CN": "切换设置面板的显示语言",
+			"en-US": "Switch the settings language",
+			"ja-JP": "設定画面の表示言語を変更"
+		}
+	},
+	"general-config-export": {
+		"toggle": {
+			"zh-CN": "导出设置，复制配置作为备份",
+			"en-US": "Copy your settings as a backup",
+			"ja-JP": "設定をエクスポートしてコピー"
+		}
+	},
+	"general-telemetry-sharing": {
+		"toggle": {
+			"zh-CN": "先预览共享内容，再决定是否参与",
+			"en-US": "Preview the data before sharing",
+			"ja-JP": "共有するデータを事前に確認"
+		}
+	},
+	"insights-lyrics-export": {
+		"toggle": {
+			"zh-CN": "在 YouTube Music 播放页切换双语歌词，复制原文和译文",
+			"en-US": "Copy bilingual lyrics",
+			"ja-JP": "対訳付きの歌詞をコピー"
+		}
+	},
+	"insights-language-versions-query": {
+		"toggle": {
+			"zh-CN": "对比不同语言版本的封面、标题和简介",
+			"en-US": "Compare localized titles and descriptions",
+			"ja-JP": "言語別のタイトルと説明を比較"
+		}
+	},
+	"other-experiments-flags": {
+		"toggle": {
+			"zh-CN": "对比当前页面和匿名访客的灰度开关",
+			"en-US": "Compare experiment flags with a signed-out visitor",
+			"ja-JP": "匿名の訪問者とテスト設定を比較"
+		}
+	},
+	"translate-settings-target-language": {
+		"toggle": {
+			"zh-CN": "已开启标题翻译，将翻译目标切换为日语",
+			"en-US": "With title translation enabled, switch the target to Japanese",
+			"ja-JP": "タイトル翻訳を有効にして翻訳先を日本語に変更"
+		}
 	}
 }

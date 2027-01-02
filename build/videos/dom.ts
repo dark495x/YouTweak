@@ -315,6 +315,27 @@ export async function prepareExample(id: string) {
 		scrollBy(0, comment.getBoundingClientRect().top - 280);
 	}
 }
+export async function musicWatch() {
+	const player = find("#movie_player") as HTMLElement & {
+		getPlayerResponse(): { videoDetails: { videoId: string; thumbnail: { thumbnails: { url: string }[] } } };
+	};
+	const details = player.getPlayerResponse().videoDetails;
+	if (details.videoId !== "dQw4w9WgXcQ") throw Error("Unexpected Music track");
+	const style = document.createElement("style");
+	style.textContent =
+		"ytmusic-settings-button,ytmusic-guide-section-renderer:not(:first-child),ytmusic-popup-container{visibility:hidden!important}ytmusic-guide-renderer{clip-path:inset(0 0 calc(100% - 210px) 0)}";
+	document.head.append(style);
+	const poster = new Image();
+	poster.src = details.thumbnail.thumbnails.at(-1)!.url;
+	await poster.decode();
+	poster.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:1000";
+	find("ytmusic-player").append(poster);
+	const tab = Array.from(document.querySelectorAll<HTMLElement>("#side-panel tp-yt-paper-tab")).find(
+		(el) => el.innerText.trim().toLowerCase() === "lyrics",
+	);
+	if (!tab) throw Error("Missing Music lyrics tab");
+	tab.click();
+}
 export function cleanWatch() {
 	for (const el of document.querySelectorAll<HTMLElement>(
 		"ytd-watch-flexy #related yt-lockup-view-model, ytd-compact-video-renderer,ytd-comment-thread-renderer",

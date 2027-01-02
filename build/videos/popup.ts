@@ -5,6 +5,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { build } from "vite";
 import { newPage } from "./chrome.ts";
 import { states, type Locale, type Scene } from "./config.ts";
+import defaults from "../../src/defaultConfig.ts";
 
 // Expose the in-memory demo store only in the temporary video build.
 export async function buildPopup(dir: string) {
@@ -61,15 +62,12 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 			"typeof globalThis.__videoStore==='function' && !!document.querySelector('[data-panel=\"" + panel + "\"]')",
 			"the demo store",
 		);
-		await page.evaluate(
-			"globalThis.__videoStore().$patch(" +
-				JSON.stringify(
-					scene.backdrop
-						? { ...scene.page.settings, "comment.targetLanguage": "ja", ...(setting && { [setting]: false }) }
-						: states(scene)[0].settings,
-				) +
-				");true",
-		);
+		const initial = scene.backdrop
+			? { ...scene.page.settings, "comment.targetLanguage": "ja", ...(setting && { [setting]: false }) }
+			: states(scene)[0].settings;
+		if (scene.id === "subtitle-primary-style")
+			initial["player.settings.subtitleAppearance"] = defaults["player.settings.subtitleAppearance"];
+		await page.evaluate("globalThis.__videoStore().$patch(" + JSON.stringify(initial) + ");true");
 		if (scene.popup.section) {
 			await page.until("document.querySelectorAll('.settings-tabs button').length>" + scene.popup.section, "settings tabs");
 			await page.evaluate("document.querySelectorAll('.settings-tabs button')[" + scene.popup.section + "].click()");
@@ -115,7 +113,7 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 			await page.until("document.querySelector(" + JSON.stringify(scene.popup.open.result) + ")?.offsetHeight>0", "opened " + label);
 			await page.pointer(1, 1);
 			await wait(680);
-			if (scene.applied) {
+			if (scene.applied && (scene.id === "other-filter-rules" || scene.id === "other-shortcuts-custom")) {
 				if (scene.id === "other-filter-rules") {
 					await page.evaluate(
 						`(()=>{const select=document.querySelector('dialog[open] select');select.value="comment";select.dispatchEvent(new Event('change'));})()`,
@@ -211,6 +209,56 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 			);
 		}
 		await shot("on");
+		if (scene.id === "subtitle-primary-style") {
+			const target = scene.page.settings!["player.settings.subtitleAppearance"]!;
+			box.styleSteps = [];
+			for (const [key, at, end] of [
+				["preset", 8.48, 8.48],
+				["scale", 9, 9.38],
+				["color", 9.88, 9.88],
+				["opacity", 10.43, 10.78],
+				["outline", 11.18, 11.48],
+			] as const) {
+				const el =
+					key === "preset"
+						? "document.querySelectorAll('.caption-swatch')[4]"
+						: key === "color"
+							? "document.querySelectorAll('.style-columns input[type=color]')[1]"
+							: `document.querySelector('input[type=range][aria-labelledby=subtitle-${key}]')`;
+				const [x, y, w, h, min, max, value] = await page.evaluate<number[]>(
+					`(()=>{const e=${el};const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height,+e.min,+e.max,+e.value]})()`,
+				);
+				const dest = key === "preset" ? 0 : target[key]!;
+				const pos = (v: number) => x + 8 + ((w - 16) * (v - min)) / (max - min);
+				const range = typeof dest === "number" && key !== "preset";
+				const frames = range ? Math.min(18, Math.abs(dest - value)) : 1;
+				const step = box.styleSteps.length;
+				box.styleSteps.push({
+					at,
+					end,
+					bounds: [x, y, w, h],
+					from: range ? pos(value) : x + w / 2,
+					to: range ? pos(dest) : x + w / 2,
+					frames,
+				});
+				for (let i = 1; i <= frames; i++) {
+					const next = range ? Math.round(value + ((dest - value) * i) / frames) : dest;
+					await page.evaluate(
+						key === "preset"
+							? el + ".click()"
+							: `(()=>{const e=${el};e.value=${JSON.stringify(next)};e.dispatchEvent(new Event("input",{bubbles:true}));if(${i === frames})e.dispatchEvent(new Event("change",{bubbles:true}))})()`,
+					);
+					await wait(i === 1 ? 220 : 40);
+					shots["pc-style-" + step + "-" + i] = await page.shot();
+				}
+			}
+			if (
+				!(await page.evaluate(
+					`Object.entries(${JSON.stringify(target)}).every(([k,v])=>globalThis.__videoStore()["player.settings.subtitleAppearance"][k]===v)`,
+				))
+			)
+				throw Error("Subtitle preview does not match captured playback");
+		}
 		if (scene.slider) {
 			const [rx, ry, rw, rh] = box.range!;
 			const sy = ry + rh / 2;

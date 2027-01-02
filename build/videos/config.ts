@@ -50,6 +50,7 @@ export type Scene = {
 		settings?: Partial<Config>;
 	};
 	popup: {
+		steps?: { selector: string; value?: string; ready: string; index?: number; text?: string }[];
 		section?: number;
 		open?: { button: string; result: string };
 		tab: string;
@@ -69,6 +70,7 @@ export type Focus =
 export type Shot = { samples?: number[]; name: string; marks: Rect[]; kind: Focus["kind"]; clip?: "mp4" | "webm" };
 export type Footage = { id: string; width: number; height: number; shots: Shot[] };
 export type Popup = {
+	walkthrough?: Rect[];
 	width: number;
 	height: number;
 	lang: Locale;
@@ -83,6 +85,7 @@ export type Popup = {
 	detail?: Rect;
 	scroll?: { area: Rect; offsets: number[] };
 	exportSteps?: Rect[];
+	styleSteps?: { at: number; end: number; bounds: Rect; from: number; to: number; frames: number }[];
 	preference?: Rect;
 	row: Rect;
 	preview: Rect[][];

@@ -30,7 +30,7 @@ async function patch(page: Page, values: object) {
 	if (!ok) throw Error("The test extension did not confirm the settings update");
 }
 
-async function framePage(page: Page, scene: Scene) {
+async function framePage(page: Page, scene: Scene, index: number) {
 	const url = new URL("https://www.youtube.com/");
 	if (scene.page.watch) {
 		url.pathname = "/watch";
@@ -44,6 +44,16 @@ async function framePage(page: Page, scene: Scene) {
 		url.searchParams.set("search_query", scene.page.search);
 	}
 	url.searchParams.set("hl", "en");
+	if (scene.id === "other-force-desktop") {
+		url.hostname = "m.youtube.com";
+		url.searchParams.set("app", "m");
+		url.searchParams.set("persist_app", "0");
+		await page.send("Network.setUserAgentOverride", {
+			userAgent:
+				"Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+			acceptLanguage: "en-US,en;q=0.9",
+		});
+	}
 	if (scene.id === "other-rollback-description") {
 		await page.send("Page.enable");
 		// Enable YouTube's native side rail only in this capture tab.
@@ -108,7 +118,15 @@ async function framePage(page: Page, scene: Scene) {
 			await wait(1150);
 		}
 	}
-	if (!scene.page.watch)
+	if (scene.id === "other-force-desktop") {
+		await page.until(
+			index
+				? "location.hostname==='www.youtube.com' && new URL(location.href).searchParams.get('app')==='desktop' && !!document.querySelector('ytd-video-renderer')"
+				: "!!document.querySelector('ytm-video-with-context-renderer')",
+			"mobile link destination",
+		);
+		await wait(1800);
+	} else if (!scene.page.watch)
 		await page.until(
 			scene.page.search
 				? "document.querySelector('ytd-search ytd-video-renderer')?.offsetHeight>0"
@@ -122,11 +140,26 @@ async function framePage(page: Page, scene: Scene) {
 	await page.dom("preparePage", scene.page, await readFile(new URL("./capture.css", import.meta.url), "utf8"));
 	await page.evaluate("document.fonts.ready.then(()=>true)");
 	await wait(700);
-	if (scene.id === "player-function-buttons-subtitle-panel") {
+	if (scene.id === "player-subtitle-save-status" && index) {
+		await page.until(
+			"document.querySelector('#movie_player').isSubtitlesOn() && document.querySelector('.ytp-caption-segment')?.innerText.trim()",
+			"remembered captions",
+		);
+		await wait(1800);
+	} else if (
+		scene.id === "player-function-buttons-subtitle-panel" ||
+		scene.id === "subtitle-primary-style" ||
+		scene.id === "translate-subtitle-enable" ||
+		scene.id === "player-subtitle-save-status"
+	) {
 		await page.dom("englishCaptions", coreMessages(english));
 		await page.evaluate("document.querySelector('#movie_player').loadModule('captions')");
 		await wait(700);
 		await page.evaluate("document.querySelector('#movie_player').setOption('captions','track',{languageCode:'en'})");
+		if (scene.id !== "player-function-buttons-subtitle-panel") {
+			await page.until("document.querySelector('.ytp-caption-segment')?.innerText.trim()", "English captions");
+			await wait(3500);
+		}
 	}
 	if (scene.id === "other-rollback-description" && (await page.evaluate("!!document.querySelector('ytd-watch-flexy[theater]')"))) {
 		await page.evaluate("window.restoreTheater=true;document.querySelector('.ytp-size-button').click()");
@@ -237,6 +270,10 @@ export async function capture(scene: Scene) {
 		await manager.open(extension, 800, 600);
 		await manager.until("!!chrome.storage?.sync", "the YouTweak test extension");
 		const original = await settings(manager, keys);
+		const readCaptionStatus =
+			"chrome.runtime.sendMessage({type:'memoryRequest',request:{action:'get',area:'sync',channelId:'',key:'c'},incognito:false}).then(r=>{if(!r?.ok)throw Error('Cannot read caption memory');return r.value??null})";
+		const rememberCaptions = scene.id === "player-subtitle-save-status";
+		const originalStatus = rememberCaptions ? await manager.evaluate<string | null>(readCaptionStatus) : null;
 		const saved = Object.fromEntries(keys.map((k) => [k, original[k] ?? defaults[k]]));
 		const touched = new Set<string>();
 		const footage: Footage = { id: scene.id, width: style.width, height: style.height, shots: [] };
@@ -250,9 +287,25 @@ export async function capture(scene: Scene) {
 				);
 				for (const k of Object.keys(delta)) touched.add(k);
 				await patch(manager, delta);
+				if (rememberCaptions && index) {
+					await wait(600);
+					const [x, y] = await page.evaluate<number[]>(
+						"(()=>{const b=document.querySelector('.ytp-subtitles-button').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()",
+					);
+					for (const status of ["0", "1"]) {
+						await page.pointer(x, y);
+						await page.pointer(x, y, "down");
+						await page.pointer(x, y, "up");
+						await manager.until(readCaptionStatus + ".then(value=>value==='" + status + "')", "caption memory " + status);
+					}
+				}
 				if (index === 0 || scene.page.reload) {
 					if (index) await page.open("about:blank#reset", 1920, 1080);
-					y = await framePage(page, scene);
+					y = await framePage(
+						page,
+						rememberCaptions && index ? { ...scene, page: { ...scene.page, watch: "jNQXAC9IVRw", time: 7 } } : scene,
+						index,
+					);
 				} else {
 					await wait(550);
 					await page.evaluate("scrollTo(0," + y + ")");
@@ -327,6 +380,27 @@ export async function capture(scene: Scene) {
 						await wait(650);
 					}
 				}
+				if (scene.id === "player-quality-auto-switch") {
+					if (!index) await page.evaluate("document.querySelector('#movie_player').setPlaybackQualityRange('large')");
+					await page.until(
+						`document.querySelector('#movie_player').getPlaybackQuality()==='${index ? "hd1080" : "large"}'`,
+						"playback quality",
+					);
+					await page.evaluate("document.querySelector('.ytp-settings-button[aria-expanded=false]')?.click()");
+					await page.until(
+						`Array.from(document.querySelectorAll('.ytp-settings-menu .ytp-menuitem')).some(row=>{
+						if(!row.innerText.includes('Quality')||!row.innerText.includes('${index ? "1080" : "480"}'))return false;
+						row.setAttribute('data-record-quality','');return true;
+					})`,
+						"quality menu",
+					);
+					await wait(500);
+				}
+				if (scene.id === "subtitle-primary-style" || scene.id === "translate-subtitle-enable")
+					await page.until(
+						"!document.querySelector('#movie_player').innerText.includes('for settings')",
+						"caption notice to fade",
+					);
 				const marks = await page.dom("inspectPage", focus);
 				await writeFile(join(dir, name + ".png"), await page.shot());
 				footage.shots.push({ name, marks, kind: focus.kind });
@@ -360,6 +434,15 @@ export async function capture(scene: Scene) {
 			await page.close().catch((e) => console.warn("Could not close the capture tab", e));
 			const restore = Object.fromEntries([...touched].map((k) => [k, saved[k]]));
 			await patch(manager, restore);
+			if (rememberCaptions) {
+				const changes = [{ channelId: "", key: "c", value: originalStatus ?? undefined }];
+				const ok = await manager.evaluate(
+					"chrome.runtime.sendMessage({type:'memoryRequest',request:{action:'set',area:'sync',changes:" +
+						JSON.stringify(changes) +
+						"},incognito:false}).then(r=>r?.ok)",
+				);
+				if (!ok || (await manager.evaluate(readCaptionStatus)) !== originalStatus) throw Error("Could not restore caption memory");
+			}
 			const check = await settings(manager, keys);
 			if ([...touched].some((k) => !isDeepStrictEqual(check[k] ?? defaults[k as keyof Config], saved[k])))
 				throw Error("Could not restore all test extension settings. Check " + [...touched].join(", "));

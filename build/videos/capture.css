@@ -14,6 +14,7 @@ ytd-comment-simplebox-renderer yt-img-shadow {
 	background: #8896b6;
 	border-radius: 50%;
 }
+ytm-pivot-bar-renderer img,
 .yttweak-shortcut-osd,
 .video-hidden {
 	display: none !important;

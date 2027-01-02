@@ -143,6 +143,7 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.fillStyle = "#fff";
 		gx.fillRect(border, border, widthInner, heightInner);
 		const beginning = view.name === "before";
+		const address = scene.id === "other-force-desktop";
 		const result = view.name === "result";
 		const snapshot = result && scene.action?.kind === "screenshot";
 		const button = scene.action && !beginning ? footage.shots[1].marks[0] : undefined;
@@ -157,8 +158,9 @@ export function create({ box, scene, style, footage }: Video) {
 		// Crop the scrollbar and zoom toward small targets such as translated titles.
 		const pageWidth = footage.width - 16;
 		const [x, y, w, h] = button ?? view.marks[0];
-		const zoom =
-			scene.id === "player-volume-booster-gain" && !beginning
+		const zoom = address
+			? 1
+			: scene.id === "player-volume-booster-gain" && !beginning
 				? 1 + 1.08 * windowed(t, 13.34, 14.28, 17.49, 17.97)
 				: view.kind === "box"
 					? 1 + (Math.max(1, Math.min(1.86, 1490 / w, 940 / h)) - 1) * active
@@ -172,15 +174,43 @@ export function create({ box, scene, style, footage }: Video) {
 			Math.min(widthInner / 2 - mix(x + w / 2, left + mw / 2, pan) * scale, 0),
 		);
 		const dy = Math.max(heightInner - footage.height * scale, Math.min(heightInner / 2 - mix(y + h / 2, top + mh / 2, pan) * scale, 0));
+		const musicWatch = scene.id === "insights-lyrics-export";
 		gx.setTransform(
 			scale,
 			0,
 			0,
-			scale,
+			musicWatch ? heightInner / footage.height : scale,
 			border + (pageWidth * scale < widthInner ? (widthInner - pageWidth * scale) / 2 : dx),
-			border + dy,
+			border + (musicWatch ? 0 : dy),
 		);
-		gx.drawImage(shots[snapshot ? "after" : view.name], 0, 0, pageWidth, footage.height, 0, 0, pageWidth, footage.height);
+		if (address) {
+			const progress = curves(t, 13.35, 15.18);
+			const desktop = !beginning && progress >= 0.65;
+			gx.drawImage(shots[desktop ? "after" : "before"], 0, 0, pageWidth, footage.height, 0, 98, pageWidth, footage.height);
+			gx.fillStyle = "#edf1f7";
+			gx.fillRect(0, 0, pageWidth, 98);
+			gx.fillStyle = "#fff";
+			rounded(180, 14, pageWidth - 260, 68, 34);
+			gx.fill();
+			text("←", 50, 48, 40, 500, "#42506a", "center");
+			text("↻", 124, 48, 41, 500, "#42506a", "center");
+			text("⋮", pageWidth - 40, 49, 40, 600, "#42506a", "center");
+			const domain = desktop ? "www.youtube.com" : "m.youtube.com";
+			text("https://", 212, 49, 33, 500, "#69778d");
+			const start = 212 + gx.measureText("https://").width;
+			gx.font = '700 33px "HarmonyOS Sans SC","Microsoft YaHei UI",sans-serif';
+			const size = gx.measureText(domain).width;
+			gx.fillStyle = desktop ? "#cdf3e6" : "#eee1ff";
+			rounded(start - 2, 24, size + 6, 50, 10);
+			gx.fill();
+			text(domain, start, 49, 33, 700, desktop ? "#087052" : "#7427bd");
+			text("/results?" + new URLSearchParams({ search_query: scene.page.search! }), start + 5 + size, 49, 33, 500, "#596780");
+			if (!beginning)
+				layer(windowed(t, 13.3, 13.5, 15.21, 15.58), () => {
+					gx.fillStyle = "#8c43ea";
+					gx.fillRect(0, 93, pageWidth * progress, 5);
+				});
+		} else gx.drawImage(shots[snapshot ? "after" : view.name], 0, 0, pageWidth, footage.height, 0, 0, pageWidth, footage.height);
 		if (snapshot) {
 			const amount = rise(t, 15.2, 15.65);
 			layer(amount, () => {
@@ -201,9 +231,9 @@ export function create({ box, scene, style, footage }: Video) {
 			});
 		}
 		if (scene.recording && !beginning && w < 120 && h < 120) highlight(view.marks[0], windowed(t, 13.34, 13.55, 13.92, 14.11), 10, 6);
-		if (view.kind === "count") {
+		if (!address && view.kind === "count") {
 			if (beginning || view.name === "after") dots(t, view);
-		} else {
+		} else if (!address) {
 			if ((beginning || scene.highlightAfter !== false) && (!wide || !result))
 				for (const mark of view.marks) highlight(mark, result ? windowed(t, 15.35, 15.68, 17.53, 17.94) : active, 12, 7);
 			if (button) {
@@ -296,11 +326,13 @@ export function create({ box, scene, style, footage }: Video) {
 	if (scene.action) clicks.push(15.2);
 	if (box.platform) clicks.push(9.4);
 	if (scene.slider) clicks.push(10.08, 10.84);
+	if (box.styleSteps) clicks.push(...box.styleSteps.map((step) => step.at));
+	if (box.walkthrough) clicks.splice(0, clicks.length, ...box.walkthrough.map((_, i) => 5.25 + (i * 5) / (box.walkthrough!.length - 1)));
 	function pointer(t: number, point: number[], scale: number) {
 		const [x, y] = point;
 		let size = 1;
 		for (const at of clicks) {
-			const dt = t - at;
+			const dt = (t - at) * (box.styleSteps && at > 8 ? 4 : 1);
 			if (dt < -0.09 || dt > 0.48) continue;
 			const f = clamp(dt / 0.45);
 			if (f > 0) {
@@ -332,8 +364,46 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.restore();
 	}
 	function popup(t: number) {
-		const zoom =
-			box.platform || !scene.popup.setting
+		if (box.walkthrough) {
+			gx.save();
+			gx.clearRect(0, 0, ww, hh);
+			rounded(0, 0, ww, hh, 16);
+			gx.clip();
+			const scale = ww / box.width;
+			gx.scale(scale, scale);
+			const frame = clicks.filter((at) => t >= at).length;
+			if (scene.id === "insights-language-versions-query") {
+				const [x, y, , h] = box.walkthrough.at(-2)!;
+				const [lastX, , lastWidth] = box.walkthrough.at(-1)!;
+				const right = lastX + lastWidth;
+				const zoom = mix(1, Math.min(1.8, box.width / (right - x + 22)), curves(t, 10.65, 11.24));
+				gx.scale(zoom, zoom);
+				gx.translate(
+					-Math.max(0, Math.min(box.width - box.width / zoom, (x + right) / 2 - box.width / zoom / 2)),
+					-Math.max(0, Math.min(box.height - box.height / zoom, y + h / 2 - box.height / zoom / 2)),
+				);
+			}
+			gx.drawImage(shots["pc-step-" + frame], 0, 0, box.width, box.height);
+			let px = box.width * 0.6,
+				py = box.height * 0.55;
+			for (const [i, bounds] of box.walkthrough.entries()) {
+				const [x, y, w, h] = bounds,
+					at = clicks[i];
+				// Keep cursor travel independent of how long a result stays on screen.
+				const unitsPerSecond = (scene.id === "insights-lyrics-export" ? 11 : scene.backdrop ? 9.69 : 19.24) / scene.duration;
+				const travel = Math.min(0.45, 0.2 + Math.hypot(x + w / 2 - px, y + h / 2 - py) / 1600);
+				const progress = curves(t, at - (travel + 0.09) * unitsPerSecond, at - 0.09 * unitsPerSecond);
+				px = mix(px, x + w / 2, progress);
+				py = mix(py, y + h / 2, progress);
+				highlight(bounds, windowed(t, at - 0.51 * unitsPerSecond, at - 0.3 * unitsPerSecond, at - 0.09 * unitsPerSecond, at), 7, 2);
+			}
+			layer(windowed(t, 3.48, 3.9, 10.38, 10.67), () => pointer(t, [px, py], scale));
+			gx.restore();
+			return;
+		}
+		const zoom = box.styleSteps
+			? 0.44 * windowed(t, 5.8, 6.82, 11.84, 12.65)
+			: box.platform || !scene.popup.setting
 				? 0
 				: scene.backdrop
 					? windowed(t, 5.8, 6.82, 8.75, 9.48)
@@ -342,7 +412,9 @@ export function create({ box, scene, style, footage }: Video) {
 		const store = windowed(t, 11.18, 11.44, 12.3, 12.69);
 		const span = box.width - 172 * zoom,
 			scale = ww / span;
-		const top = Math.max(0, Math.min(by - 8, Math.max(84, by + bh + 8 - ((box.width - 172) * 9) / 16))) * zoom,
+		const top = box.styleSteps
+				? 94 * zoom
+				: Math.max(0, Math.min(by - 8, Math.max(84, by + bh + 8 - ((box.width - 172) * 9) / 16))) * zoom,
 			left = 172 * zoom;
 		gx.save();
 		gx.clearRect(0, 0, ww, hh);
@@ -367,6 +439,9 @@ export function create({ box, scene, style, footage }: Video) {
 		if (box.detail && t >= 4.99 && t < 7.82) name = "list";
 		if (shots["pc-record"] && t >= 7.82) name = t < 8.55 ? "record" : t < 9.25 ? "key" : t < 10.6 ? "on" : "end";
 		if (box.exportSteps && t >= 9.2) name = t < 10.55 ? "txt" : "copied";
+		box.styleSteps?.forEach(({ at, end, frames }, i) => {
+			if (t >= at) name = "style-" + i + "-" + Math.max(1, Math.round(frames * (at === end ? 1 : curves(t, at, end))));
+		});
 		gx.drawImage(shots["pc-" + name], 0, 0, box.width, box.height);
 		if (box.scroll && name === "end") {
 			const {
@@ -486,6 +561,15 @@ export function create({ box, scene, style, footage }: Video) {
 			const [x, y, w, h] = box.detail;
 			focused.push([box.detail, windowed(t, 6.3, 6.66, 7.55, 7.82), 6, 0]);
 			keys.push([6.55, menuX, menuY], [7.53, x + Math.min(70, w / 2), y + h / 2], [8.5, x + Math.min(70, w / 2), y + h / 2]);
+		} else if (box.styleSteps) {
+			keys.push([6.68, menuX, menuY], [7.59, buttonX, buttonY], [8.14, buttonX, buttonY]);
+			for (const { at, end, bounds, from, to } of box.styleSteps) {
+				const [, y, , height] = bounds;
+				keys.push([at - 0.06, from, y + height / 2], [at, from, y + height / 2]);
+				if (end > at) keys.push([end, to, y + height / 2]);
+				keys.push([end + 0.13, to, y + height / 2]);
+				highlight(bounds, windowed(t, at - 0.16, at - 0.04, end + 0.09, end + 0.2), 6, 3);
+			}
 		} else if (navigationOnly) {
 			keys.push([5.87, 12, menuY + 48]);
 		} else {
@@ -509,7 +593,11 @@ export function create({ box, scene, style, footage }: Video) {
 				[until, x2, y2] = keys[j];
 			if (t < at) break;
 			const k = curves(t, at, until);
-			const bend = j >= 10 && j <= 14 ? 0 : Math.min(Math.hypot(x2 - x1, y2 - y1) * 0.1, 22) * Math.sin(Math.PI * k);
+			const bend = box.styleSteps
+				? 0
+				: j >= 10 && j <= 14
+					? 0
+					: Math.min(Math.hypot(x2 - x1, y2 - y1) * 0.1, 22) * Math.sin(Math.PI * k);
 			cur = [mix(x1, x2, k), mix(y1, y2, k) - bend];
 		}
 		if (close > 0) {
@@ -564,90 +652,108 @@ export function create({ box, scene, style, footage }: Video) {
 		gx.restore();
 	}
 	// Both ten-second timelines share the same camera, cursor and click keyframes.
-	const cuts = box.preference
-		? [
-				[0, 0],
-				[1.45, 2.76],
-				[1.85, 3.2],
-				[3.6, 4.3],
-				[4.85, 6.18],
-				[6.24, 9.03],
-				[7.32, 13.34],
-				[10, 18],
-			]
-		: scene.id === "other-shortcuts-custom"
+	const cuts =
+		box.walkthrough && !scene.backdrop
 			? [
 					[0, 0],
-					[2.05, 2.76],
-					[4.1, 7.82],
-					[6.65, 10.65],
-					[7.32, 13.34],
+					[1.8, 2.76],
+					[7.3, 13.34],
 					[10, 18],
 				]
-			: scene.applied
+			: box.styleSteps
 				? [
 						[0, 0],
-						[1.5, 2.76],
-						[3.3, 6.18],
-						[4.7, 7.82],
-						[6.3, 9.29],
-						[7.32, 13.34],
+						[1, 2.76],
+						[2.1, 6.18],
+						[3.1, 8.1],
+						[8, 11.7],
+						[8.6, 13.34],
 						[10, 18],
 					]
-				: scene.action
-					? box.platform
+				: box.preference
+					? [
+							[0, 0],
+							[1.45, 2.76],
+							[1.85, 3.2],
+							[3.6, 4.3],
+							[4.85, 6.18],
+							[6.24, 9.03],
+							[7.32, 13.34],
+							[10, 18],
+						]
+					: scene.id === "other-shortcuts-custom"
 						? [
 								[0, 0],
-								[1.25, 2.76],
-								[3.7, 7.82],
-								[4.63, 9.4],
-								[5.15, 10.44],
-								[6.05, 13.34],
-								[7.55, 15.2],
+								[2.05, 2.76],
+								[4.1, 7.82],
+								[6.65, 10.65],
+								[7.32, 13.34],
 								[10, 18],
 							]
-						: [
-								[0, 0],
-								[1.4, 2.76],
-								[3.24, 6.18],
-								[4.95, 9.03],
-								[5.95, 13.34],
-								[7.55, 15.2],
-								[10, 18],
-							]
-					: box.platform
-						? [
-								[0, 0],
-								[1.8, 2.76],
-								[4.62, 7.82],
-								[5.96, 9.4],
-								[6.6, 10.44],
-								[7.8, 13.34],
-								[10, 18],
-							]
-						: scene.slider
+						: scene.applied
 							? [
 									[0, 0],
-									[1.28, 2.76],
-									[3.38, 6.18],
-									[5, 9.03],
-									[5.68, 10.03],
-									[5.88, 10.13],
-									[6.26, 10.54],
-									[6.68, 10.88],
-									[7.06, 11.29],
-									[7.39, 11.61],
-									[8.18, 13.34],
-									[10, 18],
-								]
-							: [
-									[0, 0],
-									[2.05, 2.76],
-									[4.16, 6.18],
-									[6.45, 9.03],
+									[1.5, 2.76],
+									[3.3, 6.18],
+									[4.7, 7.82],
+									[6.3, 9.29],
 									[7.32, 13.34],
 									[10, 18],
-								];
+								]
+							: scene.action
+								? box.platform
+									? [
+											[0, 0],
+											[1.25, 2.76],
+											[3.7, 7.82],
+											[4.63, 9.4],
+											[5.15, 10.44],
+											[6.05, 13.34],
+											[7.55, 15.2],
+											[10, 18],
+										]
+									: [
+											[0, 0],
+											[1.4, 2.76],
+											[3.24, 6.18],
+											[4.95, 9.03],
+											[5.95, 13.34],
+											[7.55, 15.2],
+											[10, 18],
+										]
+								: box.platform
+									? [
+											[0, 0],
+											[1.8, 2.76],
+											[4.62, 7.82],
+											[5.96, 9.4],
+											[6.6, 10.44],
+											[7.8, 13.34],
+											[10, 18],
+										]
+									: scene.slider
+										? [
+												[0, 0],
+												[1.28, 2.76],
+												[3.38, 6.18],
+												[5, 9.03],
+												[5.68, 10.03],
+												[5.88, 10.13],
+												[6.26, 10.54],
+												[6.68, 10.88],
+												[7.06, 11.29],
+												[7.39, 11.61],
+												[8.18, 13.34],
+												[10, 18],
+											]
+										: [
+												[0, 0],
+												[2.05, 2.76],
+												[4.16, 6.18],
+												[6.45, 9.03],
+												[7.32, 13.34],
+												[10, 18],
+											];
 	async function render(time: number) {
 		const recording = scene.recording;
 		const exit = scene.duration - (recording?.after ?? 0);
@@ -662,7 +768,12 @@ export function create({ box, scene, style, footage }: Video) {
 		while (i < cuts.length - 1 && seconds > cuts[i][0]) i++;
 		const [a, start] = cuts[i - 1],
 			[b, end] = cuts[i];
-		const t = scene.backdrop ? mix(2.76, 12.45, seconds / 10) : mix(start, end, clamp((seconds - a) / (b - a)));
+		const t =
+			scene.id === "insights-lyrics-export"
+				? mix(1.45, 12.45, seconds / 10)
+				: scene.backdrop
+					? mix(2.76, 12.45, seconds / 10)
+					: mix(start, end, clamp((seconds - a) / (b - a)));
 		const view =
 			footage.shots[
 				scene.action && t >= 15.2 ? 2 : scene.backdrop || t < 7.85 ? 0 : !scene.slider || t < 10.55 ? 1 : t < 11.3 ? 2 : 3
@@ -721,7 +832,9 @@ export function create({ box, scene, style, footage }: Video) {
 			const motion = 1 - rise(t, 2.76, 3.32) + curves(t, 12.78, 13.31);
 			const scale = 1 - 0.075 * motion;
 			layer(f, () => {
-				gx.translate(ww / 2, hh / 2 + motion * 14);
+				const music = scene.id === "insights-lyrics-export";
+				gx.translate(ww * (music ? 0.642 : 0.5), hh / 2 + motion * 14);
+				if (music) gx.scale(0.82, 0.82);
 				gx.scale(scale, scale);
 				gx.shadowColor = "rgba(0,0,0,.52)";
 				gx.shadowOffsetY = 18;
@@ -739,13 +852,18 @@ export function create({ box, scene, style, footage }: Video) {
 		grid.height = 1215;
 		const g = grid.getContext("2d")!;
 		g.imageSmoothingQuality = "high";
-		const times = scene.recording
-			? [1.2, 3.45, 5.03, 6.75, 8.23, 9.62]
-			: scene.action
-				? [0.75, 2.45, 4.3, 6.8, 7.9, 9.45]
-				: scene.slider
-					? [0.91, 2.61, 4.14, 6.18, 7.08, 9.3]
-					: [1.2, 3.1, 4.91, 5.95, 7, 8.92];
+		const times =
+			scene.id === "insights-language-versions-query"
+				? [1.1, 3.6, 5.65, 6.9, 8.15, 9.55]
+				: box.styleSteps
+					? [0.65, 3.7, 5.3, 6.86, 7.85, 9.5]
+					: scene.recording
+						? [1.2, 3.45, 5.03, 6.75, 8.23, 9.62]
+						: scene.action
+							? [0.75, 2.45, 4.3, 6.8, 7.9, 9.45]
+							: scene.slider
+								? [0.91, 2.61, 4.14, 6.18, 7.08, 9.3]
+								: [1.2, 3.1, 4.91, 5.95, 7, 8.92];
 		for (const [i, when] of times.entries()) {
 			await render((when * scene.duration) / 10);
 			g.drawImage(screen, (i % 2) * 720, Math.floor(i / 2) * 405, 720, 405);

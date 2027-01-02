@@ -55,6 +55,8 @@ async function main() {
 		return;
 	}
 	if (values.capture) {
+		if (scenes[0].popup.steps && scenes[0].backdrop)
+			throw Error("Panel steps are captured during rendering. Use --preview with --lang to check them.");
 		if (scenes[0].popup.tab === "insights") {
 			const { captureInsights } = await import("./insights.ts");
 			await captureInsights(scenes);

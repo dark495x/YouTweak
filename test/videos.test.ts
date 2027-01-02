@@ -11,6 +11,7 @@ import translation from "../build/videos/scenes/translate-global-video-list-titl
 import rotate from "../build/videos/scenes/player-function-buttons-rotate.ts";
 import info from "../build/videos/scenes/insights-info-view.ts";
 import filters from "../build/videos/scenes/other-filter-rules.ts";
+import backup from "../build/videos/scenes/general-config-export.ts";
 import defaults from "../src/defaultConfig.ts";
 
 test("each scene maps to a real setting and has all three translations", async () => {
@@ -33,6 +34,13 @@ test("each scene maps to a real setting and has all three translations", async (
 				assert.equal(typeof path.split(".").reduce((value, key) => value?.[key], dict), "string", scene.id + " " + path);
 			}
 	}
+});
+
+test("panel walkthroughs require a sequence of verified controls and an existing backdrop", () => {
+	const first = backup.popup.steps[0];
+	for (const steps of [[first], [first, { ...first, ready: "" }], [first, { ...first, index: -1 }]])
+		assert.throws(() => validateScene({ ...backup, popup: { ...backup.popup, steps } }), /Invalid panel walkthrough/);
+	assert.throws(() => validateScene({ ...rotate, popup: backup.popup }), /Invalid panel walkthrough/);
 });
 
 test("player button demos require a post-click result in addition to the enabled control", () => {

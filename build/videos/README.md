@@ -70,6 +70,14 @@ Keep unpublished scenes local until the corresponding media is available. Check 
 
 ## Add a scene
 
+For a sequence of actions inside the extension, use `backdrop` and `popup.steps` as in [configuration export](scenes/general-config-export.ts). The renderer captures these steps directly from the test popup on port 9336. Run `npm run video -- general-config-export --lang zh-CN --preview` to inspect the sequence. Skip the separate capture command for these scenes.
+
+For a walkthrough that changes the watch page, replace `backdrop` with `before`, `after` and `applied`. Capture the watch page first and then render the popup steps, as in [translation preferences](scenes/translate-settings-target-language.ts).
+
+Each step identifies a visible, enabled control by CSS selector. Use `index` for a zero-based match or `text` to filter by visible text. A `value` selects a native menu option. The recording draws the option list from the live control because browser screenshots omit native menus. The `ready` expression must confirm the action succeeded before recording the next frame.
+
+The recording tab uses isolated settings and a clipboard stub. The lyrics walkthrough connects the extension to the YouTube Music watch tab, blocks media playback and displays the track's thumbnail. Set the test browser translation target to Japanese before recording. Set `page.watch` when another panel needs data from a live YouTube video.
+
 1. Copy [Hide Shorts](scenes/other-shorts-home-search.ts) for a toggle, [Translate video list titles](scenes/translate-global-video-list-title.ts) for a translation example, or [Videos per row](scenes/other-home-video-per-row.ts) for a three-step column slider. The CLI discovers scene files automatically.
 2. Set `id` and `duration` (1 to 60 whole seconds). Use `page.search` for search results or omit it for Home. Set `page.scrollTo` for the opening position and `page.settings` for additional initial values.
 3. Set `popup.tab` and `popup.panel` to the demo navigation keys, `popup.setting` to the boolean setting, and `popup.label` to its translation key. Add the localized toggle and optional drag captions to [captions.json](captions.json) under the scene ID. Slider scenes also specify the numeric setting, three consecutive values, and a selector for the preview tiles. The script verifies the live preview before each release.
