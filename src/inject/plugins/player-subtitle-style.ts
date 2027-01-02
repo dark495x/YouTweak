@@ -2,7 +2,7 @@ import { subtitleStyle } from "../../util/subtitleStyle";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
 import { site } from "../shared/site";
-import { secondaryLineCount, hasAuthoredLayout } from "../util/captionTranslation";
+import { captionLayout, secondaryLineCount, hasAuthoredLayout } from "../util/captionTranslation";
 import type { Plugin } from "../types";
 
 // Dragging and player preferences change inline styles, not the structure of a text cue.
@@ -24,7 +24,7 @@ let cleanup: (() => void) | undefined;
 function attach() {
 	cleanup?.();
 	const player = videoPlayer.player;
-	if (!player || !config.get("player.settings.subtitleStyle")) return;
+	if (!player || !config.get("player.settings.subtitleStyle") || hasAuthoredLayout()) return;
 	const vars: Record<string, string> = subtitleStyle(config.get("player.settings.subtitleAppearance"));
 	const secondary = config.get("player.settings.secondaryAppearance");
 	if (secondary !== "inherit") {
@@ -36,9 +36,8 @@ function attach() {
 	const update = () => {
 		if (!container) return;
 		// YouTube shows a separate language notice alongside the first cue after switching tracks.
-		const authored = hasAuthoredLayout();
 		for (const box of Array.from(container.children)) {
-			const plain = !authored && plainCaption(box);
+			const plain = plainCaption(box);
 			box.toggleAttribute("data-yttweak-plain", plain);
 			if (!plain || secondary === "inherit") {
 				box.querySelectorAll("[data-yttweak-secondary]").forEach((line) => line.removeAttribute("data-yttweak-secondary"));
@@ -88,6 +87,7 @@ function attach() {
 export default {
 	"player.settings.subtitleStyle": {
 		initPlayer(signal) {
+			captionLayout.addEventListener("change", attach, { signal });
 			attach();
 			signal.addEventListener("abort", () => cleanup?.(), { once: true });
 		},

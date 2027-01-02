@@ -51,11 +51,18 @@ export function rankedCaptions<T extends CaptionChoice>(tracks: T[], current: T,
 let videoId = "";
 let boundaries = new Map<string, number>();
 let authoredVideo = "";
+export const captionLayout = new EventTarget();
+
+function setAuthoredVideo(id: string) {
+	if (authoredVideo === id) return;
+	authoredVideo = id;
+	captionLayout.dispatchEvent(new Event("change"));
+}
 
 // Use the final cue data to distinguish authored effects from the viewer's own styling.
 export function rememberCaptionLayout(url: URL, data: Json3) {
 	const id = url.searchParams.get("v");
-	if (id && id === watchVideoId(location.href)) authoredVideo = styledTrack(data) ? id : "";
+	if (id && id === watchVideoId(location.href)) setAuthoredVideo(styledTrack(data) ? id : "");
 }
 
 export function hasAuthoredLayout() {
@@ -65,8 +72,8 @@ export function hasAuthoredLayout() {
 export function clearCaptionTranslations() {
 	nativeSource = undefined;
 	videoId = "";
-	authoredVideo = "";
 	boundaries.clear();
+	setAuthoredVideo("");
 }
 
 export function trackCaptionTranslations(url: URL) {

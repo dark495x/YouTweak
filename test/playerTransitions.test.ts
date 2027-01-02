@@ -1715,6 +1715,56 @@ test("mobile reattachment keeps page bytes and quality is only applied once on s
 	assert.equal(clear.mock.callCount(), 2);
 });
 
+test("authored captions detach all style observers until a plain track is selected", async (t) => {
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const { clearCaptionTranslations, rememberCaptionLayout } = await import("../src/inject/util/captionTranslation");
+	const plugin = (await import("../src/inject/plugins/player-subtitle-style")).default["player.settings.subtitleStyle"];
+	const previous = config.config;
+	const active = new Set<Observer>();
+	class Observer {
+		observe() {
+			active.add(this);
+		}
+		disconnect() {
+			active.delete(this);
+		}
+	}
+	Object.assign(globalThis, { MutationObserver: Observer, ResizeObserver: Observer });
+	const player = new Control();
+	player.append(Object.assign(new Control(), { className: "ytp-caption-window-container" }));
+	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	config.config = { ...previous, "player.settings.subtitleStyle": true };
+	const binding = new AbortController();
+	t.after(() => {
+		binding.abort();
+		clearCaptionTranslations();
+		config.config = previous;
+		videoPlayer.player = null;
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+	});
+	const url = new URL("/api/timedtext?v=AAAAAAAAAAA&lang=en", location.href);
+	const styled = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "A", pPenId: 1 }] }] };
+	plugin.initPlayer(binding.signal);
+	assert.equal(active.size, 3);
+	rememberCaptionLayout(url, styled);
+	assert.equal(active.size, 0);
+	plugin.enable();
+	rememberCaptionLayout(new URL("/api/timedtext?v=BBBBBBBBBBB", location.href), { events: [] });
+	assert.equal(active.size, 0);
+	rememberCaptionLayout(url, { events: [] });
+	assert.equal(active.size, 3);
+	const observers = [...active];
+	rememberCaptionLayout(url, { events: [] });
+	assert.ok(observers.every((observer) => active.has(observer)));
+	binding.abort();
+	rememberCaptionLayout(url, styled);
+	clearCaptionTranslations();
+	assert.equal(active.size, 0);
+});
+
 test("progress smooths normal playback at each speed, snaps on seeks and skips unchanged frames", async (t) => {
 	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
