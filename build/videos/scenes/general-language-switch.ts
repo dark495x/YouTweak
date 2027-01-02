@@ -14,8 +14,14 @@ export default {
 		hint: captions[id].toggle,
 		steps: [
 			{ selector: ".home .menu button", ready: '!!document.querySelector("#general-language select")' },
-			{ selector: "#general-language select", ready: '!!document.querySelector("html[lang=en-US]")', value: "en-US" },
-			{ selector: "#general-language select", ready: '!!document.querySelector("html[lang=zh-CN]")', value: "zh-CN" },
+			...[
+				{ "zh-CN": "en-US", "en-US": "ja-JP", "ja-JP": "en-US" },
+				{ "zh-CN": "zh-CN", "en-US": "en-US", "ja-JP": "ja-JP" },
+			].map((value) => ({
+				selector: "#general-language select",
+				ready: 'document.documentElement.lang === document.querySelector("#general-language select")?.value',
+				value,
+			})),
 		],
 	},
 } satisfies Scene;

@@ -50,7 +50,7 @@ export type Scene = {
 		settings?: Partial<Config>;
 	};
 	popup: {
-		steps?: { selector: string; value?: string; ready: string; index?: number; text?: string }[];
+		steps?: { selector: string; value?: string | Record<Locale, string>; ready: string; index?: number; text?: string }[];
 		section?: number;
 		open?: { button: string; result: string };
 		tab: string;

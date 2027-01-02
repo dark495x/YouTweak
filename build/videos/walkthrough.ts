@@ -121,16 +121,17 @@ if(${music})chrome.tabs.query=opts=>opts.active?query({url:"https://music.youtub
 			if (y < 0 || y + h > 487 || x < 0 || x + w > 865) throw Error("Hidden target: " + step.selector);
 			rects.push(bounds);
 			await take(rects.length - 1);
-			if (music && step.value !== undefined) {
+			const value = typeof step.value === "object" ? step.value[lang] : step.value;
+			if (music && value !== undefined) {
 				await page.evaluate(
-					`(()=>{const select=${el};select.focus();select.value=${JSON.stringify(step.value)};select.dispatchEvent(new Event("change",{bubbles:true}))})()`,
+					`(()=>{const select=${el};select.focus();select.value=${JSON.stringify(value)};select.dispatchEvent(new Event("change",{bubbles:true}))})()`,
 				);
-				await page.until(`${el}?.value===${JSON.stringify(step.value)}`, "native lyrics selection", 45000);
-			} else if (step.value !== undefined) {
+				await page.until(`${el}?.value===${JSON.stringify(value)}`, "native lyrics selection", 45000);
+			} else if (value !== undefined) {
 				// Native select popovers are outside the tab surface captured by CDP.
 				const option = await page.evaluate<Rect>(`(()=>{
 const select=${el},options=Array.from(select.options);
-const index=options.findIndex(o=>o.value===${JSON.stringify(step.value)});
+const index=options.findIndex(o=>o.value===${JSON.stringify(value)});
 if(index<0)throw Error("Missing select option");
 const rows=options.slice(Math.max(0,Math.min(index-2,options.length-6))).slice(0,6);
 const b=select.getBoundingClientRect(),menu=document.createElement("div");
@@ -153,7 +154,7 @@ return [r.x,r.y,r.width,r.height];
 				rects.push(option);
 				await take(rects.length - 1);
 				await page.evaluate(
-					`(()=>{document.querySelector("#record-select").remove();const e=${el};e.value=${JSON.stringify(step.value)};e.dispatchEvent(new Event("change",{bubbles:true}))})()`,
+					`(()=>{document.querySelector("#record-select").remove();const e=${el};e.value=${JSON.stringify(value)};e.dispatchEvent(new Event("change",{bubbles:true}))})()`,
 				);
 			} else {
 				await page.pointer(x + w / 2, y + h / 2);
