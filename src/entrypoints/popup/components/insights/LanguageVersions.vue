@@ -71,6 +71,7 @@
 		</div>
 		<p v-if="errorKey" class="language-error" role="alert">
 			{{ $t(`insights.label.languageVersions.${errorKey}`, { language: languageNames.get(currentLanguage) || currentLanguage }) }}
+			<small v-if="errorDetails" dir="auto">{{ errorDetails }}</small>
 		</p>
 
 		<div v-if="versions.length" class="results">
@@ -178,6 +179,7 @@ const started = ref(false);
 const busy = ref(false);
 const stopRequested = ref(false);
 const currentLanguage = ref("");
+const errorDetails = ref("");
 const errorKey = ref<"failed" | "blocked" | "videoChanged" | "">("");
 const videoChanged = ref(false);
 const cooldownSeconds = ref(0);
@@ -269,6 +271,7 @@ async function loadBatch() {
 	busy.value = true;
 	stopRequested.value = false;
 	errorKey.value = "";
+	errorDetails.value = "";
 	try {
 		for (const language of batch) {
 			if (stopRequested.value || disposed) break;
@@ -280,11 +283,21 @@ async function loadBatch() {
 			if (disposed || props.videoId !== videoId || props.tabId !== tabId) return;
 			if (response?.error) {
 				videoChanged.value = response.error === "video-changed" || response.error === "not-watch-page";
-				errorKey.value = videoChanged.value
-					? "videoChanged"
-					: ["youtube-blocked", "rate-limited"].includes(response.error)
-						? "blocked"
-						: "failed";
+				errorKey.value = videoChanged.value ? "videoChanged" : response.error === "rate-limited" ? "blocked" : "failed";
+				const details = response.details;
+				if (details) {
+					errorDetails.value = [
+						"HTTP " + details.httpStatus,
+						details.apiCode !== details.httpStatus && details.apiCode,
+						details.apiStatus,
+						details.message,
+						details.playabilityStatus,
+						details.reason,
+						details.subreason,
+					]
+						.filter(Boolean)
+						.join(" · ");
+				}
 				if (Number.isFinite(response.retryAfterMs) && response.retryAfterMs > 0) {
 					cooldownUntil = Date.now() + response.retryAfterMs;
 					clearTimeout(cooldownTimer);
@@ -335,6 +348,7 @@ watch(
 		selectedLanguages.value = remainingLanguages.value.slice(0, 10);
 		started.value = results.value.length > 0;
 		errorKey.value = "";
+		errorDetails.value = "";
 		videoChanged.value = false;
 		currentLanguage.value = "";
 		emit("update:count", versions.value.length);
@@ -417,6 +431,11 @@ onBeforeUnmount(() => {
 	.language-error {
 		color: var(--settings-danger);
 		background: var(--settings-danger-soft);
+		small {
+			display: block;
+			overflow-wrap: anywhere;
+			user-select: text;
+		}
 	}
 	.introduction {
 		flex: 1;

@@ -1,9 +1,9 @@
 import { watchVideoId } from "@/util/watchVideoId";
-import { youtubeiAPIv1 } from "./youtubei";
+import { youtubeiRequest } from "./youtubei";
 
 let requestPending = false;
 let cooldownUntil = 0;
-let cooldownReason = "";
+let cooldown: { error: string; details: Record<string, string | number> } | undefined;
 const thumbnailHashes = new Map<string, string>();
 
 function rendererText(value: any): string {
@@ -68,7 +68,8 @@ export async function getInsightsLanguageVersion(data: unknown) {
 	if (!pageId) return { error: "not-watch-page" };
 	if (pageId !== videoId) return { error: "video-changed" };
 	if (requestPending) return { error: "request-busy" };
-	if (Date.now() < cooldownUntil) return { error: cooldownReason, retryAfterMs: cooldownUntil - Date.now() };
+	const remaining = cooldownUntil - Date.now();
+	if (cooldown && remaining > 0) return { ...cooldown, retryAfterMs: remaining };
 
 	requestPending = true;
 	const controller = new AbortController();
@@ -77,7 +78,7 @@ export async function getInsightsLanguageVersion(data: unknown) {
 		const ytcfg = (window as any).ytcfg;
 		const context = ytcfg?.get("INNERTUBE_CONTEXT") || {};
 		const gl = ytcfg?.get("GL") || context.client?.gl || "US";
-		const response = await youtubeiAPIv1(
+		const http = await youtubeiRequest(
 			"/get_watch",
 			{
 				context: { ...context, client: { ...context.client, hl: language, gl } },
@@ -89,18 +90,36 @@ export async function getInsightsLanguageVersion(data: unknown) {
 			true,
 			controller.signal,
 		);
-		if (watchVideoId(location.href) !== videoId) {
-			return { error: "video-changed" };
-		}
-
+		const response = await http.json().catch((error) => {
+			if (http.ok) throw error;
+			return null;
+		});
+		if (watchVideoId(location.href) !== videoId) return { error: "video-changed" };
 		const responses = Array.isArray(response) ? response : [response];
 		const apiError = responses.find((item) => item?.error)?.error;
 		const playability = responses.find((item) => item?.playerResponse)?.playerResponse?.playabilityStatus;
-		if (apiError?.code === 429 || apiError?.status === "RESOURCE_EXHAUSTED") throw new Error("rate-limited");
-		if (apiError?.code === 403 || apiError?.status === "PERMISSION_DENIED" || playability?.status === "LOGIN_REQUIRED") {
-			throw new Error("youtube-blocked");
+		const limited = http.status === 429 || apiError?.code === 429 || apiError?.status === "RESOURCE_EXHAUSTED";
+		const blocked =
+			http.status === 403 ||
+			apiError?.code === 403 ||
+			apiError?.status === "PERMISSION_DENIED" ||
+			playability?.status === "LOGIN_REQUIRED";
+		if (!http.ok || apiError || blocked) {
+			const renderer = playability?.errorScreen?.playerErrorMessageRenderer;
+			const details: Record<string, string | number> = { httpStatus: http.status };
+			if (typeof apiError?.code === "number") details.apiCode = apiError.code;
+			if (typeof apiError?.status === "string") details.apiStatus = apiError.status;
+			if (typeof apiError?.message === "string") details.message = apiError.message;
+			if (typeof playability?.status === "string" && playability.status !== "OK") details.playabilityStatus = playability.status;
+			const reason = rendererText(playability?.reason) || rendererText(renderer?.reason);
+			const subreason = rendererText(renderer?.subreason);
+			if (reason) details.reason = reason;
+			if (subreason) details.subreason = subreason;
+			if (!limited && !blocked) return { error: "request-failed", details };
+			cooldown = { error: limited ? "rate-limited" : "youtube-blocked", details };
+			cooldownUntil = Date.now() + 60000;
+			return { ...cooldown, retryAfterMs: 60000 };
 		}
-		if (apiError) throw new Error("request-failed");
 		const version = parseInsightsLanguageVersion(response, videoId, language);
 		let thumbnailHash = thumbnailHashes.get(version.thumbnail);
 		if (!thumbnailHash && version.thumbnail) {
@@ -136,16 +155,6 @@ export async function getInsightsLanguageVersion(data: unknown) {
 		return { ...version, ...(thumbnailHash && { thumbnailHash }) };
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		if (/\b429\b/.test(message) || message === "rate-limited") {
-			cooldownReason = "rate-limited";
-			cooldownUntil = Date.now() + 60000;
-			return { error: cooldownReason, retryAfterMs: 60000 };
-		}
-		if (/\b403\b/.test(message) || message === "youtube-blocked") {
-			cooldownReason = "youtube-blocked";
-			cooldownUntil = Date.now() + 60000;
-			return { error: cooldownReason, retryAfterMs: 60000 };
-		}
 		return {
 			error: controller.signal.aborted
 				? "request-timeout"
