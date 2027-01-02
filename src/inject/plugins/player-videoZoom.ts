@@ -33,7 +33,7 @@ let mouseListenersBound = false;
 let zoom = MIN_ZOOM;
 let offsetX = 0;
 let offsetY = 0;
-let isDragging = false;
+let dragPointer: number | undefined;
 let hasDragged = false;
 let suppressNextClick = false;
 let dragStartX = 0;
@@ -44,26 +44,6 @@ let triggerClickHiddenUntil = 0;
 let pageScrollReleaseLockedUntil = 0;
 let triggerArea: HTMLDivElement | null = null;
 let triggerRect: ReturnType<typeof getVideoTriggerRect> = null;
-
-function getVideoContainer() {
-	return videoPlayer.player?.querySelector<HTMLElement>(".html5-video-container") || null;
-}
-
-function getZoomMetrics() {
-	const player = videoPlayer.player;
-	const videoContainer = getVideoContainer();
-	if (!player || !videoContainer) return null;
-
-	const playerRect = player.getBoundingClientRect();
-	const containerWidth = videoContainer.offsetWidth || playerRect.width;
-	const containerHeight = videoContainer.offsetHeight || playerRect.height;
-
-	return {
-		playerRect,
-		containerWidth,
-		containerHeight,
-	};
-}
 
 function isEventInPlayer(event: MouseEvent) {
 	const rect = videoPlayer.player?.getBoundingClientRect();
@@ -97,30 +77,15 @@ function clampZoom(value: number) {
 	return Math.min(Math.max(Number(value.toFixed(3)), MIN_ZOOM), MAX_ZOOM);
 }
 
-function clampOffsets() {
-	const metrics = getZoomMetrics();
-	if (!metrics || zoom <= MIN_ZOOM) {
-		offsetX = 0;
-		offsetY = 0;
-		return;
-	}
-
-	const maxOffsetX = Math.max(0, (metrics.containerWidth * zoom - metrics.playerRect.width) / 2);
-	const maxOffsetY = Math.max(0, (metrics.containerHeight * zoom - metrics.playerRect.height) / 2);
-
-	offsetX = Math.min(Math.max(offsetX, -maxOffsetX), maxOffsetX);
-	offsetY = Math.min(Math.max(offsetY, -maxOffsetY), maxOffsetY);
-}
-
 function applyVideoZoom() {
 	const player = videoPlayer.player;
-	const videoContainer = getVideoContainer();
 	if (!player) return;
 
 	player.classList.toggle(ZOOMED_CLASS, zoom > MIN_ZOOM);
-	player.classList.toggle(DRAGGING_CLASS, zoom > MIN_ZOOM && isDragging);
+	player.classList.toggle(DRAGGING_CLASS, zoom > MIN_ZOOM && dragPointer !== undefined);
 	updateTriggerArea();
 
+	const videoContainer = player.querySelector<HTMLElement>(".html5-video-container");
 	if (!videoContainer) return;
 
 	if (zoom <= MIN_ZOOM) {
@@ -129,11 +94,11 @@ function applyVideoZoom() {
 		return;
 	}
 
-	const metrics = getZoomMetrics();
-	if (!metrics) return;
-
-	const baseOffsetX = (metrics.playerRect.width - metrics.containerWidth * zoom) / 2;
-	const baseOffsetY = (metrics.playerRect.height - metrics.containerHeight * zoom) / 2;
+	const { width, height } = player.getBoundingClientRect();
+	const baseOffsetX = (width - (videoContainer.offsetWidth || width) * zoom) / 2;
+	const baseOffsetY = (height - (videoContainer.offsetHeight || height) * zoom) / 2;
+	offsetX = baseOffsetX < 0 ? Math.max(baseOffsetX, Math.min(-baseOffsetX, offsetX)) : 0;
+	offsetY = baseOffsetY < 0 ? Math.max(baseOffsetY, Math.min(-baseOffsetY, offsetY)) : 0;
 	videoContainer.style.transform = `translate3d(${(baseOffsetX + offsetX).toFixed(1)}px, ${(baseOffsetY + offsetY).toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
 	videoContainer.style.transformOrigin = "0 0";
 }
@@ -187,11 +152,10 @@ function handleMouseMove(event: MouseEvent) {
 }
 
 export function resetVideoZoom() {
-	if (isDragging) stopDragging();
+	if (dragPointer !== undefined) stopDragging();
 	zoom = MIN_ZOOM;
 	offsetX = 0;
 	offsetY = 0;
-	isDragging = false;
 	hasDragged = false;
 	suppressNextClick = false;
 	triggerClickHiddenUntil = 0;
@@ -211,7 +175,6 @@ export function adjustVideoZoom(direction: 1 | -1, step = 0.25) {
 	offsetX *= ratio;
 	offsetY *= ratio;
 	zoom = nextZoom;
-	clampOffsets();
 	applyVideoZoom();
 	return zoom;
 }
@@ -274,25 +237,22 @@ function handleWheel(event: WheelEvent) {
 			offsetY = offsetY * ratio + focalY * (1 - ratio);
 		}
 		zoom = nextZoom;
-		clampOffsets();
 	}
 
 	applyVideoZoom();
 }
 
 function stopDragging() {
-	isDragging = false;
+	dragPointer = undefined;
 	window.removeEventListener("pointermove", handlePointerMove, true);
 	window.removeEventListener("pointerup", handlePointerUp, true);
 	window.removeEventListener("pointercancel", handlePointerUp, true);
-	window.removeEventListener("mousemove", handlePointerMove, true);
-	window.removeEventListener("mouseup", handlePointerUp, true);
 	applyVideoZoom();
 }
 
-function startDragging(event: MouseEvent) {
+function startDragging(event: PointerEvent) {
 	if (videoPlayer.player?.classList.contains("yttweak-mini-player-active")) return;
-	if (event.button !== 0 || shouldIgnoreMouseEvent(event)) return;
+	if (!event.isPrimary || event.button !== 0 || shouldIgnoreMouseEvent(event)) return;
 
 	if (zoom <= MIN_ZOOM) {
 		if (!config.get("player.ui.enableVideoZoom")) return;
@@ -307,10 +267,10 @@ function startDragging(event: MouseEvent) {
 	event.preventDefault();
 	event.stopPropagation();
 	event.stopImmediatePropagation();
-	if (isDragging) return;
+	if (dragPointer !== undefined) return;
 
 	touchPlayer();
-	isDragging = true;
+	dragPointer = event.pointerId;
 	hasDragged = false;
 	dragStartX = event.clientX;
 	dragStartY = event.clientY;
@@ -319,13 +279,11 @@ function startDragging(event: MouseEvent) {
 	window.addEventListener("pointermove", handlePointerMove, true);
 	window.addEventListener("pointerup", handlePointerUp, true);
 	window.addEventListener("pointercancel", handlePointerUp, true);
-	window.addEventListener("mousemove", handlePointerMove, true);
-	window.addEventListener("mouseup", handlePointerUp, true);
 	applyVideoZoom();
 }
 
-function handlePointerMove(event: MouseEvent | PointerEvent) {
-	if (!isDragging || !event.isTrusted) return;
+function handlePointerMove(event: PointerEvent) {
+	if (event.pointerId !== dragPointer || !event.isTrusted) return;
 
 	const nextOffsetX = dragStartOffsetX + event.clientX - dragStartX;
 	const nextOffsetY = dragStartOffsetY + event.clientY - dragStartY;
@@ -338,14 +296,13 @@ function handlePointerMove(event: MouseEvent | PointerEvent) {
 	hasDragged = true;
 	offsetX = nextOffsetX;
 	offsetY = nextOffsetY;
-	clampOffsets();
 	applyVideoZoom();
 }
 
-function handlePointerUp(event: MouseEvent | PointerEvent) {
-	if (!isDragging) return;
+function handlePointerUp(event: PointerEvent) {
+	if (event.pointerId !== dragPointer) return;
 
-	if (hasDragged) {
+	if (hasDragged && event.type !== "pointercancel") {
 		event.preventDefault();
 		event.stopPropagation();
 		event.stopImmediatePropagation();
@@ -368,7 +325,6 @@ function bindMouseListeners() {
 	mouseListenersBound = true;
 	window.addEventListener("wheel", handleWheel, { capture: true, passive: false });
 	window.addEventListener("pointerdown", startDragging, true);
-	window.addEventListener("mousedown", startDragging, true);
 	window.addEventListener("click", handleClick, true);
 }
 
