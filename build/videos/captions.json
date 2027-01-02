@@ -1,4 +1,18 @@
 {
+	"other-anti-ad-ask-youtube": {
+		"toggle": {
+			"zh-CN": "隐藏搜索框和视频下方的 Ask YouTube 入口",
+			"en-US": "Hide Ask YouTube in the search bar and below videos",
+			"ja-JP": "検索欄と動画下の Ask YouTube ボタンを非表示にする"
+		}
+	},
+	"other-anti-ad-crisis-panel": {
+		"toggle": {
+			"zh-CN": "隐藏视频下方的「You're not alone」求助卡片",
+			"en-US": "Hide the “You're not alone” support card below videos",
+			"ja-JP": "動画下の「You're not alone」相談窓口カードを非表示にする"
+		}
+	},
 	"other-auto-skip-warning": {
 		"toggle": {
 			"zh-CN": "自动确认可跳过的视频警告",

@@ -17,6 +17,13 @@ export async function buildPopup(dir: string) {
 		plugins: [
 			{
 				name: "video-settings",
+				config(config) {
+					const version = process.env.YTT_VIDEO_VERSION;
+					if (version && config.define) {
+						const info = JSON.parse(config.define.__APP_INFO__);
+						config.define.__APP_INFO__ = JSON.stringify({ ...info, version });
+					}
+				},
 				transform(code, id) {
 					if (id.replaceAll("\\", "/").endsWith("/src/entrypoints/popup/util/config.ts"))
 						return code + "\n;globalThis.__videoStore=useConfigStore;";
@@ -62,6 +69,11 @@ export async function popupShots(url: string, scene: Scene, lang: Locale) {
 			"typeof globalThis.__videoStore==='function' && !!document.querySelector('[data-panel=\"" + panel + "\"]')",
 			"the demo store",
 		);
+		if (process.env.YTT_VIDEO_VERSION) {
+			const version = await page.evaluate("document.querySelector('small.version')?.textContent");
+			if (version !== "v" + process.env.YTT_VIDEO_VERSION) throw Error("Unexpected popup version: " + version);
+			console.log("Popup version", version);
+		}
 		const initial = scene.backdrop
 			? { ...scene.page.settings, "comment.targetLanguage": "ja", ...(setting && { [setting]: false }) }
 			: states(scene)[0].settings;

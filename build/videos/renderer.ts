@@ -157,7 +157,8 @@ export function create({ box, scene, style, footage }: Video) {
 					: windowed(t, 13.41, 14.1, 17.53, 17.94);
 		// Crop the scrollbar and zoom toward small targets such as translated titles.
 		const pageWidth = footage.width - 16;
-		const [leftEdge, topEdge, w, h] = button ?? view.marks[0];
+		// Frame both Ask buttons from the same search bar position before and after hiding them.
+		const [leftEdge, topEdge, w, h] = scene.id === "other-anti-ad-ask-youtube" ? footage.shots[0].marks[0] : (button ?? view.marks[0]);
 		// Keep both the Save button and the open playlist picker inside the frame.
 		const picker = scene.id === "other-multi-save";
 		const x = leftEdge + (picker ? 145 : 0);
@@ -171,6 +172,8 @@ export function create({ box, scene, style, footage }: Video) {
 					: 1;
 		if (picker) zoom = 1 + 1.1 * (beginning ? windowed(t, 0.12, 0.86, 2.62, 3.12) : curves(t, 13.31, 14.11));
 		if (scene.id === "other-auto-skip-warning" && !beginning) zoom = 1 + 0.32 * curves(t, 13.25, 14.32);
+		// Match the framing when the title moves into the space previously occupied by the card.
+		if (scene.id === "other-anti-ad-crisis-panel") zoom = 1 + 0.34 * active;
 		const pullBack = wide ? curves(t, 14.48, 15.16) : 0;
 		const scale = Math.max(widthInner / pageWidth, heightInner / footage.height) * mix(zoom, 1, pullBack);
 		const pan = result && !wide ? curves(t, 15.23, 15.97) : 0;

@@ -81,14 +81,24 @@ async function framePage(page: Page, scene: Scene, index: number) {
 })()`,
 		});
 	}
-	if (scene.id === "other-auto-skip-warning") {
+	const warningPage = scene.id === "other-auto-skip-warning" || scene.id === "other-anti-ad-crisis-panel";
+	if (warningPage) {
 		await page.send("Network.enable");
 		await page.send("Network.setBlockedURLs", { urls: ["*googlevideo.com*", "*videoplayback*"] });
 	}
 	await page.open(url.href, style.width, style.height);
 	await page.pointer(259, 19);
-	if (scene.id === "other-auto-skip-warning") {
+	if (warningPage) {
 		await page.until("document.querySelector('yt-interstitial-view-model a[href*=rco]')?.offsetWidth>0", "content warning");
+		if (scene.id === "other-anti-ad-crisis-panel") {
+			await page.evaluate("document.querySelector('yt-interstitial-view-model a[href*=rco]').click()");
+			await page.until(
+				"new URL(location.href).searchParams.get('rco')==='1' && document.querySelector('#movie_player')?.getPlayerResponse?.()?.playabilityStatus?.status==='OK'",
+				"confirmed watch page",
+			);
+			await page.evaluate("document.querySelector('#movie_player').pauseVideo()");
+			await page.until("!document.querySelector('yt-interstitial-view-model')?.offsetWidth", "dismissed warning");
+		}
 	} else if (scene.page.watch) {
 		await page.until(
 			"document.querySelector('#movie_player:not(.ad-showing) video')?.readyState>=2 && !!document.querySelector('ytd-watch-metadata h1')",
@@ -144,6 +154,11 @@ async function framePage(page: Page, scene: Scene, index: number) {
 		await wait(1400);
 	}
 	await page.dom("preparePage", scene.page, await readFile(new URL("./capture.css", import.meta.url), "utf8"));
+	if (scene.id === "other-anti-ad-ask-youtube") {
+		await page.evaluate(
+			"document.head.appendChild(document.createElement('style')).textContent='.ytp-caption-window-container {display:none!important}'",
+		);
+	}
 	await page.evaluate("document.fonts.ready.then(()=>true)");
 	await wait(700);
 	if (scene.id === "player-subtitle-save-status" && index) {
@@ -324,11 +339,16 @@ export async function capture(scene: Scene) {
 					);
 				}
 				await wait(800);
-				if (scene.id === "other-auto-skip-warning") {
+				if (scene.id === "other-auto-skip-warning" || scene.id === "other-anti-ad-crisis-panel") {
 					await page.evaluate(
-						"document.head.appendChild(document.createElement('style')).textContent='ytd-watch-metadata #description, .ytp-caption-window-container, .ytp-caption-segment, .ytp-ce-element, ytd-watch-flexy #related {visibility:hidden!important}'",
+						"document.head.appendChild(document.createElement('style')).textContent='ytd-watch-metadata #description-inline-expander, .ytp-caption-window-container, .ytp-caption-segment, .ytp-ce-element {display:none!important}'",
 					);
-					if (index) {
+					if (scene.id === "other-anti-ad-crisis-panel") {
+						await page.until(
+							"!document.querySelector('yt-interstitial-view-model')?.offsetWidth && document.querySelector('#movie_player')?.getPlayerResponse?.()?.playabilityStatus?.status==='OK'",
+							"confirmed player without a warning",
+						);
+					} else if (index) {
 						await page.until(
 							"new URL(location.href).searchParams.get('rco')==='1' && document.querySelector('#movie_player')?.getPlayerResponse?.()?.playabilityStatus?.status==='OK'",
 							"automatic confirmation",
@@ -336,8 +356,8 @@ export async function capture(scene: Scene) {
 						await page.evaluate("document.querySelector('#movie_player').pauseVideo()");
 						await wait(1600);
 						await page.until("!document.querySelector('yt-interstitial-view-model')?.offsetWidth", "dismissed warning", 4500);
-						await page.dom("cleanWatch");
 					}
+					await page.dom("cleanWatch");
 				} else if (scene.page.watch) {
 					await page.dom("cleanWatch");
 					if (scene.page.controls === false) {
@@ -422,6 +442,8 @@ export async function capture(scene: Scene) {
 						"caption notice to fade",
 					);
 				const marks = await page.dom("inspectPage", focus);
+				if (scene.id === "other-anti-ad-ask-youtube" && !index && (marks.length !== 2 || marks[0][1] >= 56 || marks[1][1] < 56))
+					throw Error("Expected Ask YouTube in the search bar and below the player");
 				await writeFile(join(dir, name + ".png"), await page.shot());
 				footage.shots.push({ name, marks, kind: focus.kind });
 				console.log(scene.id, name, marks.length);
