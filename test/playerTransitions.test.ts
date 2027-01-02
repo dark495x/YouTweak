@@ -1105,7 +1105,7 @@ test("watch Insights ignores stale player and caption data across a route change
 	videoPlayer.player = null;
 });
 
-test("mini-player applies the return button setting live and floats again after returning", async (t) => {
+test("scroll mini-player restores watch layout on return but preserves YouTube's native mini-player size", async (t) => {
 	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const player = Object.assign(new Control(), {
 		toggleAttribute() {},
@@ -1113,6 +1113,17 @@ test("mini-player applies the return button setting live and floats again after 
 		getBoundingClientRect: () => ({ width: 800, bottom: 500 - window.scrollY }),
 	});
 	Object.assign(player.style, { getPropertyPriority: () => "" });
+	const media = Object.assign(new Control(), { className: "html5-main-video" });
+	const sizes = new Map([
+		["width", "1337px"],
+		["height", "752px"],
+	]);
+	Object.assign(media.style, {
+		getPropertyPriority: () => "",
+		getPropertyValue: (key: string) => sizes.get(key) ?? "",
+		setProperty: (key: string, value: string) => sizes.set(key, value),
+	});
+	player.append(media);
 	Object.assign(document, {
 		documentElement: { clientWidth: 1200, clientHeight: 800 },
 		createElementNS: () => new Control(),
@@ -1168,9 +1179,11 @@ test("mini-player applies the return button setting live and floats again after 
 	assert.ok(button("close"));
 	assert.equal(button("return"), undefined);
 	toggle(true);
+	sizes.set("width", "480px");
 	const click = new Event("click", { cancelable: true });
 	button("return")!.dispatchEvent(click);
 	flush();
+	assert.equal(sizes.get("width"), "1337px");
 	assert.equal(click.defaultPrevented, true);
 	assert.equal(window.scrollY, 0);
 	Object.assign(window, { scrollY: 1000 });
@@ -1178,6 +1191,19 @@ test("mini-player applies the return button setting live and floats again after 
 	flush();
 	button("return")!.dispatchEvent(new Event("click"));
 	assert.equal(window.scrollY, 0);
+	flush();
+	Object.assign(window, { scrollY: 1000 });
+	window.dispatchEvent(new Event("scroll"));
+	flush();
+	window.location.href = "https://www.youtube.com/";
+	document.dispatchEvent(new Event("yt-navigate-start"));
+	Object.assign(player.classList, { contains: (name: string) => name === "ytp-player-minimized" });
+	sizes.set("width", "400px");
+	sizes.set("height", "225px");
+	window.dispatchEvent(new Event("scroll"));
+	flush();
+	assert.equal(sizes.get("width"), "400px");
+	assert.equal(sizes.get("height"), "225px");
 });
 
 test("the below-player bar reuses buttons and restores the native toolbar in fullscreen and on disable", async (t) => {

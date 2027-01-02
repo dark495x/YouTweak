@@ -199,6 +199,10 @@ function isWatchPage() {
 	return pathname === "/watch" && searchParams.has("v");
 }
 
+function isNativeMiniPlayer(player: HTMLElement) {
+	return player.classList.contains("ytp-player-minimized") || !!player.closest("ytd-miniplayer");
+}
+
 function isEligibleToFloat() {
 	const player = videoPlayer.player;
 	const video = videoPlayer.videoStream;
@@ -206,7 +210,7 @@ function isEligibleToFloat() {
 	if (!config.get("player.miniPlayer.enable")) {
 		return false;
 	}
-	if (!player || !video || !isWatchPage()) {
+	if (!player || !video || !isWatchPage() || isNativeMiniPlayer(player)) {
 		return false;
 	}
 	if (player.classList.contains("ytp-fullscreen") || document.pictureInPictureElement === video) {
@@ -317,7 +321,7 @@ function restoreLayoutStyles() {
 }
 
 function notifyNativePlayerResize(player: HTMLElement | null) {
-	if (!player || player.classList.contains("yttweak-mini-player-active")) {
+	if (!player || player.classList.contains("yttweak-mini-player-active") || isNativeMiniPlayer(player)) {
 		return;
 	}
 
@@ -615,13 +619,20 @@ function deactivateMiniPlayer() {
 		return;
 	}
 
-	preserveViewportPosition(() => {
+	if (player && isNativeMiniPlayer(player)) {
+		// YouTube has already sized the same video element for its own mini-player.
 		clearStackRoots();
 		clearPlayerLayout(player);
-		restoreLayoutStyles();
-	});
+		layoutStyleSnapshots = [];
+	} else {
+		preserveViewportPosition(() => {
+			clearStackRoots();
+			clearPlayerLayout(player);
+			restoreLayoutStyles();
+		});
+		scheduleNativeLayoutRefresh(player);
+	}
 	clearBodyClasses();
-	scheduleNativeLayoutRefresh(player);
 	isMiniPlayerActive = false;
 	currentPinnedPlayer = null;
 	anchorBottomScrollY = null;
