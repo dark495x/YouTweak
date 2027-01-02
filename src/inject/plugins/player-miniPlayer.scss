@@ -79,6 +79,8 @@ body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:not(.ytp-
 		}
 	}
 	&.yttweak-mini-player-dragging {
+		right: auto !important;
+		bottom: auto !important;
 		user-select: none;
 		cursor: grabbing;
 		.html5-main-video {

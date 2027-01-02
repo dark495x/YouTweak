@@ -379,11 +379,10 @@ function setMiniPlayerSize(player: HTMLElement, width: number, height: number) {
 	updateCaptionScale();
 }
 
-function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
-	const player = currentPinnedPlayer || videoPlayer.player;
-	if (!player) {
-		return;
-	}
+function applyMiniPlayerLayout() {
+	const player = currentPinnedPlayer;
+	if (!player) return;
+	lastLayoutSignature = getLayoutSignature();
 
 	const { width: maxWidth, height: maxHeight } = parseSizePreset(config.get("player.miniPlayer.size", DEFAULT_SIZE));
 	const offset = config.get("player.miniPlayer.offset", DEFAULT_OFFSET);
@@ -398,39 +397,26 @@ function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
 	const boundedWidth = Math.max(1, Math.min(maxWidth, viewportWidth - (legacyOffset ? x * 2 : 0)));
 	const boundedHeight = Math.max(1, Math.min(maxHeight, viewportHeight - (legacyOffset ? y * 2 : 0)));
 
-	let width = boundedWidth;
-	let height = width / aspectRatio;
-
-	if (height > boundedHeight) {
-		height = boundedHeight;
-		width = height * aspectRatio;
-	}
-
-	width = preview?.width ?? Math.max(1, Math.floor(width));
-	height = preview?.height ?? width / aspectRatio;
+	const width = Math.max(1, Math.floor(Math.min(boundedWidth, boundedHeight * aspectRatio)));
+	const height = width / aspectRatio;
 
 	let left = "auto";
 	let right = "auto";
 	let top = "auto";
 	let bottom = "auto";
 
-	if (preview) {
-		left = `${preview.left}px`;
-		top = `${preview.top}px`;
+	if (position.startsWith("top")) {
+		const mastheadHeight = legacyOffset ? document.querySelector("#masthead-container")?.getBoundingClientRect().height || 0 : 0;
+		top = `${Math.min(Math.max(0, viewportHeight - height), Math.round(y + mastheadHeight))}px`;
 	} else {
-		if (position.startsWith("top")) {
-			const mastheadHeight = legacyOffset ? document.querySelector("#masthead-container")?.getBoundingClientRect().height || 0 : 0;
-			top = `${Math.min(Math.max(0, viewportHeight - height), Math.round(y + mastheadHeight))}px`;
-		} else {
-			bottom = `${Math.min(y, Math.max(0, viewportHeight - height))}px`;
-		}
-		if (position.endsWith("left")) {
-			left = `${Math.min(x, Math.max(0, viewportWidth - width))}px`;
-		} else if (position.endsWith("right")) {
-			right = `${Math.min(x, Math.max(0, viewportWidth - width))}px`;
-		} else {
-			left = `${Math.max(0, Math.round((viewportWidth - width) / 2))}px`;
-		}
+		bottom = `${Math.min(y, Math.max(0, viewportHeight - height))}px`;
+	}
+	if (position.endsWith("left")) {
+		left = `${Math.min(x, Math.max(0, viewportWidth - width))}px`;
+	} else if (position.endsWith("right")) {
+		right = `${Math.min(x, Math.max(0, viewportWidth - width))}px`;
+	} else {
+		left = `${Math.max(0, Math.round((viewportWidth - width) / 2))}px`;
 	}
 
 	setMiniPlayerSize(player, width, height);
@@ -438,7 +424,6 @@ function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
 	player.style.setProperty("--yttweak-mini-player-right", right);
 	player.style.setProperty("--yttweak-mini-player-top", top);
 	player.style.setProperty("--yttweak-mini-player-bottom", bottom);
-	lastLayoutSignature = getLayoutSignature();
 }
 
 function finishGesture(save: boolean) {
@@ -499,7 +484,11 @@ function moveGesture(event: PointerEvent, released = false) {
 	if (!gestureFrame) {
 		gestureFrame = window.requestAnimationFrame(() => {
 			gestureFrame = 0;
-			if (gesture) applyMiniPlayerLayout(gesture.rect);
+			if (!gesture) return;
+			const { player, rect, mode } = gesture;
+			player.style.setProperty("--yttweak-mini-player-left", `${rect.left}px`);
+			player.style.setProperty("--yttweak-mini-player-top", `${rect.top}px`);
+			if (mode !== "move") setMiniPlayerSize(player, rect.width, rect.height);
 		});
 	}
 }
