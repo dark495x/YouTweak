@@ -3,6 +3,7 @@ import { isEnabled } from "./shared/contentScript";
 import { watchVideoId } from "../util/watchVideoId";
 import { site, supportsPlugin } from "./shared/site";
 import { syncPitch } from "./util/pitch";
+import { syncSubtitleTrack } from "./plugins/player-subtitle-language";
 import { syncMusicPlayer } from "./util/musicPlayer";
 import { initMusicInsights } from "./util/musicInsights";
 import { initWatchInsights } from "./util/watchInsights";
@@ -148,6 +149,7 @@ const YouTweakApp = {
 				return;
 			}
 			syncGuide?.();
+			if (!shortsPlayer.player && config.get("player.settings.subtitleCustom")) syncSubtitleTrack();
 		}
 		// A background track can change after navigation, even on the same video element.
 		function onMediaChange(event: Event) {

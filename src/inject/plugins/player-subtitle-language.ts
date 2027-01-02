@@ -42,6 +42,28 @@ let selectionRevision = 0;
 let manualSelectionPending = false;
 let observed = "";
 
+// YouTube does not consistently emit an event for setOption("captions", "track").
+export function syncSubtitleTrack() {
+	const player = activePlayer.player;
+	if (
+		!player ||
+		manualSelectionPending ||
+		!appliedVideoId ||
+		appliedVideoId !== watchVideoId(location.href) ||
+		player.classList.contains("ad-showing")
+	)
+		return;
+	if (!player.isSubtitlesOn?.()) {
+		observed = "";
+		return;
+	}
+	const track = player.getOption?.("captions", "track");
+	if (!track?.languageCode) return;
+	const code = captionCode(track);
+	if (observed && observed !== code) acceptTrack(track);
+	else observed = code;
+}
+
 export function selectSubtitleTrack(track: CaptionTrack) {
 	const player = activePlayer.player;
 	if (!player) return;
@@ -265,27 +287,6 @@ export default {
 					},
 					{ capture: true, signal },
 				);
-			// YouTube does not consistently emit an event for setOption("captions", "track").
-			const timer = window.setInterval(() => {
-				if (
-					!config.get("player.settings.subtitleCustom") ||
-					manualSelectionPending ||
-					player !== activePlayer.player ||
-					!appliedVideoId ||
-					appliedVideoId !== watchVideoId(location.href) ||
-					player.classList.contains("ad-showing")
-				)
-					return;
-				if (!player.isSubtitlesOn?.()) {
-					observed = "";
-					return;
-				}
-				const track = player.getOption?.("captions", "track");
-				if (!track?.languageCode) return;
-				const code = captionCode(track);
-				if (observed && observed !== code) acceptTrack(track);
-				else observed = code;
-			}, 350);
 			select();
 			player.addEventListener("onApiChange", select);
 			const observer = site.mobile
@@ -298,7 +299,6 @@ export default {
 				"abort",
 				() => {
 					observer?.disconnect();
-					window.clearInterval(timer);
 					closeSubtitlePanel();
 					player.removeEventListener?.("onApiChange", select);
 				},
