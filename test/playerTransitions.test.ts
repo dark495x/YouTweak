@@ -386,6 +386,12 @@ test("only auto layout polls the bar and skips unchanged widths, including after
 	controls.clientWidth += 100;
 	tick!();
 	assert.equal(refresh.mock.callCount(), 4);
+	Object.assign(document, { hidden: true });
+	videoPlayer.requestLayout!();
+	assert.equal(tick, undefined);
+	Object.assign(document, { hidden: false });
+	videoPlayer.requestLayout!();
+	assert.equal(delay, 300);
 	config.config["player.ui.functionButtons.collapseButtons"] = "never";
 	videoPlayer.requestLayout!();
 	assert.equal(tick, undefined);

@@ -160,6 +160,7 @@ const YouTweakApp = {
 		let timer: number | undefined;
 		function syncVisibility() {
 			window.clearInterval(timer);
+			videoPlayer.requestLayout?.();
 			if (document.hidden) {
 				if (music) syncMetadata(false);
 				return syncPlayback();

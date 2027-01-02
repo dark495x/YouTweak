@@ -184,6 +184,7 @@ export function watchPlayerControlLayout(signal: AbortSignal, refresh: () => voi
 	let timer: number | undefined;
 	function schedule() {
 		window.clearTimeout(timer);
+		if (document.hidden) return;
 		const auto =
 			config.get("player.ui.functionButtons.collapseButtons") === "auto" ||
 			(config.get("player.ui.enableSpeedButtons") && config.get("player.ui.collapseSpeedButtons") === "auto");
