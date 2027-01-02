@@ -1,4 +1,18 @@
 {
+	"other-auto-skip-warning": {
+		"toggle": {
+			"zh-CN": "自动确认可跳过的视频警告",
+			"en-US": "Automatically confirm skippable video warnings",
+			"ja-JP": "スキップできる動画の警告を自動で確認"
+		}
+	},
+	"other-multi-save": {
+		"toggle": {
+			"zh-CN": "只打开一次保存面板，连续选择多个播放列表",
+			"en-US": "Save to multiple playlists without reopening the menu",
+			"ja-JP": "保存メニューを開いたまま複数の再生リストに追加"
+		}
+	},
 	"other-home-video-per-row": {
 		"toggle": {
 			"zh-CN": "开启「锁定首页推荐视频每行数量」",

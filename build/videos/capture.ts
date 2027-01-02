@@ -81,9 +81,15 @@ async function framePage(page: Page, scene: Scene, index: number) {
 })()`,
 		});
 	}
+	if (scene.id === "other-auto-skip-warning") {
+		await page.send("Network.enable");
+		await page.send("Network.setBlockedURLs", { urls: ["*googlevideo.com*", "*videoplayback*"] });
+	}
 	await page.open(url.href, style.width, style.height);
 	await page.pointer(259, 19);
-	if (scene.page.watch) {
+	if (scene.id === "other-auto-skip-warning") {
+		await page.until("document.querySelector('yt-interstitial-view-model a[href*=rco]')?.offsetWidth>0", "content warning");
+	} else if (scene.page.watch) {
 		await page.until(
 			"document.querySelector('#movie_player:not(.ad-showing) video')?.readyState>=2 && !!document.querySelector('ytd-watch-metadata h1')",
 			"watch page",
@@ -318,7 +324,21 @@ export async function capture(scene: Scene) {
 					);
 				}
 				await wait(800);
-				if (scene.page.watch) {
+				if (scene.id === "other-auto-skip-warning") {
+					await page.evaluate(
+						"document.head.appendChild(document.createElement('style')).textContent='ytd-watch-metadata #description, .ytp-caption-window-container, .ytp-caption-segment, .ytp-ce-element, ytd-watch-flexy #related {visibility:hidden!important}'",
+					);
+					if (index) {
+						await page.until(
+							"new URL(location.href).searchParams.get('rco')==='1' && document.querySelector('#movie_player')?.getPlayerResponse?.()?.playabilityStatus?.status==='OK'",
+							"automatic confirmation",
+						);
+						await page.evaluate("document.querySelector('#movie_player').pauseVideo()");
+						await wait(1600);
+						await page.until("!document.querySelector('yt-interstitial-view-model')?.offsetWidth", "dismissed warning", 4500);
+						await page.dom("cleanWatch");
+					}
+				} else if (scene.page.watch) {
 					await page.dom("cleanWatch");
 					if (scene.page.controls === false) {
 						await page.until(
