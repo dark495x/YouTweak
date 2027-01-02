@@ -136,6 +136,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"other.antiAD.enableMerch": boolean;
 	"other.antiAD.enableSurvey": boolean;
 	"other.antiAD.enablePlayables": boolean;
+	"other.antiAD.enableAskYouTube": boolean;
 	"other.antiAD.hideAppBanner": boolean;
 	"shorts-blocker.enable.index": boolean;
 	"shorts-blocker.enable.watch": boolean;
@@ -281,6 +282,7 @@ const config: Config = {
 	"other.antiAD.enableMerch": false,
 	"other.antiAD.enableSurvey": false,
 	"other.antiAD.enablePlayables": false,
+	"other.antiAD.enableAskYouTube": false,
 	"other.antiAD.hideAppBanner": false,
 	"shorts-blocker.enable.index": false,
 	"shorts-blocker.enable.watch": false,

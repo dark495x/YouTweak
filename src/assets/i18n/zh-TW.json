@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "刪除廣告",
+			"title": "干擾項封鎖",
 			"checkbox": {
 				"hideAppBanner": "隱藏 App 下載橫幅",
 				"enable": "屏蔽圖文廣告",
 				"enableMerch": "刪除頻道商品推薦",
 				"enableSurvey": "隱藏影片評分問卷",
+				"enableAskYouTube": "隱藏 Ask YouTube",
 				"enablePlayables": "隱藏首頁的迷你遊戲"
 			},
 			"tips": {

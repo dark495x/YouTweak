@@ -66,7 +66,7 @@ Open YouTweak from your browser toolbar. The groups below follow the settings pa
 - ▶ [Videos per row](other-home.md)
 - [Comment](other-comment.md)
 - [Content filters](other-filters.md)
-- [Ad Block](other-anti-ad.md)
+- [Distraction Blocking](other-anti-ad.md)
 - ▶ [YouTube Shorts](other-shorts.md)
 - [Rollback](other-rollback.md)
 - [Experiment flags](other-experiments.md)

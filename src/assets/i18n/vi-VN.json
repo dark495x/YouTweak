@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Chặn quảng cáo",
+			"title": "Ẩn yếu tố gây mất tập trung",
 			"checkbox": {
 				"hideAppBanner": "Ẩn biểu ngữ tải ứng dụng",
 				"enable": "Chặn quảng cáo bản địa dạng hình ảnh và văn bản",
 				"enableMerch": "Chặn hàng hóa kênh",
 				"enableSurvey": "Ẩn khảo sát đánh giá video",
+				"enableAskYouTube": "Ẩn Ask YouTube",
 				"enablePlayables": "Ẩn trò chơi trên trang chủ"
 			},
 			"tips": {

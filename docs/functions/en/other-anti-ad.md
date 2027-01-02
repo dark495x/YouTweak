@@ -2,9 +2,9 @@
 
 <a name="other-anti-ad"></a>
 
-# Ad Block
+# Distraction Blocking
 
-Hide ads, merchandise, surveys and games independently. Safari has a separate option for app banners.
+Hide display ads, product recommendations, rating surveys, Playables and Ask YouTube independently. Safari has a separate option for app download banners.
 
 <a name="other-anti-ad-image"></a>
 
@@ -12,9 +12,9 @@ Hide ads, merchandise, surveys and games independently. Safari has a separate op
 
 Enable this option to hide display ads and some Premium promotions. Home Playables, shopping shelves and rating surveys have separate switches.
 
-| Settings path      | Default | Introduced in | Release date |
-| ------------------ | ------- | ------------- | ------------ |
-| `Other → Ad Block` | `Off`   | `v1.0.0`      | `2025-05-19` |
+| Settings path                  | Default | Introduced in | Release date |
+| ------------------------------ | ------- | ------------- | ------------ |
+| `Other → Distraction Blocking` | `Off`   | `v1.0.0`      | `2025-05-19` |
 
 - This is an experimental feature and is not guaranteed to block all ads.
 - After YouTube's page structure changes, some ads may reappear.
@@ -25,9 +25,9 @@ Enable this option to hide display ads and some Premium promotions. Home Playabl
 
 Hide merchandise shelves, shopping suggestions, ticket offers and some in-player shopping links on watch pages.
 
-| Settings path      | Default | Introduced in | Release date |
-| ------------------ | ------- | ------------- | ------------ |
-| `Other → Ad Block` | `Off`   | `v1.0.0`      | `2025-05-19` |
+| Settings path                  | Default | Introduced in | Release date |
+| ------------------------------ | ------- | ------------- | ------------ |
+| `Other → Distraction Blocking` | `Off`   | `v1.0.0`      | `2025-05-19` |
 
 - This feature only hides related page elements and does not change the video content itself.
 - After YouTube's page structure changes, individual product modules may temporarily fail to hide.
@@ -38,9 +38,9 @@ Hide merchandise shelves, shopping suggestions, ticket offers and some in-player
 
 Enable this option when Home asks you to rate a recommendation. The survey card disappears and nearby videos fill the gap.
 
-| Settings path      | Default | Introduced in | Release date |
-| ------------------ | ------- | ------------- | ------------ |
-| `Other → Ad Block` | `Off`   | `v3.2.1`      | `2026-12-23` |
+| Settings path                  | Default | Introduced in | Release date |
+| ------------------------------ | ------- | ------------- | ------------ |
+| `Other → Distraction Blocking` | `Off`   | `v3.2.1`      | `2026-12-23` |
 
 <a name="other-anti-ad-playables"></a>
 
@@ -48,13 +48,19 @@ Enable this option when Home asks you to rate a recommendation. The survey card 
 
 Turn this on to remove the Playables shelf from Home on desktop and mobile web. The video rows above and below it move together.
 
-| Settings path      | Default | Introduced in | Release date |
-| ------------------ | ------- | ------------- | ------------ |
-| `Other → Ad Block` | `Off`   | `v3.3.1`      | `2026-12-31` |
+| Settings path                  | Default | Introduced in | Release date |
+| ------------------------------ | ------- | ------------- | ------------ |
+| `Other → Distraction Blocking` | `Off`   | `v3.3.1`      | `2026-12-31` |
 
 ### Did Playables return after upgrading?
 
-Starting in 3.3.1, [display ad blocking](#other-anti-ad-image) leaves Playables visible. In **Other → Ad Blocking**, enable the Home Playables option separately. You can keep Shorts or [hide them independently](other-shorts.md#other-shorts-home-search).
+Starting in 3.3.1, [display ad blocking](#other-anti-ad-image) leaves Playables visible. In **Other → Distraction Blocking**, enable the Home Playables option separately. You can keep Shorts or [hide them independently](other-shorts.md#other-shorts-home-search).
+
+<a name="other-anti-ad-ask-youtube"></a>
+
+## Hide Ask YouTube
+
+Turn this on in **Other → Distraction Blocking** to hide Ask YouTube in the search box, search filters, video actions, player shortcuts and video descriptions. This setting is off by default and leaves regular search available.
 
 <a name="other-hide-app-banner"></a>
 
@@ -62,9 +68,9 @@ Starting in 3.3.1, [display ad blocking](#other-anti-ad-image) leaves Playables 
 
 On iPhone or iPad, enable this setting in Safari and reload YouTube. If the YouTube app is installed, Safari still shows its Open banner.
 
-| Settings path      | Default | Introduced in | Release date |
-| ------------------ | ------- | ------------- | ------------ |
-| `Other → Ad Block` | `Off`   | `v3.3.0`      | `2026-12-28` |
+| Settings path                  | Default | Introduced in | Release date |
+| ------------------------------ | ------- | ------------- | ------------ |
+| `Other → Distraction Blocking` | `Off`   | `v3.3.0`      | `2026-12-28` |
 
 ## Related features
 

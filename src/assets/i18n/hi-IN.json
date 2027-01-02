@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "विज्ञापन ब्लॉक",
+			"title": "ध्यान भटकाने वाली चीज़ें छिपाएँ",
 			"checkbox": {
 				"hideAppBanner": "ऐप डाउनलोड का बैनर छिपाएँ",
 				"enable": "चित्र-और-पाठ मूल विज्ञापन ब्लॉक करें",
 				"enableMerch": "चैनल मर्चेंडाइज़ ब्लॉक करें",
 				"enableSurvey": "वीडियो रेटिंग सर्वे छिपाएँ",
+				"enableAskYouTube": "Ask YouTube छिपाएँ",
 				"enablePlayables": "होम पेज पर गेम छिपाएँ"
 			},
 			"tips": {

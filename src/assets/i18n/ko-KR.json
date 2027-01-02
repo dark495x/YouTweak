@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "광고 차단",
+			"title": "방해 요소 숨기기",
 			"checkbox": {
 				"hideAppBanner": "앱 다운로드 배너 숨기기",
 				"enable": "이미지/텍스트 네이티브 광고 차단",
 				"enableMerch": "채널 상점 노출 차단",
 				"enableSurvey": "동영상 평가 설문 숨기기",
+				"enableAskYouTube": "Ask YouTube 숨기기",
 				"enablePlayables": "홈에서 미니게임 숨기기"
 			},
 			"tips": {

@@ -33,6 +33,7 @@ const mobilePlugins = new Set<string>([
 	"other.antiAD.enableMerch",
 	"other.antiAD.enableSurvey",
 	"other.antiAD.enablePlayables",
+	"other.antiAD.enableAskYouTube",
 	"other.antiAD.hideAppBanner",
 	"other.premiumLogo.enable",
 	"other.logoCountryCode",

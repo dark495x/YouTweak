@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Werbeblocker",
+			"title": "Ablenkungen ausblenden",
 			"checkbox": {
 				"hideAppBanner": "App-Downloadbanner ausblenden",
 				"enable": "Bild- und Textanzeigen blockieren",
 				"enableMerch": "Kanal-Merchandising blockieren",
 				"enableSurvey": "Videoumfragen ausblenden",
+				"enableAskYouTube": "Ask YouTube ausblenden",
 				"enablePlayables": "Playables auf der Startseite ausblenden"
 			},
 			"tips": {

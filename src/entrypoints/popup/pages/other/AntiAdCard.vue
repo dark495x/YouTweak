@@ -22,7 +22,7 @@
 				<HomePreview :count="4" />
 			</div>
 			<HomePreview
-				v-else-if="preview !== 'enableMerch'"
+				v-else-if="preview !== 'enableMerch' && preview !== 'enableAskYouTube'"
 				class="ad-preview"
 				:class="{ survey: preview === 'enableSurvey', games: preview === 'enablePlayables' }"
 				:count="4"
@@ -84,9 +84,12 @@
 			</HomePreview>
 			<div v-else class="watch-preview" aria-hidden="true">
 				<svg class="player" viewBox="0 0 864 486" preserveAspectRatio="xMidYMid slice"><PlayerLandscape /></svg>
-				<div class="channel"><i />Slow Trails</div>
+				<div class="channel">
+					<i />Slow Trails
+					<span v-if="preview === 'enableAskYouTube' && !config['other.antiAD.enableAskYouTube']">✦ Ask YouTube</span>
+				</div>
 				<Transition name="shelf">
-					<div v-if="!config['other.antiAD.enableMerch']" class="products">
+					<div v-if="preview === 'enableMerch' && !config['other.antiAD.enableMerch']" class="products">
 						<div v-for="(price, product) in { shirt: 24, mug: 12, cap: 18 }" :key="product">
 							<svg viewBox="0 0 60 60">
 								<ellipse cx="30" cy="52" rx="19" ry="2.5" fill="#0001" />
@@ -167,6 +170,7 @@ const controls = [
 	{ key: "enableMerch", anchor: "other-anti-ad-merch" },
 	{ key: "enableSurvey", anchor: "other-anti-ad-survey" },
 	{ key: "enablePlayables", anchor: "other-anti-ad-playables" },
+	{ key: "enableAskYouTube", anchor: "other-anti-ad-ask-youtube" },
 ] as const;
 const preview = ref<(typeof controls)[number]["key"] | "hideAppBanner">("enable");
 const toast = inject(toastKey)!;
@@ -323,6 +327,14 @@ function onAppBannerChange() {
 			gap: 8px;
 			font-weight: 600;
 			margin: 9px 0;
+		}
+		.channel span {
+			margin-inline-start: auto;
+			padding: 5px 10px;
+			border-radius: 16px;
+			background: #f2f2f2;
+			color: #161616;
+			font-size: 12px;
 		}
 		.products {
 			display: grid;

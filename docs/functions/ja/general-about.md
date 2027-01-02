@@ -55,4 +55,4 @@ Safari や Firefox で手動確認ができない場合は、インストール�
 ## 関連機能
 
 - [環境設定](general-preferences.md)
-- [広告ブロック](other-anti-ad.md)
+- [不要な要素を非表示](other-anti-ad.md)

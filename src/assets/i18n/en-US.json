@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Ad Block",
+			"title": "Distraction Blocking",
 			"checkbox": {
 				"hideAppBanner": "Hide the app download banner",
 				"enable": "Block image-and-text native ads",
 				"enableMerch": "Block channel merchandise",
 				"enableSurvey": "Hide video rating surveys",
+				"enableAskYouTube": "Hide Ask YouTube",
 				"enablePlayables": "Hide Playables on the Home page"
 			},
 			"tips": {

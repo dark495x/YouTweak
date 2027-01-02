@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "บล็อกโฆษณา",
+			"title": "ซ่อนสิ่งรบกวน",
 			"checkbox": {
 				"hideAppBanner": "ซ่อนแบนเนอร์ดาวน์โหลดแอป",
 				"enable": "บล็อกโฆษณาแบบเนทีฟภาพและข้อความ",
 				"enableMerch": "บล็อกสินค้าช่อง",
 				"enableSurvey": "ซ่อนแบบสำรวจให้คะแนนวิดีโอ",
+				"enableAskYouTube": "ซ่อน Ask YouTube",
 				"enablePlayables": "ซ่อนเกมในหน้าแรก"
 			},
 			"tips": {

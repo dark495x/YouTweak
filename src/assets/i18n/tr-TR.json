@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Reklam Engelleme",
+			"title": "Dikkat dağıtıcıları gizle",
 			"checkbox": {
 				"hideAppBanner": "Uygulama indirme bandını gizle",
 				"enable": "Görsel+metin yerel reklamları engelle",
 				"enableMerch": "Kanal ürünlerini engelle",
 				"enableSurvey": "Video değerlendirme anketlerini gizle",
+				"enableAskYouTube": "Ask YouTube’u gizle",
 				"enablePlayables": "Ana sayfadaki oyunları gizle"
 			},
 			"tips": {

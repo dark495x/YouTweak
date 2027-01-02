@@ -45,6 +45,16 @@ body.yttweak-anti-ad-playables {
 	}
 }
 
+body.yttweak-anti-ad-ask-youtube {
+	#masthead [client-ve-type="307188"],
+	yt-chip-cloud-chip-renderer[chip-style="STYLE_AI_MODE_CHIP"],
+	yt-button-view-model:has(> .you-chat-entrypoint-button),
+	.you-chat-entrypoint-button,
+	yt-video-description-youchat-section-view-model {
+		display: none !important;
+	}
+}
+
 body.yttweak-anti-ad-survey {
 	&.yttweak-mobile ytm-inline-survey-renderer,
 	&.yttweak-mobile ytm-rich-section-renderer:has(ytm-inline-survey-renderer),

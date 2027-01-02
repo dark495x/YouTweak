@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "বিজ্ঞাপন ব্লক",
+			"title": "বিক্ষেপ লুকান",
 			"checkbox": {
 				"hideAppBanner": "অ্যাপ ডাউনলোডের ব্যানার লুকান",
 				"enable": "ছবি ও লেখা-সহ নেটিভ বিজ্ঞাপন ব্লক করুন",
 				"enableMerch": "চ্যানেলের মার্চেন্ডাইজ ব্লক করুন",
 				"enableSurvey": "ভিডিও রেটিং সমীক্ষা লুকান",
+				"enableAskYouTube": "Ask YouTube লুকান",
 				"enablePlayables": "হোমপেজে গেম লুকান"
 			},
 			"tips": {

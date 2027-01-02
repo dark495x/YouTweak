@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "اشتہار بلاک",
+			"title": "دھیان ہٹاؤن والیاں چیزاں لُکاؤ",
 			"checkbox": {
 				"hideAppBanner": "ایپ ڈاؤن لوڈ دا بینر لکاؤ",
 				"enable": "تصویر تے متن والے اشتہار روکੋ",
 				"enableMerch": "چینل مرچنڈائز روکੋ",
 				"enableSurvey": "ویڈیو دی ریٹنگ دے سروے لُکاؤ",
+				"enableAskYouTube": "Ask YouTube لُکاؤ",
 				"enablePlayables": "ہوم پیج اُتے گیماں لُکاؤ"
 			},
 			"tips": {

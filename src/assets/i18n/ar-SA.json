@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "حجب الإعلانات",
+			"title": "حجب المشتتات",
 			"checkbox": {
 				"hideAppBanner": "إخفاء لافتة تنزيل التطبيق",
 				"enable": "حجب الإعلانات المدمجة بالصور والنص",
 				"enableMerch": "حجب منتجات القناة",
 				"enableSurvey": "إخفاء استطلاعات تقييم الفيديو",
+				"enableAskYouTube": "إخفاء Ask YouTube",
 				"enablePlayables": "إخفاء الألعاب على الصفحة الرئيسية"
 			},
 			"tips": {

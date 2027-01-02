@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Ad Block",
+			"title": "Masquer les distractions",
 			"checkbox": {
 				"hideAppBanner": "Masquer la bannière de téléchargement de l’app",
 				"enable": "Bloquer les publicités natives (image et texte)",
 				"enableMerch": "Bloquer les prospections des auteurs du canal",
 				"enableSurvey": "Masquer les sondages sur les vidéos",
+				"enableAskYouTube": "Masquer Ask YouTube",
 				"enablePlayables": "Masquer les jeux sur la page d’accueil"
 			},
 			"tips": {

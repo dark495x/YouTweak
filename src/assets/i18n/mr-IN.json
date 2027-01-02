@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "जाहिरात अवरोधक",
+			"title": "लक्ष विचलित करणारे घटक लपवा",
 			"checkbox": {
 				"hideAppBanner": "अ‍ॅप डाउनलोडचे बॅनर लपवा",
 				"enable": "प्रतिमा+मजकूर स्थानिक जाहिराती ब्लॉक करा",
 				"enableMerch": "चॅनेल मर्चेंडाईज ब्लॉक करा",
 				"enableSurvey": "व्हिडिओ रेटिंग सर्वेक्षणे लपवा",
+				"enableAskYouTube": "Ask YouTube लपवा",
 				"enablePlayables": "मुख्यपृष्ठावरील गेम लपवा"
 			},
 			"tips": {

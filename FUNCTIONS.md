@@ -1064,7 +1064,7 @@ You can also block an author or channel from a comment or video menu. Select Und
 
 <a name="other-anti-ad"></a>
 
-## Ad Blocking
+## Distraction Blocking
 
 <a name="other-hide-app-banner"></a>
 
@@ -1072,7 +1072,7 @@ You can also block an author or channel from a comment or video menu. Select Und
 
 Default: `Off` | Version: `v3.3.0 (2026-12-28)`
 
-On iPhone and iPad, turn on **Other → Ad Block → Hide the app download banner** and reload the page. This is off by default. If YouTube is installed, Safari’s **Open** banner cannot be hidden.
+On iPhone and iPad, turn on **Other → Distraction Blocking → Hide the app download banner** and reload the page. This is off by default. If YouTube is installed, Safari’s **Open** banner cannot be hidden.
 
 <a name="other-anti-ad-image"></a>
 
@@ -1125,6 +1125,12 @@ Off by default. Hides the entire video rating survey row in the Home feed withou
 Default: `Off` | Version: `v3.3.1 (2026-12-31)`
 
 Hide the Playables shelf on the YouTube Home page on desktop and mobile. This setting is independent of display ad and Shorts blocking. Starting with 3.3.1, turn it on separately to keep hiding Playables.
+
+<a name="other-anti-ad-ask-youtube"></a>
+
+### Hide Ask YouTube
+
+Turn this on in **Other → Distraction Blocking** to hide Ask YouTube in the search box, search filters, video actions, player shortcuts and video descriptions. This setting is off by default and leaves regular search available.
 
 <a name="other-shorts"></a>
 

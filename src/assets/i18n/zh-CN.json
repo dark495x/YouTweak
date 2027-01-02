@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "广告屏蔽",
+			"title": "干扰项屏蔽",
 			"checkbox": {
 				"hideAppBanner": "隐藏 App 下载横幅",
 				"enable": "屏蔽图文广告",
 				"enableMerch": "屏蔽频道主商品推荐",
 				"enableSurvey": "屏蔽视频评分问卷",
+				"enableAskYouTube": "屏蔽 Ask YouTube",
 				"enablePlayables": "屏蔽首页游戏大本营"
 			},
 			"tips": {

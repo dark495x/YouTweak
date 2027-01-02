@@ -65,7 +65,7 @@ On desktop Shorts, hover over the speed button to pick a preset. Rotation, mirro
 
 ## Related features
 
-- [Ad Block](other-anti-ad.md)
+- [Distraction Blocking](other-anti-ad.md)
 - [Video display](player-interface.md)
 - [Speed controls](player-speed-controls.md)
 - [Subtitle style](player-subtitle-style.md)

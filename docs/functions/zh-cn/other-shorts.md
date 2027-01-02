@@ -65,7 +65,7 @@
 
 ## 相关功能
 
-- [广告屏蔽](other-anti-ad.md)
+- [干扰项屏蔽](other-anti-ad.md)
 - [画面显示](player-interface.md)
 - [调速控件](player-speed-controls.md)
 - [字幕样式](player-subtitle-style.md)

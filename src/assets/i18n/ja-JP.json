@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "広告ブロック",
+			"title": "不要な要素を非表示",
 			"checkbox": {
 				"hideAppBanner": "アプリのダウンロードバナーを非表示",
 				"enable": "画像とテキストのネイティブ広告をブロックする",
 				"enableMerch": "チャンネル主のおすすめ商品をブロックする",
 				"enableSurvey": "動画の評価アンケートを非表示にする",
+				"enableAskYouTube": "「Ask YouTube」を非表示にする",
 				"enablePlayables": "ホームの「プレイアブル」を非表示にする"
 			},
 			"tips": {

@@ -367,12 +367,13 @@
 			}
 		},
 		"antiAD": {
-			"title": "Blok Iklan",
+			"title": "Sembunyikan gangguan",
 			"checkbox": {
 				"hideAppBanner": "Sembunyikan sepanduk muat turun aplikasi",
 				"enable": "Blok iklan asli imej+teks",
 				"enableMerch": "Blok barangan saluran",
 				"enableSurvey": "Sembunyikan tinjauan penilaian video",
+				"enableAskYouTube": "Sembunyikan Ask YouTube",
 				"enablePlayables": "Sembunyikan permainan pada halaman utama"
 			},
 			"tips": {

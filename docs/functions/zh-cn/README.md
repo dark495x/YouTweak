@@ -66,7 +66,7 @@
 - ▶ [每行数量](other-home.md)
 - [评论](other-comment.md)
 - [内容过滤](other-filters.md)
-- [广告屏蔽](other-anti-ad.md)
+- [干扰项屏蔽](other-anti-ad.md)
 - ▶ [Shorts (短视频)](other-shorts.md)
 - [回退](other-rollback.md)
 - [灰度测试开关](other-experiments.md)
