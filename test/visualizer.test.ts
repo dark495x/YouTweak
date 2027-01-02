@@ -15,6 +15,7 @@ test("visualizer batches spectrum drawing and releases camera motion across play
 		currentSrc: "test",
 		readyState: 4,
 		currentTime: 1,
+		playbackRate: 1,
 		paused: false,
 		animate([initial]: Keyframe[]) {
 			animations++;
@@ -139,21 +140,33 @@ test("visualizer batches spectrum drawing and releases camera motion across play
 	assert.equal(canvases[1].height, canvases[0].height);
 	assert.equal(animations, 1);
 	assert.notEqual(first.translate, pose.translate);
+	const afterSeek = pose;
+	video.currentTime += 0.017;
+	frame!(141);
+	assert.equal(draws, 3);
+	assert.equal(pose, afterSeek);
+	video.playbackRate = 2;
+	video.currentTime += 0.034;
+	frame!(158);
+	assert.equal(pose, afterSeek);
+	video.currentTime += 0.034;
+	frame!(175);
+	assert.notEqual(pose, afterSeek);
 	video.paused = true;
 	video.dispatchEvent(new Event("pause"));
 	assert.equal(cancelled, 1);
 	assert.equal(frame, undefined);
 	video.paused = false;
 	video.dispatchEvent(new Event("playing"));
-	frame!(150);
+	frame!(195);
 	assert.equal(animations, 2);
 	reduced.matches = true;
 	reduced.dispatchEvent(new Event("change"));
-	frame!(175);
+	frame!(215);
 	assert.equal(cancelled, 2);
 	assert.equal(animations, 2);
 	reduced.matches = false;
-	frame!(200);
+	frame!(240);
 	assert.equal(animations, 3);
 	club.disable();
 	assert.equal(cancelled, 3);

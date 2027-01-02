@@ -113,6 +113,7 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		average = 0;
 
 	let motion: Animation | undefined;
+	let lastMotion = 0;
 	const clearMotion = () => {
 		motion?.cancel();
 		motion = undefined;
@@ -193,9 +194,14 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 			sampleColors(now);
 		}
 		const energy = Math.min(1, average * 2 + bass);
-		if (!reduced.matches && settings["other.widgets.club.motion"]) {
+		const motionElapsed = Math.abs(t - lastMotion) / (video.playbackRate || 1);
+		if (reduced.matches || !settings["other.widgets.club.motion"]) {
+			if (motion) clearMotion();
+		} else if (!motion || motionElapsed >= 1 / 30 - 0.001) {
+			// Limit camera updates to 30 Hz without delaying seeks or slowing the spectrum.
+			lastMotion = t;
 			// Let the camera coast between kicks while the zoom responds immediately.
-			sway += (Math.sqrt(energy) - sway) * (1 - Math.exp(-dt * 4));
+			sway += (Math.sqrt(energy) - sway) * (1 - Math.exp(-Math.min(0.08, motionElapsed) * 4));
 			const roll = (4.4 * Math.sin(t * 1.85) + 1.6 * Math.sin(t * 3.7 + 0.8)) * sway;
 			const x = 2.8 * Math.sin(t * 1.43) * sway;
 			const y = 1.9 * Math.sin(t * 2.65 + 0.5) * sway;
@@ -214,7 +220,7 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 				motion.pause();
 				motion.currentTime = 500;
 			}
-		} else if (motion) clearMotion();
+		}
 		const glow = settings["other.widgets.club.glow"];
 		canvas.classList.toggle("glow", glow);
 		const spots = settings["other.widgets.club.spots"] && !reduced.matches;
