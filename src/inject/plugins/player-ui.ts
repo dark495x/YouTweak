@@ -1,4 +1,4 @@
-import { bodyClass, secToMMDD } from "../util/helper";
+import { bodyClass, secToMMDD, setLabelText } from "../util/helper";
 import type { Plugin } from "../types";
 import { activePlayer, shortsPlayer } from "../shared/player";
 import config from "../config";
@@ -144,7 +144,7 @@ function updateVideoProgress() {
 	if (showProgress) syncProgressMotion(currentTime, live ? 0 : duration);
 	if (!showTime) return;
 	const text = live ? secToMMDD(currentTime, currentTime > 3600) : `${secToMMDD(currentTime, duration > 3600)}/${secToMMDD(duration)}`;
-	if (progressTag.textContent !== text) progressTag.textContent = text;
+	setLabelText(progressTag, text);
 }
 
 function stopVideoProgress() {

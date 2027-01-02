@@ -51,6 +51,13 @@ export function keepPlayerFocus(event: MouseEvent) {
 	if (event.button === 0) event.preventDefault();
 }
 
+// Reuse the text node so updating a label doesn't wake subtree insertion observers.
+export function setLabelText(label: HTMLElement, text: string) {
+	const node = label.firstChild;
+	if (!node || node.nodeType !== Node.TEXT_NODE || node.nextSibling) label.textContent = text;
+	else if (node.nodeValue !== text) node.nodeValue = text;
+}
+
 export function touchPlayer() {
 	const player = activePlayer.player;
 	if (!player) return false;
