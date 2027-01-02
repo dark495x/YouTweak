@@ -3,6 +3,7 @@ import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import { i18n } from "../i18n";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
+import { hasAuthoredLayout } from "../util/captionTranslation";
 
 import type { Plugin } from "../types";
 
@@ -35,19 +36,12 @@ let isMiniPlayerDismissed = false;
 let currentPinnedPlayer: HTMLDivElement | null = null;
 let closeButton: HTMLButtonElement | null = null;
 let returnButton: HTMLButtonElement | null = null;
-let miniPlayerStyle: HTMLStyleElement | null = null;
 let updateFrame = 0;
 let globalListenersBound = false;
 let anchorBottomScrollY: number | null = null;
 let lastLayoutSignature = "";
 let captionLayoutWidth = 0;
-let captionFontSize = 0;
-const captionObserver = new MutationObserver(() => {
-	const segment = currentPinnedPlayer?.querySelector<HTMLElement>(".ytp-caption-segment");
-	if (isMiniPlayerActive && segment && parseFloat(getComputedStyle(segment).fontSize) !== captionFontSize) {
-		applyMiniPlayerLayout(gesture?.rect);
-	}
-});
+const captionObserver = new MutationObserver(updateCaptionScale);
 let stackRootElements: HTMLElement[] = [];
 let layoutStyleSnapshots: LayoutStyleSnapshot[] = [];
 type MiniPlayerRect = { left: number; top: number; width: number; height: number };
@@ -233,6 +227,8 @@ function clearPlayerLayout(player: HTMLDivElement | null) {
 	player.removeAttribute("data-yttweak-mini-player-caption-minimum");
 	player.style.removeProperty("--yttweak-mini-player-width");
 	player.style.removeProperty("--yttweak-mini-player-height");
+	player.style.removeProperty("--yttweak-mini-player-source-height");
+	player.style.removeProperty("--yttweak-mini-player-caption-scale");
 	player.style.removeProperty("--yttweak-mini-player-left");
 	player.style.removeProperty("--yttweak-mini-player-right");
 	player.style.removeProperty("--yttweak-mini-player-top");
@@ -251,17 +247,6 @@ function applyBodyClasses(position: MiniPlayerPosition) {
 	for (const candidate of ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const) {
 		document.body.classList.toggle(`${BODY_POSITION_PREFIX}${candidate}`, candidate === position);
 	}
-}
-
-function ensureMiniPlayerStyle() {
-	if (miniPlayerStyle) {
-		return miniPlayerStyle;
-	}
-
-	miniPlayerStyle = document.createElement("style");
-	miniPlayerStyle.id = "yttweak-mini-player-style";
-	document.head.appendChild(miniPlayerStyle);
-	return miniPlayerStyle;
 }
 
 function clearStackRoots() {
@@ -372,6 +357,28 @@ function ensureMiniPlayerButtons() {
 	if (returnButton.parentElement !== player) player.appendChild(returnButton);
 }
 
+function updateCaptionScale() {
+	const player = currentPinnedPlayer;
+	if (!player) return;
+	// A temporary language notice can precede the styled cue and use a different font.
+	const segment = player.querySelector("[data-yttweak-plain] .ytp-caption-segment") ?? player.querySelector(".ytp-caption-segment");
+	const fontSize = segment ? parseFloat(getComputedStyle(segment).fontSize) : 0;
+	const ratio = parseFloat(player.style.getPropertyValue("--yttweak-mini-player-width")) / captionLayoutWidth;
+	// Paused cues can retain the previous window's font. Fit effects to the new height without moving them.
+	const authored = hasAuthoredLayout();
+	const targetSize = authored ? parseFloat(player.style.getPropertyValue("--yttweak-mini-player-height")) / 22.5 : 14;
+	const scale = fontSize > 0 ? Math.max(ratio, targetSize / fontSize) : ratio;
+	player.toggleAttribute("data-yttweak-mini-player-caption-minimum", !authored && scale > ratio);
+	player.style.setProperty("--yttweak-mini-player-caption-scale", String(authored ? Math.min(1, scale) : scale));
+}
+
+function setMiniPlayerSize(player: HTMLElement, width: number, height: number) {
+	player.style.setProperty("--yttweak-mini-player-width", `${width}px`);
+	player.style.setProperty("--yttweak-mini-player-height", `${height}px`);
+	player.dataset.yttweakMiniPlayerDensity = width < 420 ? "compact" : width < 520 ? "cozy" : "full";
+	updateCaptionScale();
+}
+
 function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
 	const player = currentPinnedPlayer || videoPlayer.player;
 	if (!player) {
@@ -426,29 +433,11 @@ function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
 		}
 	}
 
-	player.style.setProperty("--yttweak-mini-player-width", `${width}px`);
-	player.style.setProperty("--yttweak-mini-player-height", `${height}px`);
+	setMiniPlayerSize(player, width, height);
 	player.style.setProperty("--yttweak-mini-player-left", left);
 	player.style.setProperty("--yttweak-mini-player-right", right);
 	player.style.setProperty("--yttweak-mini-player-top", top);
 	player.style.setProperty("--yttweak-mini-player-bottom", bottom);
-	player.dataset.yttweakMiniPlayerDensity = width < 420 ? "compact" : width < 520 ? "cozy" : "full";
-	const captionSegment = player.querySelector<HTMLElement>(".ytp-caption-segment");
-	captionFontSize = captionSegment ? parseFloat(getComputedStyle(captionSegment).fontSize) : 0;
-	const captionScale = Math.max(width / (captionLayoutWidth || width), captionFontSize > 0 ? 14 / captionFontSize : 0);
-	player.toggleAttribute("data-yttweak-mini-player-caption-minimum", captionScale > width / (captionLayoutWidth || width));
-
-	const style = ensureMiniPlayerStyle();
-	style.textContent = `
-		:root {
-			--yttweak-mini-player-width: ${width}px;
-			--yttweak-mini-player-height: ${height}px;
-			--yttweak-mini-player-aspect-ratio: ${aspectRatio};
-			--yttweak-mini-player-caption-width: ${width / captionScale}px;
-			--yttweak-mini-player-caption-height: ${height / captionScale}px;
-			--yttweak-mini-player-caption-scale: ${captionScale};
-		}
-	`;
 	lastLayoutSignature = getLayoutSignature();
 }
 
@@ -590,10 +579,12 @@ function activateMiniPlayer() {
 	}
 
 	const playerRect = player.getBoundingClientRect();
-	captionLayoutWidth = playerRect.width;
+	captionLayoutWidth = playerRect.width || 1;
+	// The caption layer scales with the floating window. Keep the font reference independent of that layer.
+	player.style.setProperty("--yttweak-mini-player-source-height", `${playerRect.height}px`);
 	const captionContainer = player.querySelector(".ytp-caption-window-container");
 	if (captionContainer)
-		captionObserver.observe(captionContainer, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+		captionObserver.observe(captionContainer, { childList: true, subtree: true, attributeFilter: ["style", "data-yttweak-plain"] });
 	anchorBottomScrollY = window.scrollY + playerRect.bottom;
 	captureLayoutStyles(player);
 	currentPinnedPlayer = player;

@@ -48,17 +48,16 @@ function attach() {
 			lines.forEach((line, index) => line.toggleAttribute("data-yttweak-secondary", index >= lines.length - count));
 		}
 	};
-	// Match YouTube's 100% size on a 16:9 player, independent of the user's native font size.
 	const resize = new ResizeObserver(([entry]) => {
 		const { width, height } = entry.contentRect;
 		if (entry.target === container && height)
-			container.style.setProperty("--yttweak-caption-size", (site.mobile ? Math.min(width, height) : height) / 22.5 + "px");
+			container.style.setProperty("--yttweak-caption-height", (site.mobile ? Math.min(width, height) : height) + "px");
 	});
 	const captions = new MutationObserver(update);
 	const detach = () => {
 		captions.disconnect();
 		resize.disconnect();
-		container?.style.removeProperty("--yttweak-caption-size");
+		container?.style.removeProperty("--yttweak-caption-height");
 		container?.querySelectorAll("[data-yttweak-plain]").forEach((box) => box.removeAttribute("data-yttweak-plain"));
 		container?.querySelectorAll("[data-yttweak-secondary]").forEach((line) => line.removeAttribute("data-yttweak-secondary"));
 		for (const key in vars) container?.style.removeProperty(key);

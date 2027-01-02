@@ -36,6 +36,7 @@
 	}
 	.ytp-caption-segment {
 		@include caption;
-		font-size: var(--yttweak-caption-size) !important;
+		// Match YouTube's 100% size on a 16:9 player, independent of the native font setting.
+		font-size: calc(var(--yttweak-mini-player-source-height, var(--yttweak-caption-height)) / 22.5) !important;
 	}
 }

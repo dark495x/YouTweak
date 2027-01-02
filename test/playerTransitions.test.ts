@@ -1116,12 +1116,20 @@ test("watch Insights ignores stale player and caption data across a route change
 
 test("scroll mini-player restores watch layout on return but preserves YouTube's native mini-player size", async (t) => {
 	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { rememberCaptionLayout, clearCaptionTranslations } = await import("../src/inject/util/captionTranslation");
+	t.after(clearCaptionTranslations);
 	const player = Object.assign(new Control(), {
-		toggleAttribute() {},
+		toggleAttribute: t.mock.fn(),
 		focus() {},
-		getBoundingClientRect: () => ({ width: 800, bottom: 500 - window.scrollY }),
+		getBoundingClientRect: () => ({ width: 800, height: 450, bottom: 500 - window.scrollY }),
 	});
-	Object.assign(player.style, { getPropertyPriority: () => "" });
+	const layout = new Map<string, string>();
+	Object.assign(player.style, {
+		getPropertyPriority: () => "",
+		getPropertyValue: (key: string) => layout.get(key) ?? "",
+		setProperty: (key: string, value: string) => layout.set(key, value),
+		removeProperty: (key: string) => layout.delete(key),
+	});
 	const media = Object.assign(new Control(), { className: "html5-main-video" });
 	const sizes = new Map([
 		["width", "1337px"],
@@ -1184,6 +1192,8 @@ test("scroll mini-player restores watch layout on return but preserves YouTube's
 	flush();
 	assert.equal(button("close")?.title, "Fermer");
 	assert.equal(button("return")?.title, "Retour");
+	assert.equal(layout.get("--yttweak-mini-player-source-height"), "450px");
+	assert.equal(layout.get("--yttweak-mini-player-caption-scale"), "0.6");
 	toggle(false);
 	assert.ok(button("close"));
 	assert.equal(button("return"), undefined);
@@ -1193,17 +1203,34 @@ test("scroll mini-player restores watch layout on return but preserves YouTube's
 	button("return")!.dispatchEvent(click);
 	flush();
 	assert.equal(sizes.get("width"), "1337px");
+	assert.equal(layout.size, 0);
 	assert.equal(click.defaultPrevented, true);
 	assert.equal(window.scrollY, 0);
+	const caption = Object.assign(new Control(), { className: "ytp-caption-segment", fontSize: "6px" });
+	player.append(caption);
+	rememberCaptionLayout(new URL("/api/timedtext?v=AAAAAAAAAAA", location.href), {
+		events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "A", pPenId: 1 }] }],
+	});
 	Object.assign(window, { scrollY: 1000 });
 	window.dispatchEvent(new Event("scroll"));
 	flush();
+	assert.equal(layout.get("--yttweak-mini-player-caption-scale"), "1");
+	assert.deepEqual(player.toggleAttribute.mock.calls.at(-1)?.arguments, ["data-yttweak-mini-player-caption-minimum", false]);
+	caption.fontSize = "12px";
+	config.config = { ...config.config, "player.miniPlayer.size": "320x180" };
+	window.dispatchEvent(new Event("resize"));
+	flush();
+	assert.equal(layout.get("--yttweak-mini-player-caption-scale"), String(8 / 12));
+	caption.fontSize = "6px";
 	button("return")!.dispatchEvent(new Event("click"));
 	assert.equal(window.scrollY, 0);
 	flush();
+	clearCaptionTranslations();
 	Object.assign(window, { scrollY: 1000 });
 	window.dispatchEvent(new Event("scroll"));
 	flush();
+	assert.equal(layout.get("--yttweak-mini-player-caption-scale"), String(14 / 6));
+	assert.deepEqual(player.toggleAttribute.mock.calls.at(-1)?.arguments, ["data-yttweak-mini-player-caption-minimum", true]);
 	window.location.href = "https://www.youtube.com/";
 	document.dispatchEvent(new Event("yt-navigate-start"));
 	Object.assign(player.classList, { contains: (name: string) => name === "ytp-player-minimized" });
@@ -1213,6 +1240,7 @@ test("scroll mini-player restores watch layout on return but preserves YouTube's
 	flush();
 	assert.equal(sizes.get("width"), "400px");
 	assert.equal(sizes.get("height"), "225px");
+	assert.equal(layout.size, 0);
 });
 
 test("the below-player bar reuses buttons and restores the native toolbar in fullscreen and on disable", async (t) => {
