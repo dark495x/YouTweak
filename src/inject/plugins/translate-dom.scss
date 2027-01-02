@@ -121,7 +121,7 @@ ytd-expandable-metadata-renderer:has(.videoSummaryContentViewModelParagraphConta
 
 #description-inline-expander {
 	body.yttweak-translate-video-description & {
-		&:not([is-expanded]):has(> .yttweak-video-description-translate-snippet) {
+		&:not([is-expanded])[show-expand-button] {
 			padding-bottom: 26px;
 			> #expand {
 				bottom: 0 !important;
