@@ -6,6 +6,7 @@ import {
 	flattenCaptionStyles,
 	needsCaptionComposition,
 	needsCaptionHook,
+	pairStyledTrack,
 	preferredTrack,
 	removeEmbeddedLines,
 	styledTrack,
@@ -144,15 +145,15 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		if (!second) return first;
 	}
 	if (second && (styled || styledTrack(second))) {
-		// Keep the authored layers on their own timeline. Flatten only the companion track.
 		const effects = styled ? first : second;
-		const companion = removeEmbeddedLines(
-			parseCues(effects, false),
-			styled ? parseCues(second, secondarySource.kind === "asr") : parseCues(first, primarySource.kind === "asr"),
-		);
+		const authored = parseCues(effects, false);
+		const automatic = (styled ? secondarySource : primarySource).kind === "asr";
+		const companion = removeEmbeddedLines(authored, parseCues(styled ? second : first, automatic));
 		if (!companion.length) return effects;
-		const plain = styled ? bilingualEvents([], companion, record) : bilingualEvents(companion, []);
-		return { ...effects, events: [...(effects.events ?? []), ...plain] };
+		const positioned = effects.events?.some((event) => event?.wpWinPosId != null && effects.wpWinPositions?.[event.wpWinPosId]);
+		const aligned = positioned && !automatic ? alignSecondaryCues(authored, companion) : companion;
+		const plain = styled ? bilingualEvents([], aligned, record) : bilingualEvents(aligned, []);
+		return positioned ? pairStyledTrack(effects, plain) : { ...effects, events: [...(effects.events ?? []), ...plain] };
 	}
 	const base = parseCues(first, primarySource.kind === "asr");
 	if (!base.length) return data;

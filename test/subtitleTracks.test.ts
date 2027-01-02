@@ -919,4 +919,58 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 	const paired = await hook.handler(english, tracks[0].baseUrl, {} as XMLHttpRequest);
 	assert.equal(paired.events[0].segs[0].utf8, "en\nA\nB");
 	assert.equal(requests.length, 2);
+
+	await t.test("native Chinese follows the English effects even when the two tracks split lines differently", async () => {
+		clearSubtitleCache();
+		config.config = {
+			...saved,
+			"player.settings.subtitleTranslation": true,
+			"player.settings.subtitleBilingual": true,
+			"player.settings.subtitlePreferNative": true,
+			"player.settings.subtitleTarget": "zh-TW",
+			"player.settings.subtitleCustom": false,
+		};
+		// uoYegcqyfxE uses three simultaneous pens and zero-width padding for each English line.
+		const effects = {
+			wpWinPositions: [
+				{ ahHorPos: 50, avVerPos: 100 },
+				{ ahHorPos: 82, avVerPos: 86 },
+			],
+			events: [1, 2, 3].flatMap((pPenId) => [
+				{ tStartMs: 0, dDurationMs: 4000, wpWinPosId: 0, wsWinStyleId: 1, segs: [{ utf8: "\u200b" }, { utf8: "A", pPenId }] },
+				{ tStartMs: 3000, dDurationMs: 1000, wpWinPosId: 1, wsWinStyleId: 1, segs: [{ utf8: "\u200b" }, { utf8: "B", pPenId }] },
+			]),
+		};
+		const original = structuredClone(effects);
+		t.mock.method(globalThis, "fetch", async (url: string) => {
+			assert.equal(new URL(url).searchParams.get("lang"), "zh-TW");
+			return Response.json({
+				events: [
+					{ tStartMs: 0, dDurationMs: 1600, segs: [{ utf8: "甲" }] },
+					{ tStartMs: 1600, dDurationMs: 2400, segs: [{ utf8: "乙" }] },
+					{ tStartMs: 6000, dDurationMs: 500, segs: [{ utf8: "丙" }] },
+				],
+			});
+		});
+		for (const swap of [false, true]) {
+			config.config["player.settings.subtitleSwap"] = swap;
+			const paired = await hook.handler(effects, tracks[0].baseUrl, {} as XMLHttpRequest);
+			assert.deepEqual(effects, original);
+			assert.deepEqual(paired.events.slice(0, 6), original.events);
+			assert.deepEqual(paired.wpWinPositions.slice(2), [
+				{ ahHorPos: 50, avVerPos: 90 },
+				{ ahHorPos: 62, avVerPos: 66 },
+			]);
+			assert.deepEqual(paired.events.slice(6), [
+				...[
+					{ tStartMs: 0, dDurationMs: 1600, wpWinPosId: 2, text: "甲" },
+					{ tStartMs: 1600, dDurationMs: 1400, wpWinPosId: 2, text: "乙" },
+					{ tStartMs: 3000, dDurationMs: 1000, wpWinPosId: 3, text: "乙" },
+				].flatMap(({ text, ...cue }) =>
+					[1, 2, 3].map((pPenId) => ({ ...cue, wsWinStyleId: 1, segs: [{ utf8: "\u200b" }, { utf8: text, pPenId }] })),
+				),
+				{ tStartMs: 6000, dDurationMs: 500, segs: [{ utf8: "丙" }] },
+			]);
+		}
+	});
 });

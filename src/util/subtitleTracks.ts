@@ -311,18 +311,9 @@ export function styledTrack(data: Json3) {
 	});
 }
 
-export async function translateStyledTrack(
-	data: Json3,
-	translate: (texts: string[]) => Promise<string[]>,
-	placement: "before" | "after" | "replace",
-	threeRows: boolean,
-	translateOriginal?: (texts: string[]) => Promise<string[]>,
-): Promise<Json3> {
-	const events = [...(data.events ?? [])];
-	const positions = [...(data.wpWinPositions ?? [])];
-	const lines = new Map<string, number>();
+function visibleLayers(data: Json3) {
 	const cues = [];
-	for (const [index, event] of events.entries()) {
+	for (const [index, event] of (data.events ?? []).entries()) {
 		if (!event?.segs?.length) continue;
 		const visible = event.segs.find((seg) => seg.pPenId != null && /[^\s\u200B-\u200D\uFEFF]/.test(seg.utf8 ?? ""));
 		const pen = visible?.pPenId ?? event.pPenId;
@@ -334,13 +325,89 @@ export async function translateStyledTrack(
 			.replace(/[\u200B-\u200D\uFEFF]/g, "")
 			.trim();
 		if (!text) continue;
-		if (!lines.has(text)) lines.set(text, lines.size);
-		cues.push({ index, pen, text });
+		cues.push({ index, event, pen, text });
 	}
+	return cues;
+}
+
+// Reuse one offset per source position, including animated frames.
+function companionPositions(data: Json3) {
+	const positions = [...(data.wpWinPositions ?? [])];
+	const offsets = new Map<number, number>();
+	function offset(pos: number) {
+		if (!offsets.has(pos)) {
+			const { ahHorPos: x = 50, avVerPos: y = 50 } = positions[pos];
+			offsets.set(pos, positions.length);
+			positions.push({
+				...positions[pos],
+				ahHorPos: x <= 25 ? x + 20 : x >= 75 ? x - 20 : x,
+				// Lines near the sides wrap sooner. Leave room vertically as well.
+				avVerPos: y + (y < 50 ? 1 : -1) * (x > 25 && x < 75 ? 10 : 20),
+			});
+		}
+		return offsets.get(pos)!;
+	}
+	return { positions, offset };
+}
+
+export function pairStyledTrack(data: Json3, companion: ReturnType<typeof bilingualEvents>): Json3 {
+	const events = [...(data.events ?? [])];
+	const { positions, offset } = companionPositions(data);
+	const layers = visibleLayers(data)
+		.flatMap(({ event, pen }) => {
+			const { tStartMs: start = 0, dDurationMs = 0, wpWinPosId: pos, wsWinStyleId, segs = [] } = event;
+			if (pos == null || !positions[pos] || dDurationMs <= 0) return [];
+			// YouTube merges simultaneous single-segment captions. Retain the
+			// author's zero-width padding so stroke and shadow render separately.
+			const padding = segs.filter((s) => s.utf8 && /^\u200b+$/.test(s.utf8));
+			return [{ start, end: start + dDurationMs, pos, wsWinStyleId, padding, pen }];
+		})
+		.sort((a, b) => a.start - b.start);
+	// Native translations can split or span authored lines. Follow the newest active
+	// window, keeping all its outline/shadow layers and the companion's own text.
+	let next = 0;
+	let active: typeof layers = [];
+	for (const { tStartMs, dDurationMs, segs } of companion) {
+		const end = tStartMs + dDurationMs;
+		for (let start = tStartMs; start < end;) {
+			while (layers[next]?.start <= start) active.push(layers[next++]);
+			active = active.filter((layer) => layer.end > start);
+			const latest = active.at(-1);
+			const until = Math.min(end, layers[next]?.start ?? end, ...active.map((layer) => layer.end));
+			const timing = { tStartMs: start, dDurationMs: until - start };
+			if (!latest) events.push({ ...timing, segs });
+			else {
+				for (const layer of active) {
+					if (layer.start !== latest.start || layer.pos !== latest.pos) continue;
+					events.push({
+						...timing,
+						wpWinPosId: offset(layer.pos),
+						wsWinStyleId: layer.wsWinStyleId,
+						segs: [...layer.padding, { utf8: segs[0].utf8, pPenId: layer.pen }],
+					});
+				}
+			}
+			start = until;
+		}
+	}
+	return { ...data, events, wpWinPositions: positions };
+}
+
+export async function translateStyledTrack(
+	data: Json3,
+	translate: (texts: string[]) => Promise<string[]>,
+	placement: "before" | "after" | "replace",
+	threeRows: boolean,
+	translateOriginal?: (texts: string[]) => Promise<string[]>,
+): Promise<Json3> {
+	const events = [...(data.events ?? [])];
+	const { positions, offset } = companionPositions(data);
+	const cues = visibleLayers(data);
+	const lines = new Map<string, number>();
+	for (const { text } of cues) if (!lines.has(text)) lines.set(text, lines.size);
 	if (!lines.size) return data;
 	const texts = [...lines.keys()];
 	const [translations, originals] = await Promise.all([translate(texts), translateOriginal?.(texts)]);
-	const offsets = new Map<number, number>();
 	for (const { index, pen, text } of cues) {
 		const line = lines.get(text)!;
 		if (originals?.[line]) events[index] = { ...events[index], segs: [{ utf8: originals[line], pPenId: pen }] };
@@ -349,7 +416,7 @@ export async function translateStyledTrack(
 		const event = events[index];
 		const segment = { utf8, pPenId: pen };
 		const pos = event.wpWinPosId ?? 0;
-		const position = positions[pos];
+		const position = data.wpWinPositions?.[pos];
 		if (placement === "replace") {
 			events[index] = { ...event, segs: [segment] };
 		} else if (!position || (pen == null && event.wpWinPosId == null)) {
@@ -362,21 +429,11 @@ export async function translateStyledTrack(
 						: [...original, { ...segment, utf8: "\n" + utf8 }],
 			};
 		} else {
-			// Reuse one offset per source position, including animated frames.
-			if (!offsets.has(pos)) {
-				const { ahHorPos: x = 50, avVerPos: y = 50 } = position;
-				offsets.set(pos, positions.length);
-				positions.push({
-					...position,
-					ahHorPos: x <= 25 ? x + 20 : x >= 75 ? x - 20 : x,
-					avVerPos: x > 25 && x < 75 ? y + (y < 50 ? 10 : -10) : y,
-				});
-			}
 			events.push({
 				tStartMs: event.tStartMs,
 				dDurationMs: event.dDurationMs,
 				wsWinStyleId: event.wsWinStyleId,
-				wpWinPosId: offsets.get(pos),
+				wpWinPosId: offset(pos),
 				segs: [segment],
 			});
 		}
