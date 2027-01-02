@@ -251,7 +251,7 @@ $grip-height: 22px;
 					flex-shrink: 0;
 					height: $mobile-control-size;
 				}
-				body:not(.yttweak-player-collapse-function-buttons) & > button,
+				&:not(.yttweak-collapsed) > button,
 				&.yttweak-tap-open > button {
 					flex-grow: 1;
 				}
@@ -330,7 +330,7 @@ $grip-height: 22px;
 						}
 					}
 				}
-				&:has(> .yttweak-mobile-speed-toggle[aria-expanded="false"]) > .yttweak-speed-buttons {
+				> .yttweak-mobile-speed-toggle[aria-expanded="false"] ~ .yttweak-speed-buttons {
 					display: none !important;
 				}
 			}

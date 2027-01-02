@@ -34,18 +34,17 @@ export function consumePlayerTap(event: PointerEvent, strip: HTMLElement) {
 export function watchPlayerControlTaps(signal: AbortSignal) {
 	let open: HTMLElement | null = null;
 	let keepVisible: number | undefined;
-	let overflow: ResizeObserver | undefined;
-	const collapsible =
-		"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons";
+	let clearOverflow: (() => void) | undefined;
+	const collapsible = ".yttweak-player-function-buttons.yttweak-collapsed, .yttweak-speed-buttons.yttweak-collapsed";
 	let pending: (PlayerDrag & { strip: HTMLElement; pointerId: number; slider: boolean }) | null = null;
 	const options = { capture: true, signal };
 
 	function close() {
 		if (keepVisible !== undefined) window.clearInterval(keepVisible);
 		keepVisible = undefined;
-		overflow?.disconnect();
-		overflow = undefined;
-		open?.classList.remove("yttweak-tap-open", "yttweak-tap-overflow");
+		clearOverflow?.();
+		clearOverflow = undefined;
+		open?.classList.remove("yttweak-tap-open");
 		open = null;
 		pending = null;
 	}
@@ -56,13 +55,17 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		const left = strip.parentElement;
 		if (left?.matches(".ytp-left-controls")) {
 			// The native left group clips its children even when the buttons have a higher z-index.
-			overflow = new ResizeObserver(() => {
+			const overflow = new ResizeObserver(() => {
 				const bounds = left.getBoundingClientRect();
 				const buttons = strip.getBoundingClientRect();
-				strip.classList.toggle("yttweak-tap-overflow", buttons.left < bounds.left || buttons.right > bounds.right);
+				left.classList.toggle("yttweak-tap-overflow", buttons.left < bounds.left || buttons.right > bounds.right);
 			});
 			overflow.observe(left);
 			overflow.observe(strip);
+			clearOverflow = () => {
+				overflow.disconnect();
+				left.classList.remove("yttweak-tap-overflow");
+			};
 		}
 		touchPlayer();
 		keepVisible = window.setInterval(() => {
@@ -70,11 +73,13 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		}, 600);
 	}
 
-	// A touchscreen can leave :hover latched. Restore it only for a real mouse or trackpad.
-	function resumeHover() {
+	// Touch can leave :hover latched. Restore normal hover and focus on mouse movement or Tab.
+	function resumeHover(event?: KeyboardEvent) {
+		if (event && event.key !== "Tab") return;
 		close();
 		document.body.classList.remove("yttweak-touch-controls");
 		document.removeEventListener("pointermove", onPointerMove, true);
+		document.removeEventListener("keydown", resumeHover, true);
 	}
 
 	function onPointerMove(event: PointerEvent) {
@@ -104,6 +109,7 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		});
 		document.body.classList.add("yttweak-touch-controls");
 		document.addEventListener("pointermove", onPointerMove, options);
+		document.addEventListener("keydown", resumeHover, options);
 		if (!folded) {
 			expand(strip);
 			return;
@@ -173,52 +179,38 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 	);
 }
 
-// Both groups share one layout pass per frame, scoped to the current player binding.
 export function watchPlayerControlLayout(signal: AbortSignal, refresh: () => void) {
-	const { controls, videoStream } = videoPlayer;
-
-	let frame: number | undefined;
+	const { controls } = videoPlayer;
+	let timer: number | undefined;
 	function schedule() {
-		if (frame !== undefined || signal.aborted) return;
-		frame = requestAnimationFrame(() => {
-			frame = undefined;
+		window.clearTimeout(timer);
+		const auto =
+			config.get("player.ui.functionButtons.collapseButtons") === "auto" ||
+			(config.get("player.ui.enableSpeedButtons") && config.get("player.ui.collapseSpeedButtons") === "auto");
+		if (!controls || videoPlayer.buttonBar || !auto) return refresh();
+
+		// A late SponsorBlock button changes the native group's width without resizing the player.
+		let width = 0;
+		let rightWidth = 0;
+		const check = () => {
+			timer = window.setTimeout(check, 1000);
+			const nextWidth = controls.clientWidth;
+			const nextRight = controls.querySelector<HTMLElement>(".ytp-right-controls")?.offsetWidth ?? 0;
+			if (!nextWidth || (width === nextWidth && rightWidth === nextRight)) return;
+			width = nextWidth;
+			rightWidth = nextRight;
 			refresh();
-		});
+		};
+		timer = window.setTimeout(check, 300);
 	}
 
 	videoPlayer.requestLayout = schedule;
+	schedule();
 	signal.addEventListener(
 		"abort",
 		() => {
 			if (videoPlayer.requestLayout === schedule) videoPlayer.requestLayout = undefined;
-			if (frame !== undefined) cancelAnimationFrame(frame);
-		},
-		{ once: true },
-	);
-	if (!controls || !videoStream) return;
-
-	// Native buttons can appear after playback starts without resizing the bar.
-	// Avoid observing our animated strips or the flexible space that they consume.
-	const sizes = new ResizeObserver(schedule);
-	const observeControls = () => {
-		sizes.disconnect();
-		sizes.observe(controls);
-		for (const element of controls.querySelectorAll(".ytp-right-controls, .ytp-left-controls > .ytp-button, .ytp-time-contents")) {
-			sizes.observe(element);
-		}
-	};
-	const children = new MutationObserver(observeControls);
-	children.observe(controls, { childList: true });
-	const left = controls.querySelector(".ytp-left-controls");
-	if (left) children.observe(left, { childList: true });
-	observeControls();
-	videoStream.addEventListener("canplay", schedule, { signal });
-	window.addEventListener("resize", schedule, { signal });
-	signal.addEventListener(
-		"abort",
-		() => {
-			children.disconnect();
-			sizes.disconnect();
+			window.clearTimeout(timer);
 		},
 		{ once: true },
 	);

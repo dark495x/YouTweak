@@ -83,7 +83,7 @@ div.yttweak-speed-buttons {
 		}
 	}
 
-	&:has(.yttweak-pitch-toggle) .yttweak-speed-slider {
+	&.yttweak-has-pitch .yttweak-speed-slider {
 		right: calc(28px + 40px);
 	}
 
@@ -199,7 +199,7 @@ div.yttweak-speed-buttons {
 		cursor: ew-resize;
 	}
 
-	body[yttweak-collapse-speed-buttons] & {
+	&.yttweak-collapsed {
 		.yttweak-speed-button-track {
 			gap: 0;
 			transition: gap 180ms ease;
@@ -226,7 +226,7 @@ div.yttweak-speed-buttons {
 
 		&:hover:not(.yttweak-touch-controls *),
 		&.yttweak-tap-open,
-		&:has(:focus-visible),
+		&:focus-within:not(.yttweak-touch-controls *),
 		&.yttweak-speed-slider-active {
 			.yttweak-speed-button-track {
 				gap: var(--yttweak-button-gap);

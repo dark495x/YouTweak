@@ -8,7 +8,7 @@ import type { Plugin } from "../types";
 import { getButtonTrackWidth, watchPlayerControlLayout, shouldCollapsePlayerControls } from "../util/playerControlCollapse";
 import { bindFullscreenPull } from "../util/mobileGestures";
 import { closeMobilePanel, toggleMobilePanel } from "../util/mobilePanels";
-import { createBox, updateFunctionButtons } from "./player-function-buttons";
+import { createBox, updateFunctionButtons, yttBtnBox } from "./player-function-buttons";
 import { mountInPageFullscreenButton } from "./player-inPageFullscreen";
 import { applySpeedButtonCollapseState, mountSpeedButtonStrip } from "./player-speedButton";
 
@@ -201,13 +201,14 @@ export default {
 				const functions = config.get("player.ui.functionButtons.collapseButtons");
 				const speeds = config.get("player.ui.collapseSpeedButtons");
 				const folded = shouldCollapsePlayerControls(functions);
+				yttBtnBox?.classList.toggle("yttweak-collapsed", folded);
+				// Keep the previous body selectors available to custom styles.
 				document.body.classList.toggle("yttweak-player-collapse-function-buttons", folded);
 				applySpeedButtonCollapseState(
 					config.get("player.ui.enableSpeedButtons") && (speeds === functions ? folded : shouldCollapsePlayerControls(speeds)),
 				);
 				fitSpeeds?.();
 			});
-			videoPlayer.requestLayout?.();
 		},
 		initWatchMetadata() {
 			if (site.mobile) syncButtonBar();

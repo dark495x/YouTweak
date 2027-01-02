@@ -133,7 +133,7 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	});
 	const binding = new AbortController();
 	const strip = Object.assign(new Control(), { isConnected: true });
-	strip.matches = (selector) => selector.includes("body") || selector === "." + strip.className;
+	strip.matches = (selector) => selector.includes("yttweak-collapsed") || selector === "." + strip.className;
 	const icon = Object.assign(new Control(), { display: "flex", pointerEvents: "auto" });
 	const other = Object.assign(new Control(), { display: "flex", pointerEvents: "none" });
 	const classes = new Set<string>();
@@ -146,7 +146,7 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	strip.append(icon, other);
 	let actions = 0;
 	Object.assign(icon, {
-		closest: (selector: string) => (selector.includes("body") ? strip : selector === "button" ? icon : null),
+		closest: (selector: string) => (selector.includes("yttweak-collapsed") ? strip : selector === "button" ? icon : null),
 		onclick: (event: PointerEvent) => {
 			assert.equal(event.type, "pointerup");
 			actions++;
@@ -243,11 +243,24 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	dispatch("pointermove", icon, "mouse");
 	assert.equal(timers.size, 0);
 	assert.equal(classes.size, 0);
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	document.dispatchEvent(Object.assign(new Event("keydown"), { key: "Tab" }));
+	assert.equal(timers.size, 0);
+	assert.equal(classes.size, 0);
 	assert.equal(dispatch("pointerdown", icon, "mouse"), false);
 	assert.equal(dispatch("click", icon, "mouse"), false);
 
 	// A narrow native group clips the expanded strip. Widening it must restore the controls immediately.
 	const left = Object.assign(new Control(), { className: "ytp-left-controls" });
+	let clipped = false;
+	Object.assign(left.classList, {
+		toggle: (name: string, active: boolean) => {
+			assert.equal(name, "yttweak-tap-overflow");
+			clipped = active;
+		},
+		remove: () => (clipped = false),
+	});
 	left.append(strip);
 	let edge = 398;
 	left.getBoundingClientRect = () => ({ left: 28, right: edge, width: edge - 28, height: 48, bottom: 600 });
@@ -275,10 +288,11 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert(observed.has(strip) && observed.has(left));
 	for (edge of [398, 324, 610, 324]) {
 		resize();
-		assert.equal(classes.has("yttweak-tap-overflow"), edge < 398);
+		assert.equal(clipped, edge < 398);
 	}
 	dispatch("pointerdown", new Control());
 	assert.equal(observed.size, 0);
+	assert.equal(clipped, false);
 	assert.equal(classes.size, 0);
 	strip.remove();
 
@@ -297,7 +311,7 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	const track = { scrollWidth: 672, clientWidth: 362 };
 	Object.assign(icon, {
 		closest: (selector: string) =>
-			selector.includes("body")
+			selector.includes("yttweak-collapsed")
 				? strip
 				: selector.includes(".yttweak-speed-button-track")
 					? track
@@ -329,64 +343,56 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert.equal(getEventListeners(document, "pointerup").length, 0);
 });
 
-test("collapse follows late native controls at a fixed player width and stops on detach", async (t) => {
-	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+test("only auto layout polls the bar and skips unchanged widths, including after late extension buttons", async (t) => {
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");
-	const { watchPlayerControlLayout, shouldCollapsePlayerControls } = await import("../src/inject/util/playerControlCollapse");
-	const controls = new Control();
-	const left = new Control();
-	left.className = "ytp-left-controls";
-	const right = new Control();
-	right.className = "ytp-right-controls";
-	let width = 0;
-	right.getBoundingClientRect = () => ({ ...controls.getBoundingClientRect(), width });
-	controls.append(left);
-	const observed = new Set<Control>();
-	let resize!: () => void, change!: () => void;
-	Object.assign(globalThis, {
-		MutationObserver: class {
-			constructor(callback: () => void) {
-				change = callback;
-			}
-			observe() {}
-			disconnect() {}
-		},
-		ResizeObserver: class {
-			constructor(callback: () => void) {
-				resize = callback;
-			}
-			observe(element: Control) {
-				observed.add(element);
-			}
-			disconnect() {
-				observed.clear();
-			}
-		},
-	});
-	Object.assign(videoPlayer, { controls, videoStream: video });
-	t.after(() => {
-		videoPlayer.controls = videoPlayer.videoStream = null;
-		Reflect.deleteProperty(globalThis, "MutationObserver");
-		Reflect.deleteProperty(globalThis, "ResizeObserver");
-	});
+	const { watchPlayerControlLayout } = await import("../src/inject/util/playerControlCollapse");
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	config.config = { ...previous, "player.ui.functionButtons.collapseButtons": "auto", "player.ui.enableSpeedButtons": false };
+	const controls = Object.assign(new Control(), { clientWidth: 800 });
+	const right = Object.assign(new Control(), { className: "ytp-right-controls", offsetWidth: 240 });
 	const binding = new AbortController();
-	const states: boolean[] = [];
-	watchPlayerControlLayout(binding.signal, () => states.push(shouldCollapsePlayerControls("auto")));
+	Object.assign(videoPlayer, { controls });
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.controls = null;
+	});
+	let tick: (() => void) | undefined;
+	let delay = 0;
+	Object.assign(window, {
+		setTimeout(callback: () => void, ms: number) {
+			tick = callback;
+			delay = ms;
+			return 1;
+		},
+		clearTimeout: () => (tick = undefined),
+	});
+	const refresh = t.mock.fn();
+	watchPlayerControlLayout(binding.signal, refresh);
+	assert.equal(delay, 300);
+	tick!();
+	assert.equal(delay, 1000);
 	controls.append(right);
-	change();
-	assert.ok(observed.has(right));
-	for (width of [0, 510, 100]) {
-		resize();
-		video.dispatchEvent(new Event("canplay"));
-		assert.equal(video.frames.size, 1);
-		for (const callback of video.frames.values()) callback(0);
-		video.frames.clear();
-	}
-	assert.deepEqual(states, [false, true, false]);
-	resize();
+	tick!();
+	for (let i = 0; i < 10; i++) tick!();
+	assert.equal(refresh.mock.callCount(), 2);
+	right.offsetWidth += 48;
+	tick!();
+	controls.clientWidth += 100;
+	tick!();
+	assert.equal(refresh.mock.callCount(), 4);
+	config.config["player.ui.functionButtons.collapseButtons"] = "never";
+	videoPlayer.requestLayout!();
+	assert.equal(tick, undefined);
+	assert.equal(refresh.mock.callCount(), 5);
+	config.config["player.ui.functionButtons.collapseButtons"] = "auto";
+	videoPlayer.requestLayout!();
+	assert.equal(delay, 300);
 	binding.abort();
-	assert.equal(observed.size, 0);
-	assert.equal(video.frames.size, 0);
+	assert.equal(tick, undefined);
+	assert.equal(videoPlayer.requestLayout, undefined);
 });
 
 test("resizing adjacent controls measures both strips without expanding them or restarting transitions", async (t) => {
@@ -1468,11 +1474,11 @@ test("mobile uses the shared below-player toolbar even with the desktop option o
 		speeds.className = "yttweak-speed-buttons";
 		speeds.replaceChildren(track, pitch);
 		toolbar.append(speeds, fullscreen);
+		// Mounting the controls requests layout even if the bar's width stayed the same.
+		videoPlayer.requestLayout!();
 		function measure(width: number) {
 			toolbar.clientWidth = width;
 			resize([{ contentRect: { width: width - 16, height: 50 } }]);
-			for (const frame of video.frames.values()) frame(0);
-			video.frames.clear();
 		}
 		measure(426);
 		assert.equal(icon.hidden, false);

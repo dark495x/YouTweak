@@ -83,7 +83,7 @@ function updateSpeedButtonState(speed: number, preferredButton?: HTMLButtonEleme
 	});
 	const nextActiveButton =
 		exactButton ||
-		(isSpeedSliderEnabled() || document.body.hasAttribute("yttweak-collapse-speed-buttons") || preferredButton
+		(isSpeedSliderEnabled() || speedButtonDiv?.classList.contains("yttweak-collapsed") || preferredButton
 			? preferredButton && isEnabledSpeed(getSpeedButtonSpeed(preferredButton), enabledSpeeds)
 				? preferredButton
 				: findFallbackSpeedButton(speed, enabledSpeeds)
@@ -151,6 +151,7 @@ function showSpeedSlider(keepVisible = false, hideButtons = true) {
 }
 
 export function applySpeedButtonCollapseState(collapsed: boolean) {
+	speedButtonDiv?.classList.toggle("yttweak-collapsed", collapsed);
 	if (collapsed === document.body.hasAttribute("yttweak-collapse-speed-buttons")) return;
 	if (collapsed) document.body.setAttribute("yttweak-collapse-speed-buttons", "");
 	else document.body.removeAttribute("yttweak-collapse-speed-buttons");
@@ -160,6 +161,7 @@ export function applySpeedButtonCollapseState(collapsed: boolean) {
 function applySpeedButtonConfigState() {
 	if (speedButtonDiv) {
 		const pitchButton = speedButtonDiv.querySelector(".yttweak-pitch-toggle");
+		speedButtonDiv.classList.toggle("yttweak-has-pitch", config.get("player.ui.showPitchButton"));
 		if (!config.get("player.ui.showPitchButton")) pitchButton?.remove();
 		else if (!pitchButton) speedButtonDiv.append(createPitchButton());
 	}
@@ -487,7 +489,7 @@ export default {
 		disable() {
 			document.body.removeAttribute("yttweak-enable-speed-button");
 			document.body.removeAttribute("yttweak-enable-speed-slider");
-			document.body.removeAttribute("yttweak-collapse-speed-buttons");
+			applySpeedButtonCollapseState(false);
 			hideSpeedSlider();
 			videoPlayer.requestLayout?.();
 		},
