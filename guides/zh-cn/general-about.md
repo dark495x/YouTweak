@@ -55,4 +55,4 @@ Safari 或 Firefox 不支持手动检查时，扩展会对比已安装版本和�
 ## 相关功能
 
 - [偏好设置](general-preferences.md)
-- [广告屏蔽](other-anti-ad.md)
+- [干扰项屏蔽](other-anti-ad.md)

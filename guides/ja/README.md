@@ -66,7 +66,7 @@
 - ▶ [1 行の動画数](other-home.md)
 - [コメント](other-comment.md)
 - [フィルター](other-filters.md)
-- [広告ブロック](other-anti-ad.md)
+- [不要な要素を非表示](other-anti-ad.md)
 - ▶ [ショート (Shorts)](other-shorts.md)
 - [ロールバック](other-rollback.md)
 - [試験運用機能](other-experiments.md)

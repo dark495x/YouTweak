@@ -55,4 +55,4 @@ The welcome page opens after installation. **Open settings panel** takes you to 
 ## Related features
 
 - [Preferences](general-preferences.md)
-- [Ad Block](other-anti-ad.md)
+- [Distraction Blocking](other-anti-ad.md)

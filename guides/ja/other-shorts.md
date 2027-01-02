@@ -65,7 +65,7 @@ PC 版ショートでは速度ボタンにポインターを合わせて速度�
 
 ## 関連機能
 
-- [広告ブロック](other-anti-ad.md)
+- [不要な要素を非表示](other-anti-ad.md)
 - [画面表示](player-interface.md)
 - [速度調整](player-speed-controls.md)
 - [字幕スタイル](player-subtitle-style.md)
