@@ -4,6 +4,7 @@ import type { Config, PlayerNetworkSpeedMode, PlayerNetworkSpeedUnit } from "@/d
 import config from "../config";
 import { activePlayer, shortsPlayer, videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
+import { setLabelText } from "../util/helper";
 
 const OVERLAY_WIDGET_ID = "yttweak-player-network-speed";
 const CONTROLS_WIDGET_ID = "yttweak-player-network-speed-controls";
@@ -98,8 +99,8 @@ export function mountNetworkSpeed() {
 function updateText(text: string) {
 	if (text === currentText) return;
 	currentText = text;
-	if (overlayElement) overlayElement.textContent = text;
-	if (controlsElement) controlsElement.textContent = text;
+	if (overlayElement) setLabelText(overlayElement, text);
+	if (controlsElement) setLabelText(controlsElement, text);
 }
 
 function isEnabled() {
