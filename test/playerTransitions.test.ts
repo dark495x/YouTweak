@@ -1894,6 +1894,15 @@ test("progress runs on the media clock, resyncs on state changes and stops when 
 	assert.equal(animations.size, 0);
 	duration = 200;
 	check("durationchange", 0, 0);
+	const bar = player.querySelector(".yttweak-player-progress") as unknown as HTMLElement;
+	const live = Object.assign(new Control(), { className: "ytp-live" });
+	player.append(live);
+	video.dispatchEvent(new Event("timeupdate"));
+	assert.equal(bar.hidden, true);
+	assert.equal(animations.size, 0);
+	live.remove();
+	check("timeupdate", 0, 0);
+	assert.equal(bar.hidden, false);
 	Object.assign(document, { hidden: true });
 	document.dispatchEvent(new Event("visibilitychange"));
 	assert.equal(animations.size, 0);

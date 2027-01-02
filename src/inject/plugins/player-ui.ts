@@ -140,8 +140,11 @@ function updateVideoProgress() {
 	}
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
-	const live = player.querySelector(".ytp-live");
-	if (showProgress) syncProgressMotion(currentTime, live ? 0 : duration);
+	const live = !!player.querySelector(".ytp-live");
+	if (showProgress) {
+		if (progress.hidden !== live) progress.hidden = live;
+		syncProgressMotion(currentTime, live ? 0 : duration);
+	}
 	if (!showTime) return;
 	const text = live ? secToMMDD(currentTime, currentTime > 3600) : `${secToMMDD(currentTime, duration > 3600)}/${secToMMDD(duration)}`;
 	setLabelText(progressTag, text);

@@ -76,10 +76,8 @@ body.yttweak-hide-ce_element {
 body.yttweak-player-progress-enable {
 	#movie_player.ytp-autohide,
 	&.yttweak-mobile #movie_player {
-		&:not(:has(.ytp-live)) {
-			.yttweak-player-progress {
-				opacity: 1 !important;
-			}
+		.yttweak-player-progress {
+			opacity: 1 !important;
 		}
 	}
 	ytd-watch-flexy[rounded-player] #ytd-player.ytd-watch-flexy {
@@ -127,10 +125,6 @@ body.yttweak-player-progress-enable-tag {
 	#shorts-player .yttweak-player-progress-tag {
 		opacity: 1 !important;
 	}
-
-	// #movie_player:has(.ytp-live) .yttweak-player-progress-tag {
-	// 	opacity: 0 !important;
-	// }
 }
 
 body.yttweak-mobile {
