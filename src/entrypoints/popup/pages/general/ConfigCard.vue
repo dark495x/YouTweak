@@ -350,6 +350,25 @@ async function configModalSubmit() {
 .config-dialog {
 	--modal-height: min(var(--settings-height) * 0.9, 720px);
 }
+.config-memory-checkbox {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding-inline: 8px;
+	line-height: 1.5;
+	cursor: pointer;
+
+	input {
+		flex: none;
+		margin: 0;
+	}
+
+	span {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
 textarea {
 	flex: 1;
 	resize: none;
