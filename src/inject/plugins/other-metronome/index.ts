@@ -108,6 +108,7 @@ export function mount(
 		origin = video.currentTime;
 		offset = 0;
 		manualStart = true;
+		displayedPeriod = 0;
 		first.setAttribute("aria-pressed", "true");
 		next = 0;
 	};
@@ -124,7 +125,8 @@ export function mount(
 		label.setAttribute("aria-label", description);
 		status.removeAttribute("title");
 		dots.replaceChildren();
-		arm.style.transform = "";
+		swing?.cancel();
+		swing = undefined;
 		activeDot = undefined;
 	}
 
@@ -142,6 +144,7 @@ export function mount(
 	let calibration = 0;
 	let beats: number[] | undefined;
 	let activeDot: Element | undefined;
+	let swing: Animation | undefined;
 	let displayedPeriod = 0;
 	function update() {
 		const t = video.currentTime,
@@ -222,7 +225,8 @@ export function mount(
 		const basePeriod = 60 / bpm;
 		const period = basePeriod / playbackFactor(bpm, rate, factor);
 		const { count, unit, accents } = meters[signature];
-		if (t === checked || period !== displayedPeriod) {
+		const syncTempo = t === checked || period !== displayedPeriod;
+		if (syncTempo) {
 			displayedPeriod = period;
 			const tempo = String(Number(((60 * rate) / period).toFixed(1)));
 			if (label.textContent !== tempo) {
@@ -237,7 +241,6 @@ export function mount(
 			const beat = (t - origin - beatShift(beats, t, basePeriod)) / period;
 			const position = Math.floor((beat - offset) * unit);
 			const active = ((position % count) + count) % count;
-			arm.style.transform = "rotate(" + 32 * Math.cos(Math.PI * beat) + "deg)";
 			if (!dots.childElementCount || dots.dataset.signature !== signature) {
 				dots.dataset.signature = signature;
 				dots.replaceChildren(
@@ -247,6 +250,16 @@ export function mount(
 						return dot;
 					}),
 				);
+			}
+			// One animation second per beat. Re-align at the pulse, not on every audio sample.
+			if (syncTempo || activeDot !== dots.children[active] || !swing || swing.playState === "paused") {
+				swing ??= arm.animate(
+					{ transform: ["rotate(32deg)", "rotate(-32deg)"] },
+					{ duration: 1000, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.3642, 0, .6358, 1)" },
+				);
+				swing.playbackRate = rate / period;
+				swing.currentTime = (2 + (beat % 2)) * 1000;
+				if (swing.playState === "paused") swing.play();
 			}
 			if (activeDot !== dots.children[active]) {
 				activeDot?.classList.remove("on");
@@ -281,7 +294,8 @@ export function mount(
 		if (!panel.hidden && !video.paused && !video.ended && !video.seeking && video.readyState >= 3) {
 			last = video.currentTime;
 			timer = window.setInterval(update, 10);
-		} else if (!bpm) showPending(i18n.metronome_waiting);
+		} else if (bpm) swing?.pause();
+		else showPending(i18n.metronome_waiting);
 	}
 	for (const event of ["playing", "pause", "ended", "ratechange", "waiting", "seeked"])
 		video.addEventListener(event, followPlayback, { signal });
@@ -301,6 +315,7 @@ export function mount(
 		"abort",
 		() => {
 			window.clearInterval(timer);
+			swing?.cancel();
 			adObserver.disconnect();
 			for (const hit of hits) {
 				hit.onended = null;
