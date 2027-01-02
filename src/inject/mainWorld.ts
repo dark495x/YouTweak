@@ -128,7 +128,7 @@ const YouTweakApp = {
 		function refresh() {
 			syncPlayback();
 			syncMetadata(!music || config.get("translate.enable.videoTitle"));
-			if (!site.mobile || performance.now() >= nextComments) {
+			if (music || performance.now() >= nextComments) {
 				syncComments();
 				nextComments = performance.now() + 1000;
 			}
